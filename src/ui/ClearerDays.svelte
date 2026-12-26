@@ -8,7 +8,7 @@
   import { focusAfter } from '../focus'
   import type { SkyOutlook } from '../core/verdict'
   import type { Estimate } from '../estimate.svelte'
-  import { clock, dayLabel, moment } from '../format'
+  import { clock, dayLabel, moment, shortDay } from '../format'
   import Spinner from './Spinner.svelte'
   import { CAUSES } from './words'
 
@@ -31,6 +31,8 @@
       .map((morning) => ({ ...morning, Sky: ICONS[morning.outlook] })),
   )
 
+  const hasClearer = $derived(days.some(({ outlook }) => outlook === 'clear' || outlook === 'gaps'))
+
   async function find() {
     if (isPending) return
     await focusAfter(estimate.findClearerDays(app.firstDay), () =>
@@ -50,6 +52,9 @@
       <p class="message">날짜별 구름 예보를 받고&nbsp;있습니다.</p>
     {:else if known}
       <h2 class="heading">날짜별 구름 예보</h2>
+      {#if days.length && !hasClearer}
+        <p class="message">{shortDay(days[days.length - 1].day)}까지 더 맑은 날이&nbsp;없습니다. 다른 지점도 살펴보세요.</p>
+      {/if}
     {:else if cause}
       <p class="message">날짜별 예보를 받지&nbsp;못했습니다. {CAUSES[cause]}.</p>
     {/if}

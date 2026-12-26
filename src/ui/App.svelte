@@ -1,5 +1,6 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity'
+  import { innerHeight } from 'svelte/reactivity/window'
   import { app } from '../app.svelte'
   import { subjectOf } from '../address'
   import { keepFocus } from '../focus'
@@ -28,21 +29,28 @@
   let sheetHeight = $state(0)
   let folded = $state(left?.folded ?? false)
   let dateHeight = $state(46)
+  let barHeight = $state(46)
   let panelSpace = $state(0)
   let controlsSpace = $state(0)
   let safeTop = $state(0)
   let noticeHeight = $state(0)
 
+  const windowHeight = $derived(innerHeight.current ?? 0)
   const top = $derived(dateHeight + 2 * INSET + safeTop)
   const covered = $derived(narrow.current && stop === 'full')
-  const noticeBottom = $derived(narrow.current ? (covered ? INSET : sheetHeight + INSET) : null)
+  /** Above the sheet; where no room is left there, it lies over the sheet and never over the date. */
+  const noticeBottom = $derived.by(() => {
+    if (!narrow.current) return null
+    const lowest = windowHeight - safeTop - barHeight - noticeHeight - 2 * INSET
+    return covered ? INSET : Math.max(INSET, Math.min(sheetHeight + INSET, lowest))
+  })
   /** With large text a notice may reach up to the row below the date. */
   const noticeIsTall = $derived(
-    noticeBottom !== null && noticeHeight > 0 && innerHeight - noticeBottom - noticeHeight < top - INSET,
+    noticeBottom !== null && noticeHeight > 0 && windowHeight - noticeBottom - noticeHeight < top - INSET,
   )
   const padding = $derived(
     narrow.current
-      ? { top, right: INSET, bottom: Math.min(sheetHeight, innerHeight * WIDEST_SHARE) + INSET, left: INSET }
+      ? { top, right: INSET, bottom: Math.min(sheetHeight, windowHeight * WIDEST_SHARE) + INSET, left: INSET }
       : { top, right: controlsSpace, bottom: 40, left: folded ? INSET : panelSpace },
   )
 
@@ -71,7 +79,7 @@
   <div class="measure" style:width="var(--panel-space)" bind:offsetWidth={panelSpace}></div>
   <div class="measure" style:width="var(--controls-space)" bind:offsetWidth={controlsSpace}></div>
   <div class="measure" style:width="env(safe-area-inset-top)" bind:offsetWidth={safeTop}></div>
-  <DateControl bind:height={dateHeight} covered={covered || noticeIsTall} />
+  <DateControl bind:height={dateHeight} bind:barHeight covered={covered || noticeIsTall} />
   <Notice {top} bottom={noticeBottom} bind:height={noticeHeight} />
   <Panel
     narrow={narrow.current}

@@ -58,6 +58,13 @@
     }
   }
 
+  /* On a phone the opened credits need this place; the notice comes back when they close. */
+  @media (max-width: 767px) {
+    :global(body:has(.map .maplibregl-compact-show)) .area {
+      visibility: hidden;
+    }
+  }
+
   .notice {
     display: flex;
     flex-wrap: wrap;
@@ -68,6 +75,13 @@
     border-radius: 24px;
     background: var(--panel);
     pointer-events: auto;
+  }
+
+  /* On a short phone very large text would leave no room between the date and the sheet. */
+  @media (max-width: 767px) and (max-height: 740px) {
+    .notice {
+      font-size: min(1.0625rem, 6vw);
+    }
   }
 
   /* As soon as the longest word would not fit beside the buttons, they move below the sentence. */

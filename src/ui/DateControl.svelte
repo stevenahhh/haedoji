@@ -8,7 +8,11 @@
   import { dayLabel, dayWithYear, newYearAfter, shiftDay } from '../format'
   import { recallForTab, storeForTab } from '../storage'
 
-  let { height = $bindable(), covered }: { height: number; covered: boolean } = $props()
+  let {
+    height = $bindable(),
+    barHeight = $bindable(),
+    covered,
+  }: { height: number; barHeight: number; covered: boolean } = $props()
 
   let picker: HTMLInputElement
   const newYear = $derived(newYearAfter(app.firstDay))
@@ -42,7 +46,7 @@
 </script>
 
 <div class="dates" bind:offsetHeight={height}>
-  <div data-cover class="stepper glass" role="group" aria-label="날짜">
+  <div bind:offsetHeight={barHeight} data-cover class="stepper glass" role="group" aria-label="날짜">
     <button
       class="icon-button"
       aria-label="이전 날"

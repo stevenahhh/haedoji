@@ -6,7 +6,7 @@ const FLICK_PX_PER_MS = 0.5
 
 const HALF_SHARE = 0.56
 /** A very short phone gives the map more room, so that the answer and the map buttons stand apart. */
-const SHORT_PX = 600
+const SHORT_PX = 620
 const SHORT_SHARE = 0.5
 /** On a short phone the middle size still shows the beginning of a list. */
 const LIST_PX = 230

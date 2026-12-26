@@ -9,14 +9,12 @@
     loading,
     failure,
     isRetrying,
-    tilesFailed,
     onretry,
   }: {
     padding: PaddingOptions
     loading: boolean
     failure: Cause | null
     isRetrying: boolean
-    tilesFailed: boolean
     onretry: () => void
   } = $props()
 </script>
@@ -45,11 +43,6 @@
     </div>
   {:else if loading}
     <p class="card glass card--late" role="status"><Spinner />지도를 불러오고&nbsp;있습니다</p>
-  {:else if tilesFailed}
-    <div class="card card--low glass" role="alert">
-      <p>지도 일부를 불러오지&nbsp;못했습니다.</p>
-      <button class="button" onclick={onretry}>다시 시도</button>
-    </div>
   {/if}
 </div>
 
@@ -77,11 +70,6 @@
   .card--late {
     opacity: 0;
     animation: show 200ms ease-out 1s forwards;
-  }
-
-  .card--low {
-    align-self: end;
-    padding: 12px 16px;
   }
 
   @keyframes show {

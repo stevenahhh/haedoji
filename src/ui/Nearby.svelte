@@ -53,7 +53,10 @@
         </p>
       {/if}
       {#if !nearby.found.length && !nearby.missed}
-        <p class="message">50km 안에는 해가 더 일찍 보이는 명소가&nbsp;없습니다. 다른 지점을 지도에서 눌러 보세요.</p>
+        <p class="message">
+          {nearby.total ? `가장 가까운 명소 ${nearby.total}곳에는 해가 더 일찍 보이는 곳이\u00a0없습니다.` : '50km 안에 명소가\u00a0없습니다.'}
+          다른 지점을 지도에서 눌러 보세요.
+        </p>
       {/if}
     {/if}
   </div>
@@ -71,14 +74,14 @@
               <span class="footnote">
                 {direction(bearing(estimate.place, spot))} {distance(distanceBetween(estimate.place, spot))}, {KINDS[
                   spot.kind
-                ]}{spot.approximate ? ', 대략적인 위치' : ''}
+                ]}{spot.approximate ? ', 대략적인 위치' : ''}{spot.nameOnly ? ', 이름으로 짐작' : ''}
               </span>
             </span>
           </button>
         </li>
       {/each}
     </ul>
-    <p class="footnote">산에 막히는지만 비교했습니다. 가까운 명소끼리는 구름 예보가 거의 같습니다.</p>
+    <p class="footnote">가장 가까운 명소 {nearby.total}곳에서 산에 막히는지만 비교했습니다. 가까운 명소끼리는 구름 예보가 거의 같습니다.</p>
   {/if}
 </section>
 

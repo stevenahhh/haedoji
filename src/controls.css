@@ -20,6 +20,11 @@
   background: var(--fill-pressed);
 }
 
+.button[aria-disabled='true'] {
+  background: transparent;
+  color: var(--unavailable);
+}
+
 .button[aria-pressed='true'] {
   background: var(--tint);
   color: var(--accent);
@@ -77,7 +82,7 @@
 
 
 .icon-button[aria-disabled='true'] {
-  color: var(--edge);
+  color: var(--unavailable);
 }
 
 .icon-button:not([aria-disabled='true']):hover {

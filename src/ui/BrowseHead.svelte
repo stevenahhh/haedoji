@@ -5,7 +5,7 @@
   import { app, MAX_COMPARED } from '../app.svelte'
   import { finder } from '../finder.svelte'
   import Filter from './Filter.svelte'
-  import { NOMINATIM, PHOTON } from './services'
+  import { PHOTON } from './services'
 
   let { narrow }: { narrow: boolean } = $props()
 
@@ -46,8 +46,8 @@
     <label for="find">지점 찾기</label>
     <span id="find-hint">
       {#if isSearching}
-        외부 <span class="what">지도</span> <a href={PHOTON} target="_blank" rel="noreferrer">Photon</a>,
-        <a href={NOMINATIM} target="_blank" rel="noreferrer">OpenStreetMap</a>
+        검색어를 <span class="what">외부 지도</span>
+        <a href={PHOTON} target="_blank" rel="noreferrer">Photon</a>에 보냅니다
       {:else}
         {app.hasMap ? '지도를 눌러 골라도\u00a0됩니다' : '이름이나 주소로 찾습니다'}
       {/if}
@@ -100,8 +100,12 @@
     color: var(--text);
   }
 
-  /* The sentence keeps to one line on the smallest phones, so the field stays under the finger. */
-  @media (max-width: 340px) {
+  form {
+    container-type: inline-size;
+  }
+
+  /* The sentence keeps to one line in a narrow panel, so the field stays under the finger. */
+  @container (max-width: 312px) {
     .what {
       display: none;
     }

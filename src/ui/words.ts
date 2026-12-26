@@ -122,14 +122,14 @@ export const earlyNote = (estimates: Estimate[]) =>
 /** The sentence under the answer. Every state has one of at most two lines, so nothing below moves. */
 export function leadFor(estimate: Estimate): string {
   const { day, headline, terrain } = estimate
-  const isUnsure = restsOnClouds(estimate) || headline === 'pending'
+  const isUnsure = restsOnClouds(estimate)
   if (isUnsure && isEarly(estimate)) {
     const evening = joined(shortDay(shiftDay(day, -1)))
     const reason = isSplit(estimate) ? '예보 기관마다 예보가 달라' : '이른 예보라'
     return `${reason} 바뀔\u00a0수\u00a0있습니다. ${evening} 저녁에 다시 확인하세요.`
   }
   if (isUnsure && isSplit(estimate)) return '예보 기관마다 예보가 달라 확실하지\u00a0않습니다.'
-  if (!terrain) return estimate.failure ? '이 지점의 해돋이를 계산하지\u00a0못했습니다.' : '산에 막히는지 계산하고\u00a0있습니다.'
+  if (!terrain) return estimate.failure ? '이 지점의 해돋이를 계산하지\u00a0못했습니다.' : '산의 높이와 구름 예보로 해가 언제 보이는지\u00a0계산합니다.'
   const time = sunriseTime(estimate)
   if (!time) return '해가 뜬 뒤 3시간 안에는 산 위로 보이지\u00a0않습니다.'
   const isLate = headline === 'late' || missesSunrise(estimate.delay ?? 0)

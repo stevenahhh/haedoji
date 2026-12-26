@@ -27,6 +27,7 @@
   import MapControls from './MapControls.svelte'
   import MapHints from './MapHints.svelte'
   import MapStatus from './MapStatus.svelte'
+  import { TileWatch } from './tiles'
   import { MapPointer } from './pointer.svelte'
   import { loadStyle } from './style'
   import { forgetView, recallView, storeView, type KeptView } from './view'
@@ -36,7 +37,6 @@
 
   let { padding, covered, fold }: { padding: PaddingOptions; covered: boolean; fold: boolean } = $props()
 
-  const TILE_ERRORS = 4
   const PROBE_REM = 10
   const STEP = 0.01
   const dark = new MediaQuery('(prefers-color-scheme: dark)')
@@ -49,9 +49,9 @@
   let map = $state.raw<MapLibre | null>(null)
   let pointer = $state.raw<MapPointer | null>(null)
   let isStyled = $state(false)
-  let tileErrors = $state(0)
   let isRetrying = $state(false)
   let attempt = $state(0)
+  const tiles = new TileWatch(() => void attempt++)
   let zoom = $state(6)
   let controlsHeight = $state(0)
   let probeWidth = $state(PROBE_REM * 16)
@@ -109,10 +109,11 @@
       draw()
     })
     created.on('error', () => {
-      if (isStyled) tileErrors++
+      if (isStyled) tiles.miss()
     })
     created.on('zoom', () => (zoom = created.getZoom()))
     created.on('movestart', ({ originalEvent }) => {
+      tiles.move()
       if (!originalEvent) return
       wasMoved = true
       returned = null
@@ -148,7 +149,7 @@
     if (!target) return
     let stale = false
     isRetrying = untrack(() => !app.hasMap)
-    tileErrors = 0
+    tiles.reset()
     loadStyle(dark.current, readColors(), scale).then(
       (style) => {
         if (stale) return
@@ -244,7 +245,6 @@
   loading={!isStyled}
   failure={app.mapFailure}
   {isRetrying}
-  tilesFailed={tileErrors >= TILE_ERRORS}
   onretry={() => attempt++}
 />
 

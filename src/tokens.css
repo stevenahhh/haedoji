@@ -13,6 +13,8 @@
   --text-2: #47474d;
   --separator: rgb(60 60 67 / 0.18);
   --edge: #82828a;
+  /* Readable, and clearly lighter than what can be pressed. */
+  --unavailable: color-mix(in srgb, var(--edge) 80%, var(--text));
   --control-edge: transparent;
   --accent: #0066cc;
   /* Small blue text needs more contrast than a sign or a ring. */

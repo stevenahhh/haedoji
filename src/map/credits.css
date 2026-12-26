@@ -12,7 +12,8 @@
   color: var(--text-2);
 }
 
-.map[inert] .maplibregl-ctrl-attrib {
+.map[inert] .maplibregl-ctrl-attrib,
+.map .maplibregl-ctrl-attrib.credits--under {
   visibility: hidden;
 }
 

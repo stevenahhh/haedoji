@@ -43,6 +43,14 @@
     user-select: text;
   }
 
+  /* In line with the button that folds the panel, whatever the size of the text. */
+  @media (min-width: 768px) {
+    .icon-button {
+      align-self: flex-start;
+      margin-top: -4px;
+    }
+  }
+
   @media (max-width: 767px) {
     header {
       padding: 16px 0 0;

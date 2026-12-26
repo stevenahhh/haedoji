@@ -56,6 +56,7 @@ export class ClearSpace {
     this.#makeWay(marked)
     this.#hideCutLabel()
     this.#foldCallout()
+    this.#clearCredits()
   }
 
   #avoidControls() {
@@ -111,6 +112,17 @@ export class ClearSpace {
     const opacity = isCut ? 0 : 1
     if (this.#map.getPaintProperty('path-ridge-name', 'text-opacity') === opacity) return
     this.#map.setPaintProperty('path-ridge-name', 'text-opacity', opacity)
+  }
+
+  /** On the smallest phones with large text the answer needs the corner; a smaller sheet shows the credits again. */
+  #clearCredits() {
+    const credits = document.querySelector('.maplibregl-ctrl-attrib.maplibregl-compact')
+    const bubble = document.querySelector('.bubble')
+    if (!credits) return
+    const a = credits.getBoundingClientRect()
+    const b = bubble?.getBoundingClientRect()
+    const isUnder = b !== undefined && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+    credits.classList.toggle('credits--under', isUnder && !bubble!.classList.contains('bubble--folded'))
   }
 
   /** Places that were just found matter more here than the answer, which the panel repeats at its top. */

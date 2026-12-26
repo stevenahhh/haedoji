@@ -114,7 +114,10 @@
     </table>
   </div>
   {#if reading}
-    <p class="footnote note">볼 가능성이 큰 지점부터 보여 줍니다. 비슷하면 예보가 엇갈리지 않는 지점, 해가 일찍 보이는 지점 순입니다. {reading}</p>
+    <p class="footnote note">
+      {#if order.length > 1}볼 가능성이 큰 지점부터 보여 줍니다. 비슷하면 예보가 엇갈리지 않는 지점, 해가 일찍 보이는 지점 순입니다.{:else}지점을 더 고르고 비교를 누르면 네 곳까지 나란히 볼&nbsp;수&nbsp;있습니다.{/if}
+      {reading}
+    </p>
   {/if}
   {#if located.length < order.length}<ShareButton />{/if}
   {#if located.length}<p class="footnote">현재 위치로 고른 지점은 공유 링크에 넣지&nbsp;않습니다.</p>{/if}
