@@ -5,13 +5,22 @@ import type { Horizon } from './terrain'
 export type SkyOutlook = 'clear' | 'gaps' | 'cloudy' | 'unknown'
 export type RidgeTrust = 'good' | 'rough' | 'check'
 
+const DAY_MS = 86_400_000
 /** Tested cloud forecasts end at seven days, so later dates get time and terrain only. */
-export const FORECAST_DAYS = 7
+const FORECAST_DAYS = 7
+const EARLY_DAYS = 2
 const MIN_MODELS = 3
+const MID_CLOUD_WEIGHT = 0.75
+const DISAGREEMENT = 0.5
 
-/** Assumed limits on median low cloud in percent. Too few mornings exist to fit them. */
-const CLEAR_UP_TO = 30
-const GAPS_UP_TO = 65
+/**
+ * Limits from 306 winter mornings at Jeongdongjin and Seongsan with forecasts a few hours
+ * old. The Sun followed on 95 % of mornings from 0.7 up, on 50 % between the limits and on
+ * 17 % below 0.2. Forecasts made days ahead are less reliable than that.
+ */
+const SKY_LIMITS = { clear: 0.7, gaps: 0.2 }
+/** Checked against satellite cloud and never against what people saw at the sea horizon. */
+const HORIZON_LIMITS = { clear: 0.8, gaps: 0.5 }
 
 const median = (values: number[]) => {
   const sorted = values.toSorted((a, b) => a - b)
@@ -20,19 +29,30 @@ const median = (values: number[]) => {
 }
 const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length
 
-const outlook = (lowClouds: number[]): SkyOutlook => {
-  if (lowClouds.length < MIN_MODELS) return 'unknown'
-  const low = median(lowClouds)
-  if (low <= CLEAR_UP_TO) return 'clear'
-  return low <= GAPS_UP_TO ? 'gaps' : 'cloudy'
+const outlook = (openness: number[], limits: typeof SKY_LIMITS): SkyOutlook => {
+  if (openness.length < MIN_MODELS) return 'unknown'
+  const value = median(openness)
+  if (value >= limits.clear) return 'clear'
+  return value >= limits.gaps ? 'gaps' : 'cloudy'
 }
 
-/** Whether the Sun can be seen once it is up, from low cloud above the point. */
-export const skyOutlook = (models: ModelClouds[]) => outlook(models.map(({ low }) => low))
+const skyOpenness = ({ low, mid }: ModelClouds) =>
+  (1 - low / 100) * (1 - (MID_CLOUD_WEIGHT * mid) / 100)
 
-/** The moment on the sea horizon. No observations have confirmed this estimate. */
+/** Whether the Sun can be seen once it is up. */
+export const skyOutlook = (models: ModelClouds[]) => outlook(models.map(skyOpenness), SKY_LIMITS)
+
+/** Whether it can be seen at the moment it leaves the sea horizon. */
 export const horizonOutlook = (models: ModelClouds[]) =>
-  outlook(models.flatMap(({ horizonLow }) => (horizonLow.length ? mean(horizonLow) : [])))
+  outlook(
+    models.flatMap(({ horizonLow }) => (horizonLow.length ? 1 - mean(horizonLow) / 100 : [])),
+    HORIZON_LIMITS,
+  )
+
+export function modelsDisagree(models: ModelClouds[]): boolean {
+  const openness = models.map(skyOpenness)
+  return Math.max(...openness) - Math.min(...openness) >= DISAGREEMENT
+}
 
 /** Buildings and trees are not in the terrain data, which matters most for near ridges. */
 export function ridgeTrust({ ridge }: Horizon): RidgeTrust {
@@ -41,4 +61,7 @@ export function ridgeTrust({ ridge }: Horizon): RidgeTrust {
 }
 
 export const hasForecast = (day: string, now: number) =>
-  koreanMidnight(day) - now < FORECAST_DAYS * 86_400_000
+  koreanMidnight(day) - now < FORECAST_DAYS * DAY_MS
+
+export const isEarlyForecast = (day: string, now: number) =>
+  koreanMidnight(day) - now >= (EARLY_DAYS - 1) * DAY_MS

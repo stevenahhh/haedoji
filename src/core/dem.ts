@@ -72,7 +72,27 @@ export class TerrainTiles implements ElevationSource {
   }
 }
 
+/** Raised when the browser changes canvas pixels to prevent fingerprinting. */
+export class DistortedCanvasError extends Error {}
+
+const canvasIsExact = (() => {
+  let exact: boolean | undefined
+  return () => (exact ??= probeCanvas())
+})()
+
+function probeCanvas(): boolean {
+  const size = 16
+  const context = new OffscreenCanvas(size, size).getContext('2d', { willReadFrequently: true })
+  if (!context) return false
+  const written = new ImageData(size, size)
+  written.data.forEach((_, i) => (written.data[i] = i % 4 === 3 ? 255 : (i * 7) % 256))
+  context.putImageData(written, 0, 0)
+  const read = context.getImageData(0, 0, size, size).data
+  return written.data.every((value, i) => value === read[i])
+}
+
 export const decodeInBrowser: TileDecoder = async (tile) => {
+  if (!canvasIsExact()) throw new DistortedCanvasError()
   const bitmap = await createImageBitmap(tile, {
     colorSpaceConversion: 'none',
     premultiplyAlpha: 'none',

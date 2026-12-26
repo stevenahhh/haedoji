@@ -3,10 +3,10 @@ import { destination, type Point } from './geo'
 /** Weather centres that each get one vote, so no second ECMWF model belongs here. */
 export const MODELS = {
   ecmwf_ifs: '유럽 ECMWF',
-  gfs_seamless: '미국 GFS',
-  icon_seamless: '독일 ICON',
-  jma_seamless: '일본 JMA',
-  ukmo_seamless: '영국 UKMO',
+  gfs_global: '미국 GFS',
+  icon_global: '독일 ICON',
+  jma_msm: '일본 JMA',
+  ukmo_global_deterministic_10km: '영국 UKMO',
 } as const
 
 export type ModelId = keyof typeof MODELS
@@ -15,9 +15,9 @@ export interface ModelClouds {
   model: ModelId
   /** Cloud cover above the point in percent, low cloud reaching up to 3 km. */
   low: number
-  mid: number | null
+  mid: number
   high: number | null
-  /** Low cloud under the sightline to a Sun on the sea horizon, 50 to 150 km away. */
+  /** Low cloud under the sightline to a Sun on the sea horizon, 75 to 125 km away. */
   horizonLow: number[]
 }
 
@@ -37,7 +37,7 @@ export class ForecastError extends Error {
 
 type Hourly = Record<string, (number | null)[]>
 const LAYERS = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high']
-const HORIZON_DISTANCES_M = [50_000, 100_000, 150_000]
+const HORIZON_DISTANCES_M = [75_000, 100_000, 125_000]
 const HOUR_MS = 3_600_000
 const TIMEOUT_MS = 15_000
 
@@ -67,23 +67,27 @@ export async function fetchClouds(
   return { models: readHour(body.map(({ hourly }) => hourly), time), readAt: Date.now() }
 }
 
-/** Models without low cloud for the hour are left out: a missing value is never a clear sky. */
+/**
+ * Clouds above the point come from the last full hour before the Sun appears and those at
+ * sea from the next one, the hours the outlook was tested with. Models without values are
+ * left out: a missing value is never a clear sky.
+ */
 export function readHour([here, ...horizon]: Hourly[], time: number): ModelClouds[] {
-  const index = here.time.indexOf((Math.round(time / HOUR_MS) * HOUR_MS) / 1000)
-  if (index < 0) return []
-  const value = (hourly: Hourly, layer: string, model: string) =>
-    hourly[`${layer}_${model}`]?.[index] ?? null
+  const hour = Math.floor(time / HOUR_MS) * HOUR_MS
+  const value = (hourly: Hourly, layer: string, model: string, at = hour) =>
+    hourly[`${layer}_${model}`]?.[hourly.time.indexOf(at / 1000)] ?? null
 
   return (Object.keys(MODELS) as ModelId[]).flatMap((model) => {
     const low = value(here, 'cloud_cover_low', model)
-    if (low === null) return []
+    const mid = value(here, 'cloud_cover_mid', model)
+    if (low === null || mid === null) return []
     return {
       model,
       low,
-      mid: value(here, 'cloud_cover_mid', model),
+      mid,
       high: value(here, 'cloud_cover_high', model),
       horizonLow: horizon
-        .map((hourly) => value(hourly, 'cloud_cover_low', model))
+        .map((hourly) => value(hourly, 'cloud_cover_low', model, hour + HOUR_MS))
         .filter((cover) => cover !== null),
     }
   })

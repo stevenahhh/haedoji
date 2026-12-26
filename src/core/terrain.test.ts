@@ -34,6 +34,13 @@ test('a wall right in front of the viewer hides the sun for the whole window', a
   expect(result.clearTime).toBeNull()
 })
 
+test('trees next to the viewer are reported and do not move the sunrise', async () => {
+  const trees = demOf(({ lon }) => (lon > 129.002 && lon < 129.003 ? 14 : 0))
+  const result = await terrainSunrise(trees, COAST, DAY)
+  expect(result.horizon.nearObstacle).toBe(true)
+  expect(Math.abs(result.clearTime! - result.tableTime)).toBeLessThan(60_000)
+})
+
 test('missing elevation data is an error, never an open horizon', async () => {
   const broken: ElevationSource = { elevation: () => Promise.reject(new Error('offline')) }
   await expect(terrainSunrise(broken, COAST, DAY)).rejects.toThrow('offline')

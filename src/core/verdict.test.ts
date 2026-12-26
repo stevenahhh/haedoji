@@ -1,53 +1,72 @@
 import { describe, expect, test } from 'vitest'
 import { readHour, type ModelClouds } from './forecast'
-import { hasForecast, horizonOutlook, ridgeTrust, skyOutlook } from './verdict'
+import {
+  hasForecast,
+  horizonOutlook,
+  isEarlyForecast,
+  modelsDisagree,
+  ridgeTrust,
+  skyOutlook,
+} from './verdict'
 
 const SEVEN = Date.parse('2027-01-01T07:00:00+09:00')
-const hourly = (low: Record<string, number | null>) => ({
+const MINUTE = 60_000
+const hourly = (low: Record<string, [number | null, number | null]>) => ({
   time: [SEVEN / 1000, SEVEN / 1000 + 3600],
   ...Object.fromEntries(
-    Object.entries(low).map(([model, cover]) => [`cloud_cover_low_${model}`, [100, cover]]),
+    Object.entries(low).flatMap(([model, cover]) => [
+      [`cloud_cover_low_${model}`, cover],
+      [`cloud_cover_mid_${model}`, [0, 0]],
+    ]),
   ),
 })
-const model = (low: number, horizonLow: number[] = []): ModelClouds => ({
+const model = (low: number, mid = 0, horizonLow: number[] = []): ModelClouds => ({
   model: 'ecmwf_ifs',
   low,
-  mid: null,
+  mid,
   high: null,
   horizonLow,
 })
 
 describe('reading the forecast', () => {
-  test('takes the hour nearest to the moment the sun appears', () => {
-    const [clouds] = readHour([hourly({ ecmwf_ifs: 12 })], SEVEN + 39 * 60_000)
-    expect(clouds.low).toBe(12)
+  test('uses the full hour before the sun appears here and the next one at sea', () => {
+    const here = hourly({ ecmwf_ifs: [12, 90] })
+    const sea = hourly({ ecmwf_ifs: [90, 30] })
+    const [clouds] = readHour([here, sea], SEVEN + 39 * MINUTE)
+    expect(clouds).toMatchObject({ low: 12, horizonLow: [30] })
   })
 
   test('drops a model that answers without values', () => {
-    const models = readHour([hourly({ ecmwf_ifs: null, gfs_seamless: 5 })], SEVEN + 3_600_000)
-    expect(models.map((m) => m.model)).toEqual(['gfs_seamless'])
+    const models = readHour([hourly({ ecmwf_ifs: [null, 1], gfs_global: [5, 5] })], SEVEN)
+    expect(models.map((m) => m.model)).toEqual(['gfs_global'])
   })
 
   test('has nothing to say about an hour outside the answer', () => {
-    expect(readHour([hourly({ ecmwf_ifs: 0 })], SEVEN + 5 * 3_600_000)).toEqual([])
+    expect(readHour([hourly({ ecmwf_ifs: [0, 0] })], SEVEN + 300 * MINUTE)).toEqual([])
   })
 })
 
-describe('sky outlook', () => {
+describe('outlook', () => {
   test('one overcast model does not outvote the others', () => {
-    expect(skyOutlook([12, 1, 24, 3, 79].map((low) => model(low)))).toBe('clear')
+    const models = [12, 1, 24, 3, 79].map((low) => model(low))
+    expect(skyOutlook(models)).toBe('clear')
+    expect(modelsDisagree(models)).toBe(true)
   })
 
   test.each([
     [[40, 50, 60], 'gaps'],
-    [[80, 90, 100], 'cloudy'],
+    [[85, 90, 100], 'cloudy'],
     [[0, 0], 'unknown'],
   ])('low cloud %j reads as %s', (lows, expected) => {
     expect(skyOutlook(lows.map((low) => model(low)))).toBe(expected)
   })
 
+  test('mid cloud alone can spoil a sky without low cloud', () => {
+    expect(skyOutlook([1, 2, 3].map(() => model(0, 80)))).toBe('gaps')
+  })
+
   test('cloud far out at sea changes the horizon and not the sky', () => {
-    const models = [1, 2, 3].map(() => model(0, [60, 80, 100]))
+    const models = [1, 2, 3].map(() => model(0, 0, [60, 80, 100]))
     expect(skyOutlook(models)).toBe('clear')
     expect(horizonOutlook(models)).toBe('cloudy')
   })
@@ -60,11 +79,13 @@ test.each([
   [700, 630, 'check'],
 ])('a horizon %i m away at %i m height is trusted as %s', (distance, height, expected) => {
   const ridge = { distance, height, angle: 1 }
-  expect(ridgeTrust({ azimuth: 118, ridge, profile: [ridge] })).toBe(expected)
+  expect(ridgeTrust({ azimuth: 118, ridge, nearObstacle: false, profile: [ridge] })).toBe(expected)
 })
 
-test('the forecast covers seven days', () => {
+test('the forecast covers seven days and counts as early from the day after tomorrow', () => {
   const now = Date.parse('2026-12-26T22:00:00+09:00')
   expect(hasForecast('2027-01-01', now)).toBe(true)
   expect(hasForecast('2027-01-03', now)).toBe(false)
+  expect(isEarlyForecast('2026-12-27', now)).toBe(false)
+  expect(isEarlyForecast('2026-12-28', now)).toBe(true)
 })
