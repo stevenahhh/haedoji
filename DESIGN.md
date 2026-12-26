@@ -71,10 +71,10 @@ Numbers are tabular everywhere. Korean wraps with `word-break: keep-all`; 볼 �
 
 Base 4 px: 4, 8, 12, 16, 20, 24, 32. Floating parts keep 12 px (`--inset`) from the window edge, panels 16 px inside.
 
-Layout: whole app - controls float over one full-window map -> overlay-stack (https://github.com/changeroa/StyleGallery/blob/main/layout/patterns/overlay-exception/overlay-stack.md); scroll owner: `.panel__body`, or the whole panel when its head would take more than 55 percent; anti-patterns: a page that scrolls, panels stacked over the chosen point, a second scroll area inside the panel
+Layout: whole app - controls float over one full-window map -> overlay-stack (https://github.com/changeroa/StyleGallery/blob/main/layout/patterns/overlay-exception/overlay-stack.md); scroll owner: `.panel__body`, or the whole panel when its head would take more than 60 percent; anti-patterns: a page that scrolls, panels stacked over the chosen point, a second scroll area inside the panel
 
 - Wide, 768 px and up: panel on the left, 380 px, below 1000 px 320 px. A button folds it away.
-- Narrow: the panel is a bottom sheet with three sizes. The small one ends just below the search field or the name, the middle one takes 54 percent (73 percent for the comparison, so that four places fit), the large one leaves the date bar free. At the large size the map controls and the credits leave as a group.
+- Narrow: the panel is a bottom sheet with three sizes. The small one ends just below the search field or the name, the middle one takes 56 percent, or for the comparison just as much as four places need up to 78 percent, the large one leaves the date bar free. At the large size the map controls and the credits leave as a group. The zoom buttons also leave when a sheet would cover a part of them.
 - The head of the panel (title, search, tabs, filter, or the name of the place) stays while the body scrolls.
 - The camera fits what matters into the area that no control covers, beside or below the map controls, whichever shows more: all spots, a filtered list, the compared places, or the chosen point with its ridge.
 - Reading order: date, notice, panel, map controls, map.
@@ -105,13 +105,13 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | Map controls | `map/MapControls` | Own location and center, zoom, as two named groups | busy, at the limit, covered |
 | Callout | `map/Callout` | Time, short answer, doubts, point that can be dragged | waiting, known, failed |
 | Spot marker | `map/spotLayers` | Orange disc; glyph for coast, mountain, island, inland from zoom 8; outlined when the position is approximate. Discs that would touch join in a group with a count, and up to zoom 12 every spot also has a small dot, so the map always shows all of them | hover, pressed, muted behind a chosen point |
-| Mark | `map/layers` | Dark disc with a name for saved, compared and suggested places | - |
+| Mark | `map/layers` | Dark disc with a name for saved, compared and suggested places; a name never covers another mark, it leaves when no side is free | - |
 | Map status | `map/MapStatus` | Loading, failed with the cause, parts missing, no graphics (without a retry) | - |
 
 ### Main screen
 
 - Primary action: choosing a point on the map. The label of the search field says so.
-- One prominent button per state: 저장 after a good answer, 근처에서 볼 곳 찾기 behind a mountain, 더 맑은 날 찾기 under clouds, 다시 시도 after a failure.
+- One prominent button per state: 저장 after a good answer, 가까운 명소 찾기 behind a mountain, 더 맑은 날 찾기 under clouds, 다시 시도 after a failure. Except for 저장 it stands below the row of actions, so an answer that arrives never moves them.
 - Priorities: 1. will the sun be visible here and how sure is that, 2. what to do next, 3. at what time and in which direction, 4. why.
 - Left out on purpose: a chance in percent, a score, a splash screen, a slogan, seconds, a badge that says models agree. Counts from the test stand in a closed detail with place and season.
 
@@ -124,7 +124,7 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | Fewer than 3 models | 이날의 구름 예보가 없습니다 | other date | a clear sky |
 | Beyond 7 days | The day the forecast starts, time and terrain | come back that day | a sky answer |
 | Models disagree, early forecast, approximate place | The answer with that doubt, also on the map and in rows | look again the evening before | the answer alone |
-| Late: 20 minutes or more behind terrain | 산에 막혀 떠오르는 순간은 보기 어렵습니다, the late time | spots nearby | 볼 수 있겠습니다 |
+| Late: 20 minutes or more behind terrain | 떠오르는 순간은 산에 막힙니다, the late time | spots nearby | 볼 수 있겠습니다 |
 | Blocked for 3 hours | 산에 막혀 보기 어렵습니다, no time | spots nearby | a time or a line to the Sun |
 | Outside South Korea | A notice, the view stays | choose again | an answer |
 
@@ -132,9 +132,9 @@ A result belongs to the point and date that asked for it. A late answer for anot
 
 ## 6. Motion & Interaction
 
-- Press feedback in the same frame, on the map as well. The choice follows after 400 ms, because a second press is a zoom.
+- Press feedback in the same frame, on the map as well. The choice follows after 500 ms with a mouse and 400 ms by touch, because a second press at the same place is a zoom. A second press elsewhere replaces the first.
 - Views and callout fade in over 200 ms, the sheet moves 320 ms with `cubic-bezier(0.2, 0.8, 0.2, 1)` and can be caught at any time. With reduced motion the sheet fades and the camera jumps.
-- Going back returns to the earlier view with its filter, scroll position and focus. A new view puts the focus on its title. When a pressed control goes away, the focus moves to the nearest one that is left (`src/focus.ts`).
+- Going back returns to the earlier view with its filter, scroll position and focus. On a phone the filter for region and kind scrolls with the list, so the head leaves room for rows. A new view puts the focus on its title. When a pressed control goes away, the focus moves to the nearest one that is left (`src/focus.ts`).
 - Removing a saved or compared place can be taken back.
 
 ## 7. Depth & Surface
