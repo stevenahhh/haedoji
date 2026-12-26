@@ -46,7 +46,7 @@ All tokens live in `src/tokens.css`. The map reads them from there, so it has no
 
 ## 3. Typography
 
-System font on Apple devices, Pretendard elsewhere: `-apple-system, BlinkMacSystemFont, 'Pretendard Variable', Pretendard, sans-serif`. Sizes are in rem and icons in em, so everything follows the text size of the browser. Labels on the map use Noto Sans from the map source and are scaled by the same factor; names beside marks stop at 1.5, so that they still fit on a phone.
+System font on Apple devices, Pretendard elsewhere: `-apple-system, BlinkMacSystemFont, 'Pretendard Variable', Pretendard, sans-serif`. Sizes are in rem and icons in em, so everything follows the text size of the browser. Labels on the map use Noto Sans from the map source and are scaled by the same factor; names beside marks stop at 1.5, so that they still fit on a phone. Where the sheet would cut the label of the ridge, the label leaves.
 
 | Level | Size | Weight | Line height | Usage |
 |---|---|---|---|---|
@@ -102,7 +102,7 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | Reasons | `ui/Reasons` | Glyph, statement, detail with the numbers behind a triangle | closed, open |
 | Ridge chart | `ui/RidgeChart` | Terrain along the direction of the Sun, blocked and free part of the light, axis with round distances, labels at the marks | light, held back, blocked |
 | Date control | `ui/DateControl` | Previous, day with the native picker, next, New Year as a switch that returns to the day before, also after a reload; it leaves once New Year is the first day | first day, New Year on |
-| Notice | `ui/Notice` | Sentence, one action, close; under the date bar on wide screens, above the sheet and beside the credits button on phones | with one step back or several, told with their number |
+| Notice | `ui/Notice` | Sentence, one action, close; under the date bar on wide screens, above the sheet and beside the credits button on phones; on phones up to 740 px high it takes their place while it is shown | with one step back or several, told with their number |
 | Spinner | `ui/Spinner` | Ring that appears after one second; a button keeps its glyph until then, and one that can be stopped gets a cross | turning, breathing with reduced motion |
 | Share | `ui/ShareButton` | System sheet, else clipboard, else the link as text | - |
 | Map controls | `map/MapControls` | Own location, center, zoom, in three capsules | busy, at the limit, covered |
