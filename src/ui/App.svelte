@@ -13,7 +13,7 @@
 
   const INSET = 12
   /** The large sheet covers the map anyway, so the camera stays as it was for the middle one. */
-  const WIDEST_SHARE = 0.75
+  const WIDEST_SHARE = 0.79
   const SMALL_BAR = 46 + 2 * INSET
 
   const narrow = new MediaQuery('(max-width: 767px)')
@@ -62,13 +62,13 @@
       {#if app.current}
         <ViewHeader title={app.current.place.name} detail={app.current.place.detail} />
       {:else}
-        <BrowseHead />
+        <BrowseHead narrow={narrow.current} />
       {/if}
     {/snippet}
     {#if app.current}
       <PlaceView estimate={app.current} />
     {:else}
-      <Browse />
+      <Browse narrow={narrow.current} />
     {/if}
   </Panel>
   <MapView {padding} {covered} fold={narrow.current} />

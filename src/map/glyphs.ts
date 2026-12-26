@@ -4,6 +4,8 @@ import type { MapColors } from './colors'
 
 const SIZE = 18
 const RATIO = 3
+/** Empty images of the size of a mark and of the callout, which only keep names away. */
+const SPACES = { space: [22, 22], 'callout-space': [196, 54] }
 const KINDS: Record<Spot['kind'], string> = {
   coast:
     'M2 7c2.5 2 4.5 2 7 0s4.5-2 7 0 4.5 2 6 0M2 12c2.5 2 4.5 2 7 0s4.5-2 7 0 4.5 2 6 0M2 17c2.5 2 4.5 2 7 0s4.5-2 7 0 4.5 2 6 0',
@@ -24,6 +26,10 @@ async function draw(path: string, color: string): Promise<ImageBitmap> {
 
 /** A new style drops all images, so this runs after every style load. */
 export async function addGlyphs(map: MapLibre, colors: MapColors) {
+  for (const [name, [width, height]] of Object.entries(SPACES)) {
+    const data = new Uint8Array(width * height * 4)
+    if (!map.hasImage(name)) map.addImage(name, { width, height, data })
+  }
   const inks = { solid: colors.onSun, outlined: colors.sun, quiet: colors.onSpotQuiet }
   const glyphs = [
     ['saved-mark', BOOKMARK, colors.halo],

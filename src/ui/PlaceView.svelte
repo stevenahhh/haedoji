@@ -84,16 +84,6 @@
       </div>
     </div>
 
-    {#if hasFailed || estimate.retrying}
-      <button
-        class="button button--prominent button--wide"
-        aria-disabled={estimate.retrying}
-        onclick={retry}
-      >
-        {#if estimate.retrying}<Spinner />{/if}다시 시도
-      </button>
-    {/if}
-
     <div class="actions">
       <button
         class={['button', !hasFailed && !isBehindTerrain && !isCloudy && !saved && 'button--prominent']}
@@ -120,6 +110,15 @@
       </p>
     {/if}
 
+    {#if hasFailed || estimate.retrying}
+      <button
+        class="button button--prominent button--wide"
+        aria-disabled={estimate.retrying}
+        onclick={retry}
+      >
+        {#if estimate.retrying}<Spinner />{/if}다시 시도
+      </button>
+    {/if}
     {#if isBehindTerrain}<Nearby {estimate} prominent />{/if}
     {#if isCloudy && !hasDays}<ClearerDays {estimate} />{/if}
 
@@ -163,8 +162,8 @@
 <style>
   .answer {
     display: grid;
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: 10px;
+    margin-bottom: 12px;
   }
 
   .answer__line {
@@ -205,7 +204,7 @@
 
   .button--wide {
     width: 100%;
-    margin-bottom: 12px;
+    margin-top: 12px;
   }
 
   .actions {

@@ -10,7 +10,9 @@ interface Pixel {
 }
 
 const SPOT_LAYERS = ['spot-groups', 'spots', 'spot-kinds', 'spot-names']
-const TWO_PRESSES_MS = 400
+/** As long as the systems wait for the second press of a double click or a double tap. */
+const TWO_PRESSES_MS = { mouse: 500, touch: 400 }
+const SAME_PLACE_PX = 24
 const HIT_PX = 14
 /** Close to its size, because between the dots a press chooses any other point. */
 const DOT_HIT_PX = 5
@@ -24,7 +26,7 @@ export class MapPointer {
   pressed = $state.raw<Pixel | null>(null)
   hovered = $state.raw<(Pixel & { name: string }) | null>(null)
   #marked: { id: string | number; state: 'hover' | 'pressed' }[] = []
-  #choice: ReturnType<typeof setTimeout> | undefined
+  #choice: { at: Pixel; timer: ReturnType<typeof setTimeout> } | null = null
   readonly #map: MapLibre
   readonly #openGroup: (center: [number, number], zoom: number) => void
 
@@ -33,12 +35,17 @@ export class MapPointer {
     this.#openGroup = openGroup
     map.on('move', () => (this.hovered = null))
     /** A double tap reaches the map as a zoom and not as a second click. */
-    map.on('zoomstart', () => this.#forget())
+    map.on('zoomstart', ({ originalEvent }) => {
+      if (/^(touch|dblclick)/.test(originalEvent?.type ?? '')) this.#forget()
+    })
     map.on('mousemove', ({ point }) => this.#hover(this.#spotAt(point), point))
     map.on('mouseout', () => this.#hover(undefined))
     map.on('mousedown', ({ point }) => this.#mark('pressed', this.#spotAt(point)))
     map.on('mouseup', () => this.#mark('pressed'))
-    map.on('click', ({ point, lngLat }) => this.#select(point, { lat: lngLat.lat, lon: lngLat.lng }))
+    map.on('click', ({ point, lngLat, originalEvent }) => {
+      const isMouse = (originalEvent as PointerEvent).pointerType === 'mouse'
+      this.#select(point, { lat: lngLat.lat, lon: lngLat.lng }, isMouse ? 'mouse' : 'touch')
+    })
   }
 
   #spotAt(at: Pixel): MapGeoJSONFeature | undefined {
@@ -78,21 +85,24 @@ export class MapPointer {
   }
 
   /** A second press within the pause is a zoom, so the choice waits while its mark already shows. */
-  #select(at: Pixel, chosen: Point) {
-    if (this.#choice) return this.#forget()
+  #select(at: Pixel, chosen: Point, by: 'mouse' | 'touch') {
+    const before = this.#choice?.at
+    this.#forget()
+    if (before && Math.hypot(before.x - at.x, before.y - at.y) < SAME_PLACE_PX) return
     const hit = this.#spotAt(at)
     this.pressed = hit ? null : at
-    this.#choice = setTimeout(() => {
-      this.#choice = undefined
+    const timer = setTimeout(() => {
+      this.#choice = null
       this.pressed = null
       if (hit) void this.#open(hit)
       else app.chooseOnMap(chosen)
-    }, TWO_PRESSES_MS)
+    }, TWO_PRESSES_MS[by])
+    this.#choice = { at, timer }
   }
 
   #forget() {
-    clearTimeout(this.#choice)
-    this.#choice = undefined
+    clearTimeout(this.#choice?.timer)
+    this.#choice = null
     this.pressed = null
   }
 

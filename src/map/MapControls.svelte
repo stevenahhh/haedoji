@@ -9,6 +9,7 @@
   let {
     bottom = $bindable(),
     covered,
+    limit,
     canZoomIn,
     canZoomOut,
     onzoom,
@@ -17,6 +18,8 @@
     /** How far down the controls reach, for the camera. */
     bottom: number
     covered: boolean
+    /** Where the sheet begins; buttons that would lie half behind it leave. */
+    limit: number
     canZoomIn: boolean
     canZoomOut: boolean
     onzoom: (by: 1 | -1) => void
@@ -90,7 +93,7 @@
       <span>중앙 선택</span>
     </button>
   </div>
-  <div class="glass" role="group" aria-label="확대와 축소">
+  <div class={['glass zoom', bottom > limit && 'zoom--covered']} inert={bottom > limit} role="group" aria-label="확대와 축소">
     <button
       class="icon-button"
       title="확대"
@@ -124,7 +127,12 @@
     transition: opacity var(--change);
   }
 
-  .controls--covered {
+  .zoom {
+    transition: opacity var(--change);
+  }
+
+  .controls--covered,
+  .zoom--covered {
     opacity: 0;
   }
 

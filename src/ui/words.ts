@@ -36,14 +36,14 @@ const ANSWERS: Record<Exclude<Headline, 'failed' | 'beyond'>, Answer> = {
   clear: { text: `해돋이를 ${CAN_SEE} 있겠습니다`, short: `${CAN_SEE} 있음`, icon: Sun, tone: 'sun' },
   gaps: {
     text: `구름 사이로 ${CAN_SEE}도 있습니다`,
-    short: '구름 사이로',
+    short: '구름 사이로 가능',
     icon: CloudSun,
     tone: 'sun',
   },
   cloudy: { text: '구름이 많아 보기 어렵겠습니다', short: '보기 어려움', icon: Cloud, tone: 'quiet' },
   blocked: { text: '산에 막혀 보기 어렵습니다', short: '산에 막힘', icon: Mountain, tone: 'quiet' },
   late: {
-    text: '산에 막혀 떠오르는 순간은 보기 어렵습니다',
+    text: '떠오르는 순간은 산에 막힙니다',
     short: '늦게 보임',
     icon: Mountain,
     tone: 'quiet',
@@ -92,18 +92,25 @@ const isSplit = ({ clouds }: Estimate) => clouds !== null && modelsDisagree(clou
 const restsOnClouds = ({ headline }: Estimate) =>
   headline === 'clear' || headline === 'gaps' || headline === 'cloudy'
 
-/** What makes the answer less certain, short enough for the map and for a row. */
-export function doubts(estimate: Estimate, withPosition = true): string[] {
+export type Doubt = 'split' | 'early' | 'position'
+
+/** What makes the answer less certain, short enough for a row, without what is already said nearby. */
+export function doubts(estimate: Estimate, known: Doubt[] = []): string[] {
   const { place } = estimate
   const rests = restsOnClouds(estimate)
-  return [
-    rests && isSplit(estimate) && '예보가 엇갈림',
-    rests && isEarly(estimate) && '이른 예보',
-    withPosition && place.approximate && '대략적인 위치',
+  const all: [Doubt, boolean | undefined, string][] = [
+    ['split', rests && isSplit(estimate), '예보가 엇갈림'],
+    ['early', rests && isEarly(estimate), '이른 예보'],
+    ['position', place.approximate, '대략적인 위치'],
   ]
-    .filter((doubt) => typeof doubt === 'string')
-    .map(joined)
+  return all.filter(([key, holds]) => holds && !known.includes(key)).map(([, , text]) => joined(text))
 }
+
+/** One sentence for a list, where the same doubt would otherwise stand in every row. */
+export const earlyNote = (estimates: Estimate[]) =>
+  estimates.some((estimate) => restsOnClouds(estimate) && isEarly(estimate))
+    ? '이른 예보라 바뀔 수 있습니다.'
+    : null
 
 /** The sentence under the answer. Every state has one of at most two lines, so nothing below moves. */
 export function leadFor(estimate: Estimate): string {

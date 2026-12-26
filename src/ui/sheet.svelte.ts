@@ -4,6 +4,35 @@ export const STOPS = ['peek', 'half', 'full'] as const
 const TAP_PX = 6
 const FLICK_PX_PER_MS = 0.5
 
+const HALF_SHARE = 0.56
+/** On a short phone the middle size still shows the beginning of a list. */
+const LIST_PX = 230
+const LIST_SHARE = 0.66
+/** The sheet grows to show marked content whole, but not where even this much height cannot do it. */
+const FIT_SHARE = 0.78
+/** Room for the fade at the end of the sheet. */
+const FIT_REST = 28
+
+/** The middle size: half of the window, or more where a list or marked content needs it. */
+export function middleHeight(windowHeight: number, head: number, view: string, fit: number): number {
+  const isList = view === 'spots' || view === 'saved'
+  const list = isList ? Math.min(head + LIST_PX, windowHeight * LIST_SHARE) : 0
+  const marked = fit <= windowHeight * FIT_SHARE ? fit : 0
+  return Math.round(Math.max(windowHeight * HALF_SHARE, list, marked))
+}
+
+/** Reports how much of the content has to show so that what is marked with data-fit is whole. */
+export function followFit(content: HTMLElement, report: (height: number) => void) {
+  const target = content.querySelector('[data-fit]')
+  if (!target) return
+  const observer = new ResizeObserver(() => {
+    const above = target.getBoundingClientRect().bottom - content.getBoundingClientRect().top
+    report(Math.round(above + content.scrollTop + FIT_REST))
+  })
+  observer.observe(target)
+  return () => observer.disconnect()
+}
+
 /** Longer ago than this, the last movement says nothing about the speed at the end. */
 const REST_MS = 80
 

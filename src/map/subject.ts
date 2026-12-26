@@ -3,7 +3,7 @@ import { app } from '../app.svelte'
 import type { Point } from '../core/geo'
 import type { Estimate } from '../estimate.svelte'
 import { SPOTS, type Place } from '../places'
-import { labelRoomAt, MARKER_ROOM } from './camera'
+import { labelRoomAt, MARKER_ROOM, nameRoomAt } from './camera'
 import { ridgePoint } from './features'
 
 const PLACE_ZOOM = 10
@@ -37,7 +37,9 @@ export function viewOf({ current, others, isCompare, textScale }: Shown): View {
       : { points: [place], room: labelRoom, maxZoom: PLACE_ZOOM }
   }
   const { places } = app.comparison
-  if (isCompare && places.length) return { points: places, room: labelRoom, maxZoom: LIST_ZOOM }
+  if (isCompare && places.length) {
+    return { points: places, room: nameRoomAt(textScale), maxZoom: LIST_ZOOM }
+  }
   if (app.isFiltered) return { points: app.mapSpots, room: MARKER_ROOM, maxZoom: LIST_ZOOM }
   if (others.length) return { points: others.slice(0, 1), room: MARKER_ROOM, maxZoom: LIST_ZOOM }
   return { points: SPOTS, room: MARKER_ROOM }

@@ -30,10 +30,14 @@
     transition: width 120ms ease-out;
   }
 
-  .grabber:hover::before,
-  .grabber:active::before {
+  .grabber:hover::before {
     width: 56px;
     background: var(--text-2);
+  }
+
+  .grabber:active::before {
+    width: 64px;
+    background: var(--text);
   }
 
   .grabber:focus-visible {
@@ -42,6 +46,6 @@
 
   .grabber:focus-visible::before {
     outline: 3px solid var(--accent);
-    outline-offset: 4px;
+    outline-offset: 1px;
   }
 </style>

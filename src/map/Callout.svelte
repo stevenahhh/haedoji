@@ -38,7 +38,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    max-width: min(20rem, 76vw);
+    max-width: min(20rem, 72vw);
     padding: 8px 14px 8px 12px;
     border: 1px solid var(--edge);
     border-radius: 22px;

@@ -46,7 +46,9 @@
 <h2 class={total ? 'visually-hidden' : 'heading'}>찾은 결과</h2>
 <p class="visually-hidden" aria-live="polite">{spoken}</p>
 
-<p class="footnote">검색어는 장소 검색 서비스 Photon으로 전송됩니다.</p>
+<p class="footnote">
+  검색어는 장소 검색 서비스 Photon으로 전송되고, 키보드의 검색 키를 누르면 OpenStreetMap에도 전송됩니다.
+</p>
 <div data-results>
   {#if saved.length}
     <h3>저장한 지점</h3>
@@ -101,8 +103,7 @@
   {/if}
 </div>
 <p class="footnote source">
-  키보드의 검색 키를 누르면 검색어가 OpenStreetMap에도 전송됩니다. 최근에 찾은 지점은 이 브라우저에만
-  저장합니다.
+  최근에 찾은 지점은 이 브라우저에만 저장합니다.
 </p>
 
 <style>

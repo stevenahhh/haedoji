@@ -95,6 +95,21 @@ function forecastLayers(c: MapColors, scale: number): LayerSpecification[] {
   ]
 }
 
+/** The chosen point and its callout lie over the map, so no name is drawn where they stand. */
+const hereLayers = (scale: number): LayerSpecification[] =>
+  (['space', 'callout-space'] as const).map((image) => ({
+    id: `here-${image}`,
+    type: 'symbol',
+    source: 'path',
+    filter: ['==', ['get', 'part'], 'here'],
+    layout: {
+      'icon-image': image,
+      'icon-size': scale,
+      'icon-allow-overlap': true,
+      ...(image === 'callout-space' && { 'icon-anchor': 'bottom', 'icon-offset': [0, -12] }),
+    },
+  }))
+
 function markLayers(c: MapColors, scale: number): LayerSpecification[] {
   return [
     {
@@ -128,6 +143,13 @@ function markLayers(c: MapColors, scale: number): LayerSpecification[] {
       },
       paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 2 },
     },
+    {
+      /** Stands above the names and so takes its place first: no name ever covers another mark. */
+      id: 'mark-space',
+      type: 'symbol',
+      source: 'marks',
+      layout: { 'icon-image': 'space', 'icon-allow-overlap': true },
+    },
   ]
 }
 
@@ -153,4 +175,5 @@ export const ownLayers = (c: MapColors, scale: number): LayerSpecification[] => 
   ...spotLayers(c, scale),
   ...forecastLayers(c, scale),
   ...markLayers(c, scale),
+  ...hereLayers(scale),
 ]

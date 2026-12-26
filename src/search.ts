@@ -16,6 +16,13 @@ interface NominatimResult {
   lon: string
 }
 
+/** The sources list a large place once per part, and rows with the same words cannot be told apart. */
+const distinct = (places: Place[]) =>
+  places.filter(
+    ({ name, detail }, i) =>
+      places.findIndex((other) => other.name === name && other.detail === detail) === i,
+  )
+
 /**
  * Second source for when Photon is down. Its policy forbids searching while people type,
  * so call it only for an explicit request: https://operations.osmfoundation.org/policies/nominatim/
@@ -32,12 +39,12 @@ export async function searchOnRequest(query: string, signal: AbortSignal): Promi
     `https://nominatim.openstreetmap.org/search?${params}`,
     signal,
   )
-  return results.flatMap(({ name, display_name, lat, lon }) => {
+  return distinct(results.flatMap(({ name, display_name, lat, lon }) => {
     const point = { lat: Number(lat), lon: Number(lon) }
     if (!inSouthKorea(point)) return []
     const [first, ...area] = display_name.split(', ')
     return { ...point, name: name || first, detail: area.slice(0, 3).reverse().join(' ') }
-  })
+  }))
 }
 
 export async function searchPlaces(query: string, signal: AbortSignal): Promise<Place[]> {
@@ -46,11 +53,11 @@ export async function searchPlaces(query: string, signal: AbortSignal): Promise<
     `https://photon.komoot.io/api/?${params}`,
     signal,
   )
-  return features.flatMap(({ geometry, properties: p }) => {
+  return distinct(features.flatMap(({ geometry, properties: p }) => {
     const [lon, lat] = geometry.coordinates
     const name = p.name ?? [p.street, p.housenumber].filter(Boolean).join(' ')
     if (!name || !inSouthKorea({ lat, lon })) return []
     const area = new Set([p.state, p.city ?? p.county, p.district].filter(Boolean))
     return { name, lat, lon, detail: [...area].join(' ') }
-  })
+  }))
 }

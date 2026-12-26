@@ -35,7 +35,7 @@ export const ridgePoint = ({ place, terrain }: Estimate): Point | null =>
 /** From the point to the ridge the light is blocked, from there on the Sun is seen. */
 export function pathFeatures(estimate: Estimate | null): FeatureCollection {
   if (!estimate?.terrain) return { type: 'FeatureCollection', features: [] }
-  const { place, terrain, delay } = estimate
+  const { place, terrain, delay, nearby } = estimate
   const { ridge } = terrain.horizon
   const at = (metres: number) => {
     const { lat, lon } = destination(place, terrain.azimuth, metres)
@@ -54,17 +54,22 @@ export function pathFeatures(estimate: Estimate | null): FeatureCollection {
     properties: { part, name, slope: terrain.azimuth - 90 },
     geometry: { type: 'Point' as const, coordinates: at(metres) },
   })
+  const here = label('here', 0, '')
   const lightFrom = (metres: number) => [
     line('light', metres, PATH_M),
     label('light-name', metres, '해 뜨는 방향'),
   ]
-  if (delay !== null && delay <= 0) return { type: 'FeatureCollection', features: lightFrom(0) }
+  const ridgeName = `${distance(ridge.distance)} 앞,\n해발 ${Math.round(ridge.height)}m`
+  /** The map then shows tens of kilometres, where the ridge lies on the point itself. */
+  const showsAround = nearby?.done && nearby.found.length > 0
+  if (delay !== null && delay <= 0) return { type: 'FeatureCollection', features: [here, ...lightFrom(0)] }
   return {
     type: 'FeatureCollection',
     features: [
+      here,
       line('blocked', 0, ridge.distance),
       ...(delay === null ? [] : lightFrom(ridge.distance)),
-      label('ridge', ridge.distance, `${distance(ridge.distance)} 앞,\n해발 ${Math.round(ridge.height)}m`),
+      label('ridge', ridge.distance, showsAround ? '' : ridgeName),
     ],
   }
 }
@@ -96,10 +101,10 @@ export const markFeatures = (
 export const setData = (map: MapLibre, source: string, data: FeatureCollection) =>
   map.getSource<GeoJSONSource>(source)?.setData(data)
 
-/** The nearest Korean name in the tiles that are already here, so no service learns the point. */
-export function nameNear(map: MapLibre, point: Point, within = NAME_WITHIN_M): string | null {
-  if (!map.getSource(VECTOR_SOURCE)) return null
-  const names = map
+/** Korean names in the tiles that are already here, nearest first, so no service learns the point. */
+function namesAround(map: MapLibre, point: Point): { name: string; away: number }[] {
+  if (!map.getSource(VECTOR_SOURCE)) return []
+  return map
     .querySourceFeatures(VECTOR_SOURCE, { sourceLayer: 'place' })
     .flatMap(({ properties, geometry }) => {
       const name: string | undefined = properties['name:ko']
@@ -108,8 +113,20 @@ export function nameNear(map: MapLibre, point: Point, within = NAME_WITHIN_M): s
       return { name, away: distanceBetween(point, { lat, lon }) }
     })
     .sort((a, b) => a.away - b.away)
+}
+
+export function nameNear(map: MapLibre, point: Point): string | null {
+  const names = namesAround(map, point)
   const nearest =
-    names.find(({ away }) => away < within) ??
+    names.find(({ away }) => away < NAME_WITHIN_M) ??
     names.find(({ name, away }) => away < METROPOLIS_M && METROPOLIS.test(name))
   return nearest ? `${nearest.name} 부근` : null
+}
+
+/** Where a point lies, for the voice; a far name comes with its distance. */
+export function whereIs(map: MapLibre, point: Point): string {
+  const [nearest] = namesAround(map, point)
+  if (!nearest) return '이름을 알 수 없는 곳'
+  const { name, away } = nearest
+  return away < METROPOLIS_M ? `${name} 부근` : `${name}에서 ${distance(away)} 떨어진 곳`
 }

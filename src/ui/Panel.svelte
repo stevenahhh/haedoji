@@ -6,7 +6,7 @@
   import { fade } from 'svelte/transition'
   import { app } from '../app.svelte'
   import Grabber from './Grabber.svelte'
-  import { SheetDrag, STOPS, type Stop } from './sheet.svelte'
+  import { followFit, middleHeight, SheetDrag, STOPS, type Stop } from './sheet.svelte'
 
   let {
     narrow,
@@ -29,14 +29,13 @@
     children: Snippet
   } = $props()
 
-  const HEAD_SHARE = 0.55
-  const HALF_SHARE = 0.54
-  /** Four compared places have to fit without scrolling. */
-  const COMPARE_SHARE = 0.735
+  const HEAD_SHARE = 0.6
 
   let windowHeight = $state(innerHeight)
   let headHeight = $state(0)
   let peek = $state(120)
+  let fitHeight = $state(0)
+  let readTo = 0
   let panel = $state<HTMLElement>()
   let headElement = $state<HTMLElement>()
   let body = $state<HTMLElement>()
@@ -44,13 +43,13 @@
 
   const stops = $derived({
     peek,
-    half: Math.max(Math.round(windowHeight * (view === 'compare' ? COMPARE_SHARE : HALF_SHARE)), peek),
+    half: Math.max(middleHeight(windowHeight, headHeight, view, fitHeight), peek),
     full: windowHeight - top,
   })
   const shown = $derived(
     drag.height === null ? stops[stop] : Math.min(stops.full, Math.max(stops.peek, drag.height)),
   )
-  const loose = $derived(headHeight > HEAD_SHARE * (narrow ? stops[stop] : windowHeight) && stop !== 'peek')
+  const loose = $derived(headHeight > HEAD_SHARE * (narrow ? stops[stop] : windowHeight) && !(narrow && stop === 'peek'))
 
   $effect(() => {
     height = narrow ? stops[stop] : 0
@@ -76,12 +75,29 @@
   })
 
   $effect(() => {
+    void view
+    fitHeight = 0
+    if (body) return followFit(body, (above) => (fitHeight = untrack(() => headHeight) + above))
+  })
+
+  /** Where the head scrolls along, the same place in the list lies further down. */
+  $effect(() => {
+    const head = loose ? untrack(() => headHeight) : 0
+    if (readTo > 0 && app.scroller) app.scroller.scrollTop = readTo + head
+  })
+
+  $effect(() => {
     const { scroll, row, first } = app.arrival
     if (!first && untrack(() => stop === 'peek' && (app.current || app.listing.tab !== 'spots'))) stop = 'half'
+    readTo = 0
     void tick().then(() => {
-      const scroller = app.scroller
+      const { scroller } = app
       if (!scroller) return
       scroller.scrollTop = scroll
+      /** The new head is measured only now, which may change what scrolls. */
+      requestAnimationFrame(() => {
+        if (app.scroller && app.scroller !== scroller) app.scroller.scrollTop = scroll
+      })
       if (first) return
       const opened = row && scroller.querySelector<HTMLElement>(`[data-row="${CSS.escape(row)}"]`)
       const target = opened || panel?.querySelector<HTMLElement>('[data-view-title]')
@@ -132,6 +148,7 @@
   hidden={folded && !narrow}
   style:height={narrow ? `${shown}px` : null}
   onfocusin={raise}
+  onscrollcapture={() => (readTo = (app.scroller?.scrollTop ?? 0) - (loose ? headHeight : 0))}
 >
   <div
     role="presentation"

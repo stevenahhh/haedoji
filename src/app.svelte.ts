@@ -3,6 +3,7 @@ import type { Point } from './core/geo'
 import { inSouthKorea } from './core/korea'
 import { estimateFor, renew, type Estimate } from './estimate.svelte'
 import { coordinates, dayLabel, nextSunriseDay, shortDay } from './format'
+import { EVERYTHING, type Entry, type Listing } from './listing'
 import { PlaceList } from './lists.svelte'
 import { Notices } from './notices.svelte'
 import { matching, samePlace, settled, SPOTS, UNNAMED, type Place, type Spot } from './places'
@@ -14,6 +15,7 @@ import {
   recallPlaces,
   store,
   storeForTab,
+  wantsBestFirst,
 } from './storage'
 import { time } from './time.svelte'
 
@@ -23,33 +25,12 @@ const MAX_RECENT = 5
 const PRECISE_M = 200
 const ONLY_KOREA = '국내 지점만 계산합니다. 한국 안에서 다시 골라 주세요.'
 
-interface Listing {
-  tab: Tab
-  query: string
-  region: string
-  kind: '' | Spot['kind']
-  /** All matches of a search and not just the first. */
-  all: boolean
-}
-
-interface Entry {
-  id: number
-  depth: number
-  listing: Listing
-  scroll: number
-  row: string | null
-  /** The place came from the device, which the address does not tell. */
-  located?: boolean
-}
-
-const EVERYTHING: Listing = { tab: 'spots', query: '', region: '', kind: '', all: false }
-
 class App {
   day = $state(nextSunriseDay(Date.now()))
   listing = $state<Listing>({ ...EVERYTHING })
   current = $state.raw<Estimate | null>(null)
   /** The saved list in the order of the comparison instead of the newest first. */
-  bestSavedFirst = $state(false)
+  bestSavedFirst = $state(wantsBestFirst())
   recent = $state.raw<Place[]>(recallPlaces('recent'))
   readonly notices = new Notices()
   readonly saved = new PlaceList(
@@ -116,6 +97,7 @@ class App {
       this.notices.tell(ONLY_KOREA)
       return
     }
+    time.now = Date.now()
     this.notices.settle()
     if (this.current && pointKey(this.current.place) === pointKey(place)) return
     this.#leave(row)
@@ -254,6 +236,7 @@ class App {
   }
 
   #restore(state: Entry | null, first: boolean) {
+    time.now = Date.now()
     const left = first ? (recallForTab('left') as Entry | null) : this.#left.get(state?.id ?? -1)
     const entry = left && left.id === state?.id ? left : state
     const address = readAddress()
@@ -284,7 +267,7 @@ class App {
     if (!places.length || keys(places) === keys(own)) return
     if (!own.length) return void this.comparison.keep(places)
     this.comparison.places = places
-    this.notices.tell('공유받은 비교 목록을 열었습니다.', {
+    this.notices.tell('공유받은 목록입니다.', {
       label: '내 목록 보기',
       run: () => this.comparison.keep(own),
     })

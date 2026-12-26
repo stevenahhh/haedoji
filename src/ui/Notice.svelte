@@ -32,6 +32,7 @@
     right: var(--controls-space);
     display: grid;
     justify-items: center;
+    container-type: inline-size;
     pointer-events: none;
   }
 
@@ -57,7 +58,8 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
 
-  @media (max-width: 767px) {
+  /* A small phone or large text: the button moves below the sentence. */
+  @container (max-width: 17rem) {
     .notice--action {
       grid-template-columns: minmax(0, 1fr) auto;
     }

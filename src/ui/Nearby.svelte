@@ -18,7 +18,7 @@
   async function find() {
     void estimate.findNearby()
     await tick()
-    section.querySelector<HTMLElement>('button')?.focus()
+    section.querySelector<HTMLElement>('[data-progress]')?.focus()
   }
 
   async function stop() {
@@ -34,12 +34,12 @@
   {/if}
   {#if !nearby}
     <button class={['button', prominent && 'button--prominent wide']} onclick={find}>
-      근처에서 볼 곳 찾기
+      가까운 명소 찾기
     </button>
   {:else if !nearby.done}
     <div class="wait">
       <Spinner />
-      <p class="message">가까운 명소에서 해가 언제 보이는지 계산하고 있습니다. {nearby.checked}/{nearby.total}</p>
+      <p class="message" tabindex="-1" data-progress>가까운 명소에서 해가 언제 보이는지 계산하고 있습니다. {nearby.checked}/{nearby.total}</p>
       <button class="button" onclick={stop}>그만 찾기</button>
     </div>
   {/if}

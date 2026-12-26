@@ -6,7 +6,7 @@ import type { Place } from './places'
 const PREFIX = 'haedoji.'
 
 /** False when the browser refuses to store, so the caller can take the change back. */
-export function store(key: 'saved' | 'compared' | 'recent' | 'begun', value: unknown): boolean {
+export function store(key: 'saved' | 'compared' | 'recent' | 'begun' | 'bestFirst', value: unknown): boolean {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value))
     return true
@@ -48,6 +48,8 @@ export function recallPlaces(key: 'saved' | 'compared' | 'recent'): Place[] {
     .filter((place, i) => valid.findIndex((other) => pointKey(other) === pointKey(place)) === i)
     .map((place) => ({ ...place, detail: place.detail ?? coordinates(place) }))
 }
+
+export const wantsBestFirst = () => recall('bestFirst') === true
 
 export const hasBegun = () => recall('begun') === true || recallPlaces('saved').length > 0
 

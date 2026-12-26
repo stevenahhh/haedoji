@@ -5,6 +5,7 @@
   import { app } from '../app.svelte'
   import { bestFirst } from '../compare'
   import { fullName, spotKey, type Place } from '../places'
+  import { store } from '../storage'
   import Outlook from './Outlook.svelte'
   import RetryAll from './RetryAll.svelte'
   import { oldestReading, sunriseTime } from './words'
@@ -34,7 +35,7 @@
   {#if rows.length > 1}
     <label class="order">
       <span class="footnote">순서</span>
-      <select bind:value={app.bestSavedFirst}>
+      <select bind:value={app.bestSavedFirst} onchange={() => store('bestFirst', app.bestSavedFirst)}>
         <option value={false}>최근에 저장한 순서</option>
         <option value={true}>해돋이 보기 좋은 순서</option>
       </select>
@@ -50,7 +51,7 @@
             {#if place.detail}<span class="footnote">{place.detail}</span>{/if}
             <span class="answer">
               {#if time}<span>약 {time}</span>{/if}
-              <Outlook {estimate} withPosition={!place.detail?.includes('대략적인 위치')} />
+              <Outlook {estimate} known={place.detail?.includes('대략적인 위치') ? ['position'] : []} />
             </span>
           </span>
         </button>

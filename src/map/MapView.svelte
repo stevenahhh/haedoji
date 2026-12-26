@@ -20,7 +20,7 @@
   import { centerOf, clearOf, fit, MAX_ZOOM, smallestZoom } from './camera'
   import { readColors } from './colors'
   import { createMap } from './create'
-  import { markFeatures, nameNear, pathFeatures, setData, spotFeatures } from './features'
+  import { markFeatures, nameNear, pathFeatures, setData, spotFeatures, whereIs } from './features'
   import { addGlyphs } from './glyphs'
   import { inkSpots } from './spotLayers'
   import MapControls from './MapControls.svelte'
@@ -38,8 +38,6 @@
   const TILE_ERRORS = 4
   const PROBE_REM = 10
   const STEP = 0.01
-  /** How far a spoken name may lie from the center of a map that shows whole provinces. */
-  const SPOKEN_M = 60_000
   const dark = new MediaQuery('(prefers-color-scheme: dark)')
   const contrast = new MediaQuery('(prefers-contrast: more)')
 
@@ -101,7 +99,7 @@
     created.on('moveend', () => {
       if (!app.current) storeView(created)
       nameChosen(created, false)
-      if (hasFocus || wasAsked) spoken = `지도 중앙은 ${nameNear(created, centerOf(created), SPOKEN_M) ?? '바다'}입니다`
+      if (hasFocus || wasAsked) spoken = `지도 중앙은 ${whereIs(created, centerOf(created))}입니다`
       wasAsked = false
     })
     created.on('idle', () => nameChosen(created, true))
@@ -161,9 +159,7 @@
 
   function draw() {
     if (!map?.getLayer('spots')) return
-    const spots = spotFeatures(app.mapSpots)
-    setData(map, 'spots', spots)
-    setData(map, 'spot-dots', spots)
+    for (const source of ['spots', 'spot-dots']) setData(map, source, spotFeatures(app.mapSpots))
     setData(map, 'path', path)
     setData(map, 'marks', marks)
     const marked = [current?.place, ...app.saved.places, ...(isCompare ? app.comparison.places : []), ...others]
@@ -233,6 +229,7 @@
 <MapControls
   bind:bottom={controlsHeight}
   {covered}
+  limit={innerHeight - padding.bottom!}
   canZoomIn={zoom < MAX_ZOOM - STEP}
   canZoomOut={!map || zoom > smallestZoom(map) + STEP}
   onzoom={(by) => zoomTo(zoom + by)}

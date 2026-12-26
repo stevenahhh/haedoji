@@ -1,9 +1,9 @@
 import { MercatorCoordinate, type Map as MapLibre, type PaddingOptions } from 'maplibre-gl'
 import type { Point } from '../core/geo'
 
-export const MIN_ZOOM = 4
+export const MIN_ZOOM = 3
 export const BOUNDS: [[number, number], [number, number]] = [
-  [104, 26],
+  [104, 14],
   [152, 47],
 ]
 export const MAX_ZOOM = 16
@@ -15,7 +15,14 @@ export const labelRoomAt = (scale: number) => ({
   top: 84 * scale,
   right: 132,
   bottom: 44 * scale,
-  left: 108 * scale,
+  left: 122 * scale,
+})
+/** Half of a name with its time, which moves to the side of its mark that is free. */
+export const nameRoomAt = (scale: number) => ({
+  top: 40 * scale,
+  right: 70 * scale,
+  bottom: 40 * scale,
+  left: 70 * scale,
 })
 export const MARKER_ROOM = { top: 24, right: 24, bottom: 24, left: 24 }
 const TILE_PX = 512

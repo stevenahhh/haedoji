@@ -6,9 +6,13 @@
   import { finder } from '../finder.svelte'
   import { REGIONS, settled, spotKey } from '../places'
   import Compare from './Compare.svelte'
+  import Filter from './Filter.svelte'
   import PlaceRow from './PlaceRow.svelte'
   import SavedList from './SavedList.svelte'
   import SearchResults from './SearchResults.svelte'
+
+  /** On a phone the filter moves with the list, so the head leaves more of the sheet to it. */
+  let { narrow }: { narrow: boolean } = $props()
 
   const isSearch = $derived(settled(app.listing.query) !== '')
   const byRegion = $derived(REGIONS.map((region) => ({ region, spots: app.spots.filter((spot) => spot.region === region) })).filter(
@@ -46,6 +50,7 @@
     {/each}
   </ul>
 {/if}
+{#if narrow && app.listing.tab === 'spots'}<Filter />{/if}
 {#if app.listing.tab === 'saved'}
   <SavedList />
 {:else if app.listing.tab === 'compare'}

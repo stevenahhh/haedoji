@@ -89,7 +89,7 @@ export async function loadStyle(isDark: boolean, c: MapColors, scale: number): P
       marks: { type: 'geojson', data: EMPTY },
       /** Every spot on its own, so the whole country shows even where the markers join in groups. */
       'spot-dots': { type: 'geojson', data: EMPTY },
-      spots: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 46 * scale, clusterMaxZoom: 13, generateId: true },
+      spots: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 54 * scale, clusterMaxZoom: 13, generateId: true },
     },
   }
 }
