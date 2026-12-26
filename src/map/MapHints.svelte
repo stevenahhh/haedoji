@@ -42,8 +42,8 @@
   }
 
   .center-mark {
-    width: 22px;
-    height: 22px;
+    width: min(1.375rem, 40px);
+    height: min(1.375rem, 40px);
     background:
       linear-gradient(var(--text), var(--text)) center / 2px 100% no-repeat,
       linear-gradient(var(--text), var(--text)) center / 100% 2px no-repeat;
@@ -65,9 +65,9 @@
   }
 
   .pressed {
-    width: 22px;
-    height: 22px;
-    border: 4px solid var(--point-ring);
+    width: min(1.375rem, 40px);
+    height: min(1.375rem, 40px);
+    border: 0.25rem solid var(--point-ring);
     border-radius: 50%;
     background: var(--point);
     box-shadow: 0 0 0 2px var(--point);
@@ -75,7 +75,7 @@
 
   .hovered {
     translate: -50% calc(-100% - 18px);
-    padding: 4px 10px;
+    padding: 4px 12px;
     border: 1px solid var(--edge);
     border-radius: var(--radius-control);
     background: var(--glass-solid);

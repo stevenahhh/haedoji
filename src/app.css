@@ -145,8 +145,9 @@ p {
   color: var(--text-2);
 }
 
+/* The focus shows the row someone came back from, also without a keyboard. */
 .row:hover,
-.row:focus-visible {
+.row:focus {
   background: var(--fill-hover);
 }
 
@@ -155,7 +156,7 @@ p {
 }
 
 /* The filled row takes contrast from its small text. */
-.row:is(:hover, :focus-visible, :active, [aria-current='date']) .footnote {
+.row:is(:hover, :focus, :active, [aria-current='date']) .footnote {
   color: var(--text);
 }
 

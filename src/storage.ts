@@ -6,7 +6,7 @@ import { knownSpot, type Place } from './places'
 const PREFIX = 'haedoji.'
 
 /** False when the browser refuses to store, so the caller can take the change back. */
-export function store(key: 'saved' | 'compared' | 'recent' | 'begun' | 'bestFirst', value: unknown): boolean {
+export function store(key: 'saved' | 'compared' | 'recent' | 'begun' | 'bestFirst' | 'visit', value: unknown): boolean {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value))
     return true
@@ -57,6 +57,14 @@ export function recallPlaces(key: 'saved' | 'compared' | 'recent'): Place[] {
 }
 
 export const wantsBestFirst = () => recall('bestFirst') === true
+
+/** What was open when the last visit ended, to offer it to the next one. */
+export function recallVisit(): { day: string; place: Place | null } | null {
+  const last = recall('visit') as { day?: unknown; place?: Place | null } | null
+  if (typeof last?.day !== 'string') return null
+  const isPlace = Boolean(last.place?.name) && inSouthKorea(last.place!)
+  return { day: last.day, place: isPlace ? last.place! : null }
+}
 
 export const hasBegun = () => recall('begun') === true || recallPlaces('saved').length > 0
 

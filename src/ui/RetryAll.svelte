@@ -33,7 +33,7 @@
     {/if}
   </p>
   {#if cause || isBusy}
-    <button class="button" aria-disabled={isBusy} onclick={retry}>
+    <button class="button button--prominent" aria-disabled={isBusy} onclick={retry}>
       {#if isBusy}<Spinner />{/if}모두 다시 시도
     </button>
   {/if}

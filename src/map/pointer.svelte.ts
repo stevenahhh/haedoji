@@ -20,12 +20,15 @@ const DOT_HIT_PX = 5
 const centerOfPoint = (geometry: GeoJSON.Geometry) =>
   (geometry as GeoJSON.Point).coordinates as [number, number]
 
+/** Dots are too small to show that they were pressed, so a sign beside them does it. */
+const isMarker = ({ source }: MapGeoJSONFeature) => source === 'spots' || source === 'marks'
+
 /** What a pointer does on the map: names under it, pressed looks and the choice of a point. */
 export class MapPointer {
   /** Where a point was just pressed, shown before the choice is made. */
   pressed = $state.raw<Pixel | null>(null)
   hovered = $state.raw<(Pixel & { name: string }) | null>(null)
-  #marked: { id: string | number; state: 'hover' | 'pressed' }[] = []
+  #marked: { source: string; id: string | number; state: 'hover' | 'pressed' }[] = []
   #choice: ReturnType<typeof setTimeout> | undefined
   #last: { at: Pixel; time: number } | null = null
   readonly #map: MapLibre
@@ -71,12 +74,13 @@ export class MapPointer {
   #mark(state: 'hover' | 'pressed', feature?: MapGeoJSONFeature) {
     if (!this.#map.getSource('spots')) return
     for (const old of this.#marked.filter((entry) => entry.state === state)) {
-      this.#map.removeFeatureState({ source: 'spots', id: old.id }, state)
+      this.#map.removeFeatureState({ source: old.source, id: old.id }, state)
     }
     this.#marked = this.#marked.filter((entry) => entry.state !== state)
-    if (feature?.id === undefined || feature.source !== 'spots') return
-    this.#map.setFeatureState({ source: 'spots', id: feature.id }, { [state]: true })
-    this.#marked.push({ id: feature.id, state })
+    if (feature?.id === undefined || !isMarker(feature)) return
+    const { source, id } = feature
+    this.#map.setFeatureState({ source, id }, { [state]: true })
+    this.#marked.push({ source, id, state })
   }
 
   #hover(feature?: MapGeoJSONFeature, at?: Pixel) {
@@ -96,7 +100,7 @@ export class MapPointer {
     if (isSamePlace && time - before.time < TWO_PRESSES_MS[by]) return
     const hit = this.#spotAt(at)
     const view = app.arrival
-    if (hit?.source === 'spots') this.#mark('pressed', hit)
+    if (hit && isMarker(hit)) this.#mark('pressed', hit)
     else this.pressed = at
     this.#choice = setTimeout(() => {
       this.#forget()

@@ -118,10 +118,16 @@ export class Estimate {
   get headline(): Headline {
     if (!this.terrain) return this.failure ? 'failed' : 'pending'
     if (this.delay === null) return 'blocked'
-    if (missesSunrise(this.delay)) return 'late'
+    /** Under full cloud a later Sun is as hard to see as an early one, so the cloud is the answer. */
+    if (missesSunrise(this.delay)) return this.sky === 'cloudy' ? 'cloudy' : 'late'
     if (this.failure) return 'failed'
     if (!this.covered) return 'beyond'
-    return this.clouds ? skyOutlook(this.clouds.models) : 'pending'
+    return this.sky ?? 'pending'
+  }
+
+  /** What the forecast says about the moment when the Sun comes over the terrain. */
+  get sky(): SkyOutlook | null {
+    return this.clouds && skyOutlook(this.clouds.models)
   }
 
   /** Only a sea horizon has a moment of its own that distant cloud can hide. */

@@ -36,7 +36,10 @@
   color: var(--text);
 }
 
-.button--prominent {
+.button--prominent,
+.button--prominent[aria-disabled='true'] {
+  --ring: var(--on-accent);
+  --ring-ground: color-mix(in srgb, var(--on-accent) 35%, transparent);
   background: var(--accent-fill);
   color: var(--on-accent);
 }

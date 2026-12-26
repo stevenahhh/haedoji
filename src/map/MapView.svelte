@@ -7,11 +7,11 @@
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
   import 'maplibre-gl/dist/maplibre-gl.css'
   import './credits.css'
-  import { onMount, untrack } from 'svelte'
+  import { onMount, tick, untrack } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import { MediaQuery } from 'svelte/reactivity'
   import { app } from '../app.svelte'
-  import { causeOf, type Cause } from '../estimate.svelte'
+  import { causeOf } from '../estimate.svelte'
   import { finder } from '../finder.svelte'
   import { samePlace, type Place } from '../places'
   import Callout from './Callout.svelte'
@@ -49,7 +49,6 @@
   let map = $state.raw<MapLibre | null>(null)
   let pointer = $state.raw<MapPointer | null>(null)
   let isStyled = $state(false)
-  let failure = $state<Cause | null>(null)
   let tileErrors = $state(0)
   let isRetrying = $state(false)
   let attempt = $state(0)
@@ -95,8 +94,10 @@
       onfocus: (isVisible) => (hasFocus = isVisible),
       onenter: (target) => app.chooseOnMap(centerOf(target)),
     })
-    app.hasMap = created !== null
-    if (!created) return
+    if (!created) {
+      app.mapFailure = 'graphics'
+      return
+    }
     wasMoved = kept !== null
     if (kept) returnedTo = location.hash
     returned = kept
@@ -143,23 +144,23 @@
     void attempt
     void contrast.current
     const target = map
-    const isDark = dark.current
     const scale = textScale
     if (!target) return
     let stale = false
-    isRetrying = untrack(() => failure !== null)
+    isRetrying = untrack(() => !app.hasMap)
     tileErrors = 0
-    loadStyle(isDark, readColors(), scale).then(
+    loadStyle(dark.current, readColors(), scale).then(
       (style) => {
         if (stale) return
-        if (document.activeElement?.closest('[data-map-status]')) target.getCanvas().focus()
-        failure = null
+        const isWaiting = document.activeElement?.closest('[data-map-status]')
+        app.mapFailure = null
+        if (isWaiting) void tick().then(() => target.getCanvas().focus())
         isRetrying = false
         target.setStyle(style, { diff: false })
       },
       (error) => {
         if (stale) return
-        failure = causeOf(error)
+        app.mapFailure = causeOf(error)
         isRetrying = false
       },
     )
@@ -241,19 +242,19 @@
 <MapStatus
   {padding}
   loading={!isStyled}
-  failure={app.hasMap ? failure : 'graphics'}
+  failure={app.mapFailure}
   {isRetrying}
   tilesFailed={tileErrors >= TILE_ERRORS}
   onretry={() => attempt++}
 />
 
-<div class="map" inert={covered} bind:this={container}></div>
+<div class="map" inert={covered || !app.hasMap} bind:this={container}></div>
 <p class="visually-hidden" aria-live="polite">{spoken}</p>
 
-<MapHints {pointer} {padding} {hasFocus} showCenter={isStyled} />
+<MapHints {pointer} {padding} {hasFocus} showCenter={isStyled && app.hasMap} />
 
 <div hidden>
-  {#if current}
+  {#if current && app.hasMap}
     {#key point}<Callout estimate={current} bind:element={callout} bind:height={calloutHeight} bind:width={calloutWidth} />{/key}
   {/if}
 </div>

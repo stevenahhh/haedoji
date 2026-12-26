@@ -101,7 +101,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 10px;
+    gap: 0 12px;
   }
 
   .note {

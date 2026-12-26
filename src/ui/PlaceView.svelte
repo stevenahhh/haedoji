@@ -169,14 +169,14 @@
 <style>
   .answer {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     margin-bottom: 12px;
   }
 
   .answer__line {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: 10px;
+    gap: 12px;
     min-height: 2.5em;
     font-size: min(1.66rem, 12cqi);
     font-weight: 700;
@@ -238,7 +238,7 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0 16px;
-    padding: 10px 0;
+    padding: 8px 0;
     border-bottom: 1px solid var(--separator);
   }
 

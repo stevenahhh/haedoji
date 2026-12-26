@@ -25,7 +25,7 @@
     align-items: center;
     gap: 4px;
     min-height: 48px;
-    margin-left: -10px;
+    margin-left: -8px;
     padding-right: 40px;
   }
 
@@ -45,7 +45,7 @@
 
   @media (max-width: 767px) {
     header {
-      padding: 14px 0 0;
+      padding: 16px 0 0;
     }
   }
 </style>

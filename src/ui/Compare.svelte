@@ -11,13 +11,39 @@
   import ShareButton from './ShareButton.svelte'
   import { earlyNote, oldestReading, sunriseTime } from './words'
 
+  /** The rows reach this far beyond the text on both sides. */
+  const EDGE_PX = 8
+  const SMALLEST_REM = 19
   let table = $state<HTMLElement>()
+  let isStacked = $state(false)
+  /** Width that the columns took when they did not fit. */
+  let needed = 0
+
+  $effect(() => {
+    const box = table?.parentElement
+    if (!table || !box) return
+    const observer = new ResizeObserver(() => {
+      const room = box.clientWidth + 2 * EDGE_PX
+      if (!isStacked && table!.offsetWidth > room + 1) needed = table!.offsetWidth
+      const isSmall = box.clientWidth < SMALLEST_REM * parseFloat(getComputedStyle(document.documentElement).fontSize)
+      isStacked = isSmall || needed > room + 1
+    })
+    observer.observe(box)
+    observer.observe(table)
+    return () => observer.disconnect()
+  })
   const order = $derived(bestFirst(app.compared))
   const reading = $derived(oldestReading(order))
   const note = $derived(
     [app.comparison.isBorrowed && '공유받은 목록입니다.', earlyNote(order)].filter(Boolean).join(' '),
   )
   const located = $derived(order.filter(({ place }) => place.located))
+  function timeOf(estimate: Estimate): string {
+    const time = sunriseTime(estimate)
+    if (time) return `약 ${time}`
+    return estimate.terrain ? '없음' : ''
+  }
+
   const azimuthOf = ({ terrain }: Estimate) =>
     terrain ? `${direction(terrain.azimuth).replace('쪽', '')} ${Math.round(terrain.azimuth)}°` : ''
 
@@ -29,7 +55,7 @@
 
 {#if app.comparison.isBorrowed}
   <div class="choices">
-    <button class="button" onclick={() => app.comparison.giveBack()}>내 목록 보기</button>
+    <button class="button" onclick={() => app.comparison.showOwn()}>내 목록 보기</button>
     <button class="button" onclick={() => app.comparison.adopt()}>내 목록으로 바꾸기</button>
   </div>
 {/if}
@@ -37,7 +63,7 @@
   <div data-fit>
     <RetryAll estimates={order} done="{order.length}곳을 비교했습니다. 맨 앞은 {fullName(order[0].place)}입니다." />
     {#if note}<p class="footnote early">{note}</p>{/if}
-    <table bind:this={table}>
+    <table bind:this={table} class={isStacked ? 'stacked' : undefined}>
       <thead>
         <tr><th>지점</th><th>시각</th><th>방향</th><th><span class="visually-hidden">비교 취소</span></th></tr>
       </thead>
@@ -58,7 +84,7 @@
               </button>
               {#if ownDetail(estimate.place)}<p class="own footnote">{ownDetail(estimate.place)}</p>{/if}
             </th>
-            <td class="time">{sunriseTime(estimate) ?? (estimate.terrain ? '없음' : '')}</td>
+            <td class="time">{timeOf(estimate)}</td>
             <td class="direction">{azimuthOf(estimate)}</td>
             <td class="remove">
               <button
@@ -97,6 +123,7 @@
     font-size: 0.9375rem;
     font-weight: 400;
     color: var(--text-2);
+    white-space: nowrap;
   }
 
   thead th:first-child {
@@ -108,17 +135,22 @@
   }
 
   tbody tr {
+    position: relative;
     border-top: 1px solid var(--separator);
+    cursor: pointer;
   }
 
-  tbody tr:hover {
+  tbody tr:is(:hover, :has(.open:focus)) {
     background: var(--fill);
+  }
+
+  tbody tr:has(.open:active) {
+    background: var(--fill-pressed);
   }
 
   tbody tr:has(.open:focus-visible) {
     outline: 3px solid var(--accent);
     outline-offset: -3px;
-    background: var(--fill);
   }
 
   tbody th {
@@ -131,9 +163,27 @@
     width: 100%;
     min-height: 56px;
     align-content: center;
-    padding: 5px 8px;
+    padding: 4px 8px;
     outline: 0;
     text-align: left;
+  }
+
+  /* A press anywhere on the row opens the place, except on what lies above this. */
+  .open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .own,
+  .remove .icon-button {
+    position: relative;
+    z-index: 1;
+  }
+
+  .own {
+    width: fit-content;
+    cursor: text;
   }
 
   .open:has(+ .own) {
@@ -142,12 +192,8 @@
   }
 
   .own {
-    padding: 0 8px 5px;
+    padding: 0 8px 4px;
     user-select: text;
-  }
-
-  .open:active {
-    opacity: 0.6;
   }
 
   .name {
@@ -157,15 +203,15 @@
 
   .best {
     display: inline-block;
-    margin-left: 2px;
-    padding: 0 7px;
+    margin-left: 4px;
+    padding: 0 8px;
     border: 1px solid var(--edge);
     border-radius: var(--radius-control);
-    font-size: 0.8125rem;
+    font-size: 0.9375rem;
     white-space: nowrap;
   }
 
-  tbody tr:is(:hover, :has(:focus-visible)) :global(.footnote) {
+  tbody tr:is(:hover, :has(:focus)) :global(.footnote) {
     color: var(--text);
   }
 
@@ -197,34 +243,33 @@
     margin-bottom: 12px;
   }
 
-  /* Large text or a small phone: time and direction move below the name. */
-  @container (max-width: 19rem) {
-    thead {
-      display: none;
-    }
+  /* Large text, wide letters or a small phone: time and direction move below the name. */
+  .stacked thead {
+    display: none;
+  }
 
-    tbody tr {
-      display: grid;
-      grid-template: 'name name remove' auto 'time direction remove' auto / auto minmax(0, 1fr) 44px;
-      align-items: center;
-      padding-bottom: 6px;
-    }
+  .stacked tbody tr {
+    display: grid;
+    grid-template: 'name name remove' auto 'time direction remove' auto / auto minmax(0, 1fr) 44px;
+    align-items: center;
+    padding-bottom: 8px;
+  }
 
-    tbody th {
-      grid-area: name;
-    }
+  .stacked tbody th {
+    grid-area: name;
+  }
 
-    .time {
-      grid-area: time;
-      padding-left: 8px;
-    }
+  .stacked .time {
+    grid-area: time;
+    padding-left: 8px;
+  }
 
-    .direction {
-      grid-area: direction;
-    }
+  .stacked .direction {
+    grid-area: direction;
+    white-space: normal;
+  }
 
-    .remove {
-      grid-area: remove;
-    }
+  .stacked .remove {
+    grid-area: remove;
   }
 </style>

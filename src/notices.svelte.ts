@@ -55,7 +55,7 @@ export class Notices {
     this.#list = rest
     const refusal = notice?.action?.run()
     if (refusal) {
-      this.#list = [{ ...notice, text: refusal, isRefused: true }, ...this.#list]
+      this.#list = [{ ...notice, text: refusal, isRefused: true }, ...this.#undoable]
       return
     }
     const done = notice?.action?.done

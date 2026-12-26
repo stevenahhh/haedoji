@@ -7,9 +7,11 @@ const COVERS = '[data-cover], .maplibregl-ctrl-attrib, .center-mark'
 const PANEL_PX = 140
 const STEP_PX = 20
 const EDGE_PX = 2
+const MARK_PX = 11
 /** From the ridge to the end of the two lines under it. */
 const RIDGE_LABEL_PX = 42
-const NAME_LAYERS = ['mark-names', 'path-ridge-name', 'path-light-name']
+/** What a marker must not lie under or on. */
+const LINE_LAYERS = ['mark-names', 'path-ridge-name', 'path-light-name', 'path-blocked-name', 'path-light', 'path-blocked']
 
 interface Disc {
   x: number
@@ -22,8 +24,8 @@ const PATH_PX: Record<string, number> = { here: 12, ridge: 6 }
 
 /**
  * Keeps the map readable around what stands on it. Names avoid the controls above the map and
- * the edge of the window; groups and spots give way to marks, to their names and to the chosen
- * point, while their small dots stay.
+ * the edge of the window; groups and spots give way to marks, to their names, to the path of the
+ * light and to the chosen point, while their small dots stay.
  */
 export class ClearSpace {
   readonly #map: MapLibre
@@ -54,6 +56,7 @@ export class ClearSpace {
     this.#avoidControls()
     this.#makeWay(marked)
     this.#hideCutLabel()
+    this.#foldCallout()
   }
 
   #avoidControls() {
@@ -79,15 +82,19 @@ export class ClearSpace {
   #makeWay(marked: string[]) {
     const discs = [
       ...this.#pointsOf('marks').map((point) => ({ ...point, r: markSize(point.properties) * this.#scale() })),
-      ...this.#pointsOf('path').map((point) => ({ ...point, r: PATH_PX[point.properties.part] ?? 0 })),
+      ...this.#pointsOf('path').map((point) => ({ ...point, r: (PATH_PX[point.properties.part] ?? 0) * this.#scale() })),
       ...centerMark(),
     ].filter(({ r }) => r > 0)
     this.#hideCoveredCenter()
+    const callout = document.querySelector('.bubble')?.getBoundingClientRect()
+    const isCovered = (x: number, y: number, r: number) =>
+      callout !== undefined &&
+      x + r > callout.left && x - r < callout.right && y + r > callout.top && y - r < callout.bottom
     const single = this.#map.getZoom() < NAMES_FROM_ZOOM ? 8 : 13
     const inTheWay = this.#pointsOf('spots').filter(({ x, y, properties }) => {
       const r = (properties.point_count ? groupSize(properties.point_count) : single) * this.#scale()
       const isUnder = discs.some((disc) => Math.hypot(disc.x - x, disc.y - y) < r + disc.r + 2 * EDGE_PX)
-      return isUnder || this.#hasName(x, y, r)
+      return isUnder || isCovered(x, y, r) || this.#isOnLine(x, y, r)
     })
     showSpots(this.#map, {
       groups: inTheWay.flatMap(({ properties }) => properties.cluster_id ?? []),
@@ -107,6 +114,19 @@ export class ClearSpace {
     this.#map.setPaintProperty('path-ridge-name', 'text-opacity', opacity)
   }
 
+  /** Places that were just found matter more here than the answer, which the panel repeats at its top. */
+  #foldCallout() {
+    const bubble = document.querySelector('.bubble')
+    if (!bubble) return
+    const { left, right, top, bottom } = bubble.getBoundingClientRect()
+    const isInTheWay = this.#pointsOf('marks').some(
+      ({ x, y, properties }) =>
+        (properties.type === 'found' || properties.point_count) &&
+        x > left - MARK_PX && x < right + MARK_PX && y > top - MARK_PX && y < bottom + MARK_PX,
+    )
+    bubble.classList.toggle('bubble--folded', isInTheWay)
+  }
+
   /** Under a mark or the callout the cross would only cross out what stands there. */
   #hideCoveredCenter() {
     const [center] = centerMark()
@@ -123,12 +143,12 @@ export class ClearSpace {
     document.querySelector('.center-mark')?.classList.toggle('center-mark--covered', isOnMark || isOnCallout)
   }
 
-  #hasName(x: number, y: number, r: number): boolean {
+  #isOnLine(x: number, y: number, r: number): boolean {
     const box: [[number, number], [number, number]] = [
       [x - r, y - r],
       [x + r, y + r],
     ]
-    return this.#map.queryRenderedFeatures(box, { layers: NAME_LAYERS }).length > 0
+    return this.#map.queryRenderedFeatures(box, { layers: LINE_LAYERS }).length > 0
   }
 
   #pointsOf(source: string) {

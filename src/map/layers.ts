@@ -1,6 +1,6 @@
 import type { ExpressionSpecification, LayerSpecification } from 'maplibre-gl'
 import type { MapColors } from './colors'
-import { FONT, spotLayers } from './spotLayers'
+import { edge, FONT, spotLayers } from './spotLayers'
 
 function forecastLayers(c: MapColors, scale: number): LayerSpecification[] {
   const isWinter: ExpressionSpecification = ['>', ['get', 'slope'], 0]
@@ -124,7 +124,7 @@ function markLayers(c: MapColors, scale: number): LayerSpecification[] {
       paint: {
         'circle-radius': ['case', isGroup, 11 * scale, isSaved, 13 * scale, 9 * scale],
         'circle-color': c.text,
-        'circle-stroke-width': 2,
+        'circle-stroke-width': edge,
         'circle-stroke-color': c.halo,
       },
     },

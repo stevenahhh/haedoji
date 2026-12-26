@@ -46,7 +46,9 @@
     </button>
   {/if}
   <div aria-live="polite">
-    {#if known}
+    {#if isPending}
+      <p class="message">날짜별 구름 예보를 받고&nbsp;있습니다.</p>
+    {:else if known}
       <h2 class="heading">날짜별 구름 예보</h2>
     {:else if cause}
       <p class="message">날짜별 예보를 받지&nbsp;못했습니다. {CAUSES[cause]}.</p>
@@ -96,12 +98,12 @@
   .name {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
 
   /* Room for the check mark, so that no row changes its height when a day is chosen. */
   .row:not([aria-current]) .name {
-    padding-right: calc(1.1em + 6px);
+    padding-right: calc(1.1em + 8px);
   }
 
   [aria-current='date'] {

@@ -1,14 +1,17 @@
 import { expect, test } from 'vitest'
 import { bestFirst, isBest } from './compare'
+import { skyOutlook } from './core/verdict'
 import type { Headline } from './estimate.svelte'
 import { keepable } from './storage'
 
 type Ranked = Parameters<typeof bestFirst>[0][number]
 
 const estimate = (headline: Headline, clearTime: number | null, low: number[] = [0, 0, 0]) => ({
+  place: { name: '', lat: 0, lon: 0 } as Ranked['place'],
   headline,
   terrain: { clearTime } as Ranked['terrain'],
   clouds: { models: low.map((value) => ({ low: value, mid: 0 })) } as Ranked['clouds'],
+  sky: skyOutlook(low.map((value) => ({ low: value, mid: 0 })) as NonNullable<Ranked['clouds']>['models']),
 })
 
 test('the outlook comes before the time, and a hidden sun comes last', () => {
@@ -21,11 +24,35 @@ test('the outlook comes before the time, and a hidden sun comes last', () => {
   expect(bestFirst([blocked, cloudy, later, late, gaps, early])).toEqual([
     early,
     later,
+    late,
     gaps,
     cloudy,
-    late,
     blocked,
   ])
+})
+
+test('a lead within the error of the times names no best place', () => {
+  const first = estimate('clear', 0)
+  expect(isBest([first, estimate('clear', 60_000)])).toBe(false)
+  const second = estimate('clear', 360_000)
+  expect(isBest([first, second])).toBe(true)
+  expect(isBest([{ ...first, place: { ...first.place, approximate: true } }, second])).toBe(false)
+})
+
+test('a late sun is ranked by its own sky', () => {
+  const clearLate = estimate('late', 1)
+  const gapsLate = estimate('late', 2, [50, 50, 50])
+  const noForecast = { ...estimate('late', 3), clouds: null, sky: null }
+  const gaps = estimate('gaps', 4, [50, 50, 50])
+  const cloudy = estimate('cloudy', 0, [100, 100, 100])
+  expect(bestFirst([cloudy, noForecast, gapsLate, gaps, clearLate])).toEqual([
+    clearLate,
+    gaps,
+    gapsLate,
+    noForecast,
+    cloudy,
+  ])
+  expect(isBest([clearLate, gaps])).toBe(false)
 })
 
 test('a place whose forecasts disagree is never the best, however early its sun', () => {

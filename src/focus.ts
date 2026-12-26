@@ -5,6 +5,7 @@ const FOCUSABLE = 'button, a[href], input, select, summary, [tabindex]'
 /**
  * A pressed button often goes away with the thing it changed. The focus then moves to the
  * nearest control that is left, or to the title of the view, instead of the start of the page.
+ * A row that a new order puts elsewhere loses the focus on the way and gets it back.
  */
 export function keepFocus(root: HTMLElement): () => void {
   let last: Element | null = null
@@ -17,8 +18,17 @@ export function keepFocus(root: HTMLElement): () => void {
       parents.push(parent)
     }
   }
-  const observer = new MutationObserver(() => {
-    if (!last || last.isConnected || document.activeElement !== document.body) return
+  /** Pressing an empty place gives the focus up on purpose. */
+  const release = ({ target }: PointerEvent) => {
+    if (!(target as Element).closest(FOCUSABLE)) last = null
+  }
+  const observer = new MutationObserver((records) => {
+    if (!last || document.activeElement !== document.body) return
+    if (last.isConnected) {
+      const isMoved = records.some(({ removedNodes }) => [...removedNodes].some((node) => node.contains(last)))
+      if (isMoved) (last as HTMLElement).focus({ preventScroll: true })
+      return
+    }
     const home = parents.find((parent) => parent.isConnected)
     const near = [...(home?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])]
     const next = near.find((element) => element.tabIndex >= 0 && !element.closest('[inert], [hidden]'))
@@ -27,9 +37,11 @@ export function keepFocus(root: HTMLElement): () => void {
   })
 
   root.addEventListener('focusin', remember)
+  root.addEventListener('pointerdown', release)
   observer.observe(root, { childList: true, subtree: true })
   return () => {
     root.removeEventListener('focusin', remember)
+    root.removeEventListener('pointerdown', release)
     observer.disconnect()
   }
 }

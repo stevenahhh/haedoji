@@ -1,7 +1,9 @@
 <script lang="ts">
   import CalendarDays from '@lucide/svelte/icons/calendar-days'
+  import Check from '@lucide/svelte/icons/check'
   import ChevronLeft from '@lucide/svelte/icons/chevron-left'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
+  import Sunrise from '@lucide/svelte/icons/sunrise'
   import { app } from '../app.svelte'
   import { dayLabel, dayWithYear, newYearAfter, shiftDay } from '../format'
   import { recallForTab, storeForTab } from '../storage'
@@ -81,6 +83,7 @@
       aria-pressed={app.day === newYear}
       onclick={toggleNewYear}
     >
+      {#if app.day === newYear}<Check size="1.1em" strokeWidth={3} />{:else}<Sunrise size="1.1em" />{/if}
       새해 첫날 보기
     </button>
   {/if}
@@ -116,18 +119,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
     min-width: 9rem;
     min-height: 44px;
-    padding: 0 6px;
+    padding: 0 4px;
     border-radius: var(--radius-control);
     font-weight: 600;
     white-space: nowrap;
   }
 
   .new-year {
+    gap: 8px;
     min-height: 46px;
-    padding: 0 16px;
+    padding: 0 16px 0 12px;
     font-weight: 600;
     white-space: nowrap;
   }

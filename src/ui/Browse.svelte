@@ -21,10 +21,10 @@
   )
   const areaName = $derived(app.listing.region || '전국')
 
-  const showsRecent = $derived(finder.focused && !app.listing.query && app.recent.length > 0)
+  const showsRecent = $derived(finder.focused && !app.listing.query && app.recent.places.length > 0)
 
   function forget() {
-    app.forgetRecent()
+    app.recent.forget()
     document.querySelector<HTMLElement>('#find')?.focus()
   }
 
@@ -57,7 +57,7 @@
     <button class="link" onclick={forget}>지우기</button>
   </div>
   <ul>
-    {#each app.recent as place (spotKey(place))}
+    {#each app.recent.places as place (spotKey(place))}
       <li><PlaceRow {place} icon={History} result /></li>
     {/each}
   </ul>

@@ -13,6 +13,9 @@ const kindGlyph = (ink: 'solid' | 'quiet'): ExpressionSpecification => [
 
 const state = (name: string): ExpressionSpecification => ['boolean', ['feature-state', name], false]
 
+/** A marker answers the pointer before anything opens. */
+export const edge: ExpressionSpecification = ['case', state('pressed'), 6, state('hover'), 4, 2]
+
 export function groupSize(count: number): number {
   if (count < 10) return 13
   return count < 100 ? 16 : 19
@@ -33,7 +36,6 @@ export const spotDots = (c: MapColors): LayerSpecification => ({
 
 export function spotLayers(c: MapColors, scale: number): LayerSpecification[] {
   const isGroup: ExpressionSpecification = ['has', 'point_count']
-  const edge: ExpressionSpecification = ['case', state('pressed'), 6, state('hover'), 4, 2]
   return [
     {
       id: 'spot-groups',

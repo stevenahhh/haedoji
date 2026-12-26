@@ -56,8 +56,8 @@
     display: inline-block;
     width: 1.1em;
     height: 1.1em;
-    border: 0.16em solid var(--fill-pressed);
-    border-top-color: var(--text-2);
+    border: 0.16em solid var(--ring-ground, var(--fill-pressed));
+    border-top-color: var(--ring, var(--text-2));
     border-radius: 50%;
     opacity: 0;
     animation:
@@ -87,7 +87,7 @@
 
   @keyframes breathe {
     to {
-      border-color: var(--text-2);
+      border-color: var(--ring, var(--text-2));
     }
   }
 </style>

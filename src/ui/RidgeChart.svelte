@@ -154,6 +154,11 @@
 </figure>
 
 <style>
+  /* Holds the hidden name that measures the text. */
+  figure {
+    position: relative;
+  }
+
   svg {
     display: block;
     width: 100%;

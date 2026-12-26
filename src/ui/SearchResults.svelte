@@ -46,6 +46,13 @@
 <h2 class={total ? 'visually-hidden' : 'heading'}>찾은 결과</h2>
 <p class="visually-hidden" aria-live="polite">{spoken}</p>
 
+{#if app.isNarrowed && (saved.length || found.length)}
+  <p class="footnote scope">
+    지역과 종류는 명소에만 적용합니다.
+    {#if elsewhere > spots.length}전국에는 이 이름의 명소가 {elsewhere}곳&nbsp;있습니다.{/if}
+  </p>
+  {#if elsewhere > spots.length}<button class="button" onclick={() => app.widen()}>전국에서 보기</button>{/if}
+{/if}
 <div data-results>
   {#if saved.length}
     <h3>저장한 지점</h3>
@@ -80,7 +87,7 @@
   {:else if finder.failure}
     <p class="message" tabindex="-1">지명과 주소를 찾지&nbsp;못했습니다. {CAUSES[finder.failure]}.</p>
     <div class="choices">
-      <button class="button" onclick={() => finder.searchNow()}>다시 찾기</button>
+      <button class="button button--prominent" onclick={() => finder.searchNow()}>다시 찾기</button>
       <button class="button" onclick={showList}>명소 목록 보기</button>
     </div>
   {:else if settled(query).length < MIN_LETTERS}
@@ -100,7 +107,8 @@
   {/if}
 </div>
 <p class="footnote source">
-  지명과 주소를 찾으려고 검색어를 Photon에&nbsp;보냅니다. 엔터나 검색 키, 다시 찾기를 누르면 OpenStreetMap에도 보냅니다.
+  지명과 주소를 찾으려고 검색어를 지도 서비스 <a href="https://photon.komoot.io/" target="_blank" rel="noreferrer">Photon</a>에&nbsp;보냅니다. 엔터나 검색 키, 다시 찾기를 누르면
+  <a href="https://nominatim.org/" target="_blank" rel="noreferrer">OpenStreetMap</a>에도 보냅니다.
   최근에 찾은 지점은 이 브라우저에만&nbsp;저장합니다.
 </p>
 
@@ -110,7 +118,7 @@
   }
 
   h3 {
-    margin: 20px 0 6px;
+    margin: 20px 0 8px;
     font-size: 1.328rem;
     font-weight: 700;
     line-height: 1.35;
@@ -119,13 +127,17 @@
   .wait {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
 
   .choices {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .scope {
+    margin-top: 12px;
   }
 
   .source {

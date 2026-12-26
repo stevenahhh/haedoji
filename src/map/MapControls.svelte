@@ -157,7 +157,7 @@
     display: grid;
     justify-items: center;
     align-content: center;
-    gap: 2px;
+    gap: 4px;
     width: 44px;
     min-height: 60px;
     padding: 4px 0 8px;

@@ -31,7 +31,7 @@
 >
   {#if failure}
     <div class="card glass" role="alert">
-      <p>지도를 불러오지&nbsp;못했습니다. {CAUSES[failure]}.</p>
+      <p>{isRetrying ? '지도를 불러오고\u00a0있습니다.' : `지도를 불러오지\u00a0못했습니다. ${CAUSES[failure]}.`}</p>
       <p class="footnote">목록과 검색은 그대로 쓸&nbsp;수&nbsp;있습니다.</p>
       {#if failure !== 'graphics'}
         <button

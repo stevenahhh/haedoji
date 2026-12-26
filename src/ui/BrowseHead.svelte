@@ -21,7 +21,7 @@
 
   const isSearching = $derived(finder.focused || app.listing.query !== '')
   const hint = $derived.by(() => {
-    if (isSearching) return 'Photon, OpenStreetMap에서 찾습니다'
+    if (isSearching) return 'Photon, OpenStreetMap 지도에서 찾습니다'
     return app.hasMap ? '지도를 눌러 골라도\u00a0됩니다' : '이름이나 주소로 찾습니다'
   })
 
@@ -79,7 +79,7 @@
 <div class="segments" role="group" aria-label="목록" data-peek>
   {#each TABS as { key, label } (key)}
     <button aria-pressed={app.listing.tab === key} onclick={() => app.show(key)}>
-      {label}{#if key === 'compare'}<span class="count">{app.comparison.places.length}/{MAX_COMPARED}</span>{/if}
+      {label}{#if key === 'compare'}{' '}<span class="count">{app.comparison.places.length}/{MAX_COMPARED}</span>{/if}
     </button>
   {/each}
 </div>
@@ -92,13 +92,9 @@
   }
 
   label {
-    margin-right: 6px;
+    margin-right: 8px;
     font-weight: 600;
     color: var(--text);
-  }
-
-  form {
-    margin-top: 2px;
   }
 
   .field {
@@ -145,7 +141,6 @@
 
   .count {
     display: inline-block;
-    margin-left: 0.3em;
     white-space: nowrap;
     font-weight: 400;
   }

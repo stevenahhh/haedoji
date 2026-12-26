@@ -43,7 +43,7 @@
     align-items: center;
     gap: 8px;
     max-width: min(20rem, 72vw);
-    padding: 8px 14px 8px 12px;
+    padding: 8px 16px 8px 12px;
     border: 1px solid var(--edge);
     border-radius: 22px;
     background: var(--glass-solid);
@@ -55,6 +55,7 @@
   }
 
   /* The answer belongs to the old point, so it leaves while another one is looked for. */
+  .bubble:global(.bubble--folded),
   :global(.callout--dragged) .bubble {
     visibility: hidden;
   }
@@ -81,15 +82,15 @@
     place-items: center;
     width: 44px;
     height: 44px;
-    margin-top: -8px;
+    margin-top: calc(0.5rem - 16px);
     pointer-events: auto;
     cursor: grab;
   }
 
   .point {
-    width: 18px;
-    height: 18px;
-    border: 4px solid var(--point-ring);
+    width: min(1.125rem, 36px);
+    height: min(1.125rem, 36px);
+    border: 0.25rem solid var(--point-ring);
     border-radius: 50%;
     background: var(--point);
     box-shadow: 0 0 0 2px var(--point);

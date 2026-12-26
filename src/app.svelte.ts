@@ -1,7 +1,7 @@
 import { hashFor, readAddress, type Tab } from './address'
 import type { Point } from './core/geo'
 import { inSouthKorea } from './core/korea'
-import { estimateFor, renew, type Estimate } from './estimate.svelte'
+import { estimateFor, renew, type Cause, type Estimate } from './estimate.svelte'
 import { coordinates, dayLabel, nextSunriseDay, shortDay } from './format'
 import { EVERYTHING, type Entry, type Listing } from './listing'
 import { PlaceList } from './lists.svelte'
@@ -9,18 +9,17 @@ import { Notices } from './notices.svelte'
 import { matching, samePlace, settled, SPOTS, UNNAMED, type Place, type Spot } from './places'
 import {
   hasBegun,
-  keepable,
   pointKey,
   recallForTab,
-  recallPlaces,
   store,
   storeForTab,
   wantsBestFirst,
 } from './storage'
+import { RecentPlaces } from './recent.svelte'
 import { time } from './time.svelte'
+import { keepVisit, offerLastVisit } from './visit'
 
 export const MAX_COMPARED = 4
-const MAX_RECENT = 5
 /** A position less certain than this may lie behind another ridge. */
 const PRECISE_M = 200
 const ONLY_KOREA = '국내 지점만 계산합니다. 한국 안에서 다시 골라\u00a0주세요.'
@@ -31,8 +30,8 @@ class App {
   current = $state.raw<Estimate | null>(null)
   /** The saved list in the order of the comparison instead of the newest first. */
   bestSavedFirst = $state(wantsBestFirst())
-  recent = $state.raw<Place[]>(recallPlaces('recent'))
   readonly notices = new Notices()
+  readonly recent = new RecentPlaces(this.notices)
   readonly saved = new PlaceList(
     { key: 'saved', cancelled: '저장을 취소했습니다.', restored: '저장을 되돌렸습니다.', limit: Infinity, newestFirst: true },
     this.notices,
@@ -52,8 +51,9 @@ class App {
   scroller: HTMLElement | null = null
   /** Height of the head where it scrolls along with the list. */
   headAbove = 0
-  /** False where the browser cannot draw the map, so nothing offers it. */
-  hasMap = $state(true)
+  /** Without a map nothing offers to press or zoom it. */
+  mapFailure = $state<Cause | null>(null)
+  readonly hasMap = $derived(this.mapFailure === null)
   /** How far the list below the head is scrolled, whether or not the head scrolls along. */
   readTo = 0
   #entry: Entry = { id: 0, depth: 0, listing: EVERYTHING, scroll: 0, row: null }
@@ -85,12 +85,17 @@ class App {
 
   constructor() {
     history.scrollRestoration = 'manual'
+    const isNewVisit = !location.hash && !history.state && recallForTab('left') === null
     this.#restore(history.state, true)
     addEventListener('popstate', ({ state }) => {
       this.#remember()
       this.#restore(state, false)
     })
-    addEventListener('pagehide', () => storeForTab('left', this.#remember()))
+    if (isNewVisit) offerLastVisit(this)
+    addEventListener('pagehide', () => {
+      storeForTab('left', this.#remember())
+      keepVisit(this)
+    })
     addEventListener('online', () => this.#refresh(true))
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) this.#refresh(true)
@@ -148,19 +153,7 @@ class App {
   chooseResult(place: Place, row: string) {
     this.choose(place, row)
     if (place.located) return
-    const others = this.recent.filter((other) => !samePlace(other, place))
-    this.recent = [keepable(place), ...others].slice(0, MAX_RECENT)
-    store('recent', this.recent)
-  }
-
-  forgetRecent() {
-    const before = this.recent
-    const set = (places: Place[]) => {
-      this.recent = places
-      store('recent', places)
-    }
-    set([])
-    this.notices.tell('최근에 찾은 지점을 지웠습니다.', { label: '되돌리기', run: () => set([...this.recent, ...before.filter((old) => !this.recent.some((one) => samePlace(one, old)))].slice(0, MAX_RECENT)), done: '최근에 찾은 지점을 되돌렸습니다.' })
+    this.recent.remember(place)
   }
 
   /** The same search without region and kind. */

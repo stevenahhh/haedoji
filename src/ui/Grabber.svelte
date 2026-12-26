@@ -17,6 +17,7 @@
     height: 44px;
     margin-bottom: -14px;
     cursor: grab;
+    touch-action: none;
   }
 
   .grabber::before {

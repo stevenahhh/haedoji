@@ -50,6 +50,12 @@ function localize(layer: LayerSpecification, colors: MapColors, scale: number): 
   return { ...layer, layout, paint }
 }
 
+/** A bare number on the map reads as a count of spots. */
+const isRoadNumber = ({ type, ...layer }: LayerSpecification) => {
+  const field = type === 'symbol' ? JSON.stringify((layer as SymbolLayerSpecification).layout?.['text-field'] ?? '') : ''
+  return field.includes('ref') && !field.includes('name')
+}
+
 /** The base style with Korean names, relief, the light path and the sunrise spots. */
 export async function loadStyle(isDark: boolean, c: MapColors, scale: number): Promise<StyleSpecification> {
   const base = isDark ? 'dark' : 'positron'
@@ -61,6 +67,7 @@ export async function loadStyle(isDark: boolean, c: MapColors, scale: number): P
 
   const layers = style.layers
     .filter((layer) => !JSON.stringify(layer.paint ?? {}).includes(MISSING_PATTERN))
+    .filter((layer) => !isRoadNumber(layer))
     .map((layer) => localize(layer, c, scale))
   const firstLabel = layers.findIndex(({ type }) => type === 'symbol')
   layers.splice(firstLabel, 0, {
@@ -92,6 +99,7 @@ export async function loadStyle(isDark: boolean, c: MapColors, scale: number): P
       marks: {
         type: 'geojson',
         data: EMPTY,
+        generateId: true,
         cluster: true,
         clusterRadius: 26 * scale,
         clusterMaxZoom: 15,

@@ -272,5 +272,10 @@
       padding-top: 0;
       touch-action: none;
     }
+
+    /* A head that scrolls with the list is swiped like it; only the handle still drags. */
+    .panel--loose .panel__head {
+      touch-action: pan-y;
+    }
   }
 </style>
