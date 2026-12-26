@@ -11,12 +11,12 @@ export const MAX_ZOOM = 16
  * Half of the callout and of the ridge label, which stand around the points and grow with the text.
  * The right side stays as it is, because a phone with large text needs the width for the callout.
  */
-export const labelRoomAt = (scale: number, calloutTop: number) => ({
-  top: Math.max(88 * scale, calloutTop),
+export const labelRoomAt = (scale: number, calloutTop: number, calloutSide: number) => ({
+  top: calloutTop,
   right: 132,
   bottom: 46 * scale,
   /** The callout never gets wider than most of a phone. */
-  left: Math.min(122 * scale, innerWidth * 0.38),
+  left: Math.min(calloutSide, innerWidth * 0.38),
 })
 /** Half of a name with its time, which moves to the side of its mark that is free. */
 export const nameRoomAt = (scale: number) => ({

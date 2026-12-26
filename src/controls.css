@@ -28,6 +28,7 @@
 
 .button[aria-pressed='true']:hover {
   background: var(--tint-hover);
+  color: var(--accent-text);
 }
 
 .button[aria-pressed='true']:active {

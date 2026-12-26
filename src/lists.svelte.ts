@@ -4,12 +4,13 @@ import { keepable, onStored, recallPlaces, store } from './storage'
 
 const REFUSED = '브라우저가 저장을 허용하지 않아 바꾸지\u00a0못했습니다. 저장 공간을 확인해\u00a0주세요.'
 
+/** Only the comparison has a limit. */
+const FULL = '비교 목록에 네 곳이 있어'
+
 interface Kind {
   key: 'saved' | 'compared'
   cancelled: string
   restored: string
-  /** Why a place cannot come back at this moment. */
-  noRoom: string
   limit: number
   newestFirst: boolean
 }
@@ -46,20 +47,26 @@ export class PlaceList {
     return this.#indexOf(place) >= 0
   }
 
-  toggle(place: Place) {
+  toggle(place: Place): void {
     this.#catchUp()
     if (this.isBorrowed && !this.has(place)) return this.#addToOwn(place)
     const at = this.#indexOf(place)
-    if (at < 0) return this.#insert(keepable(place), this.#kind.newestFirst ? 0 : this.places.length)
+    if (at < 0) {
+      this.#insert(keepable(place), this.#kind.newestFirst ? 0 : this.places.length)
+      return
+    }
     const removed = this.places[at]
     if (!this.#keep(this.places.toSpliced(at, 1))) return
     this.#notices.tell(`${place.name} ${this.#kind.cancelled}`, {
       label: '되돌리기',
       about: this.#aboutOf(removed),
       done: `${place.name} ${this.#kind.restored}`,
+      again: `이제 ${place.name} 비교를 되돌릴 수\u00a0있습니다.`,
       run: () => {
         this.#catchUp()
-        if (!this.has(removed) && this.places.length >= this.#kind.limit) return this.#kind.noRoom
+        if (!this.has(removed) && this.places.length >= this.#kind.limit) {
+          return `${FULL} 되돌리지 못했습니다. 한 곳을 빼면 되돌릴 수\u00a0있습니다.`
+        }
         this.#insert(removed, at)
         this.restored = { row: spotKey(removed) }
       },
@@ -93,9 +100,14 @@ export class PlaceList {
 
   /** What someone adds is meant for the own list, also while another one is shown. */
   #addToOwn(place: Place) {
+    const own = this.#stored
+    const isIn = own.some((other) => samePlace(other, keepable(place)))
+    if (!isIn && own.length >= this.#kind.limit) {
+      return this.#notices.tell(`내 ${FULL} 넣지 못했습니다.`)
+    }
     this.giveBack()
-    if (!this.has(place)) this.#insert(keepable(place), this.places.length)
-    this.#notices.tell(`${place.name} 내 목록에 넣었습니다.`)
+    if (!isIn && !this.#insert(keepable(place), this.places.length)) return
+    this.#notices.tell(`${place.name} ${isIn ? '이미 내 목록에 있습니다.' : '내 목록에 넣었습니다.'}`)
   }
 
   get #stored() {
@@ -116,9 +128,10 @@ export class PlaceList {
     return kept
   }
 
-  #insert(place: Place, at: number) {
+  #insert(place: Place, at: number): boolean {
     this.#notices.withdraw(this.#aboutOf(place))
-    if (!this.has(place) && this.places.length < this.#kind.limit) this.#keep(this.places.toSpliced(at, 0, place))
+    if (this.has(place)) return true
+    return this.places.length < this.#kind.limit && this.#keep(this.places.toSpliced(at, 0, place))
   }
 
   #indexOf(place: Place) {

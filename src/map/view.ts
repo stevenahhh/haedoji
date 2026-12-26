@@ -21,6 +21,9 @@ export function storeView(map: MapLibre) {
   storeForTab('map', view)
 }
 
+/** A view that nobody chose is worked out anew, for whatever size the panel then has. */
+export const forgetView = () => storeForTab('map', null)
+
 export function recallView(): KeptView | null {
   const kept = recallForTab('map') as Stored | null
   const isWhole = Array.isArray(kept?.center) && typeof kept.zoom === 'number'

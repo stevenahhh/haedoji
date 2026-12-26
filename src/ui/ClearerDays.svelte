@@ -99,6 +99,11 @@
     gap: 6px;
   }
 
+  /* Room for the check mark, so that no row changes its height when a day is chosen. */
+  .row:not([aria-current]) .name {
+    padding-right: calc(1.1em + 6px);
+  }
+
   [aria-current='date'] {
     background: var(--fill);
   }

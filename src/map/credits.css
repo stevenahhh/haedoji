@@ -16,6 +16,13 @@
   visibility: hidden;
 }
 
+/* A notice needs their place on a short phone, or it would cover the answer on the map. */
+@media (max-width: 767px) and (max-height: 740px) {
+  body:has(.notice) .maplibregl-ctrl-attrib {
+    visibility: hidden;
+  }
+}
+
 .map .maplibregl-ctrl-attrib a {
   color: var(--text);
 }

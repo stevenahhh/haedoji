@@ -17,6 +17,7 @@ interface Shown {
   textScale: number
   /** How far the callout reaches above the point. */
   calloutTop: number
+  calloutSide: number
 }
 
 interface View {
@@ -26,8 +27,8 @@ interface View {
 }
 
 /** What the map has to show: the point with its ridge, what was found, the lists, or the country. */
-export function viewOf({ current, others, isCompare, textScale, calloutTop }: Shown): View {
-  const labelRoom = labelRoomAt(textScale, calloutTop)
+export function viewOf({ current, others, isCompare, textScale, calloutTop, calloutSide }: Shown): View {
+  const labelRoom = labelRoomAt(textScale, calloutTop, calloutSide)
   if (current) {
     const { delay, nearby, place } = current
     if (nearby?.done && others.length) {

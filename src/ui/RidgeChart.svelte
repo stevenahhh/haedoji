@@ -23,9 +23,26 @@
     return Array.from({ length: Math.floor(reach / step) + 1 }, (_, i) => i * step)
   }
 
-  function tickAnchor(isFirst: boolean, isAtEdge: boolean) {
+  function tickAnchor(isFirst: boolean, isAtEdge: boolean): Tick['anchor'] {
     if (isFirst) return 'start'
     return isAtEdge ? 'end' : 'middle'
+  }
+
+  interface Tick {
+    at: number
+    text: string
+    anchor: 'start' | 'middle' | 'end'
+  }
+
+  /** Marks whose numbers would touch leave, except for the first and the last. */
+  function readable(ticks: Tick[]): Tick[] {
+    const before = { start: 0, middle: 0.5, end: 1 }
+    const widthOf = ({ text }: Tick) => text.length * em * 0.65
+    const startOf = (tick: Tick) => tick.at - before[tick.anchor] * widthOf(tick)
+    const isTight = ticks.some(
+      (tick, i) => i > 0 && startOf(ticks[i - 1]) + widthOf(ticks[i - 1]) + em * 0.4 > startOf(tick),
+    )
+    return isTight ? [ticks[0], ticks[ticks.length - 1]] : ticks
   }
 
   const isBlocked = $derived(terrain.clearTime === null)
@@ -54,7 +71,6 @@
     const isNear = x(ridge.distance) < side + 60
     const floor = Math.max(base + 8, isNear ? y(ridgeLevel) + em + 16 : 0)
     const steps = roundSteps(reach)
-    const isTight = x(steps[1]) - x(0) < em * 3.6
     const line = points.map(({ d, h }) => `${x(d).toFixed(1)},${y(h).toFixed(1)}`)
     const end = x(points[points.length - 1].d).toFixed(1)
     return {
@@ -66,11 +82,13 @@
       sunY: isBlocked ? Math.min(base - 10, y(ridgeLevel) + 34) : y(sight(sunX)),
       ridgeX: x(ridge.distance),
       ridgeY: y(ridgeLevel),
-      ticks: (isTight ? [0, steps[steps.length - 1]] : steps).map((d, i, all) => ({
-        at: x(d),
-        text: i ? `${d / 1_000}km` : '0',
-        anchor: tickAnchor(i === 0, i === all.length - 1 && x(d) > width - em * 1.6),
-      })),
+      ticks: readable(
+        steps.map((d, i) => ({
+          at: x(d),
+          text: i ? `${d / 1_000}km` : '0',
+          anchor: tickAnchor(i === 0, i === steps.length - 1 && x(d) > width - em * 1.6),
+        })),
+      ),
     }
   })
 

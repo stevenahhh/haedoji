@@ -7,6 +7,8 @@ const COVERS = '[data-cover], .maplibregl-ctrl-attrib, .center-mark'
 const PANEL_PX = 140
 const STEP_PX = 20
 const EDGE_PX = 2
+/** From the ridge to the end of the two lines under it. */
+const RIDGE_LABEL_PX = 42
 const NAME_LAYERS = ['mark-names', 'path-ridge-name', 'path-light-name']
 
 interface Disc {
@@ -27,10 +29,18 @@ export class ClearSpace {
   readonly #map: MapLibre
   readonly #scale: () => number
   #covers = ''
+  #marked: string[] = []
 
+  /** Slow tiles delay the idle event, so the map is also cleared as soon as it knows the points. */
   constructor(map: MapLibre, scale: () => number) {
     this.#map = map
     this.#scale = scale
+    const refresh = () => this.update(this.#marked)
+    map.on('moveend', refresh)
+    map.on('idle', refresh)
+    map.on('sourcedata', ({ sourceId, isSourceLoaded }) => {
+      if (isSourceLoaded && ['marks', 'path'].includes(sourceId)) refresh()
+    })
   }
 
   /** A new style has lost its data. */
@@ -39,9 +49,11 @@ export class ClearSpace {
   }
 
   update(marked: string[]) {
+    this.#marked = marked
     if (!this.#map.getLayer('spots')) return
     this.#avoidControls()
     this.#makeWay(marked)
+    this.#hideCutLabel()
   }
 
   #avoidControls() {
@@ -84,11 +96,25 @@ export class ClearSpace {
     })
   }
 
+  /** On a short phone with large text the sheet would cut the ridge label, which it says in words anyway. */
+  #hideCutLabel() {
+    const ridge = this.#pointsOf('path').find(({ properties }) => properties.part === 'ridge')
+    const sheet = document.querySelector('.panel:not([hidden])')?.getBoundingClientRect()
+    if (!ridge || !sheet) return
+    const isCut = sheet.width >= innerWidth && ridge.y + RIDGE_LABEL_PX * this.#scale() > sheet.top
+    const opacity = isCut ? 0 : 1
+    if (this.#map.getPaintProperty('path-ridge-name', 'text-opacity') === opacity) return
+    this.#map.setPaintProperty('path-ridge-name', 'text-opacity', opacity)
+  }
+
   /** Under a mark or the callout the cross would only cross out what stands there. */
   #hideCoveredCenter() {
     const [center] = centerMark()
     if (!center) return
-    const isOnMark = this.#pointsOf('marks').some(({ x, y }) => Math.hypot(center.x - x, center.y - y) < 22)
+    const isOnMark = this.#pointsOf('marks').some(
+      ({ x, y, properties }) =>
+        Math.hypot(center.x - x, center.y - y) < markSize(properties) * this.#scale() + center.r,
+    )
     const callout = document.querySelector('.bubble')?.getBoundingClientRect()
     const isOnCallout =
       callout !== undefined &&

@@ -29,7 +29,7 @@
   import MapStatus from './MapStatus.svelte'
   import { MapPointer } from './pointer.svelte'
   import { loadStyle } from './style'
-  import { recallView, storeView, type KeptView } from './view'
+  import { forgetView, recallView, storeView, type KeptView } from './view'
   import { nameChosen, viewOf } from './subject'
 
   setWorkerUrl(workerUrl)
@@ -45,6 +45,7 @@
   let container: HTMLElement
   let callout = $state<HTMLElement>()
   let calloutHeight = $state(0)
+  let calloutWidth = $state(0)
   let map = $state.raw<MapLibre | null>(null)
   let pointer = $state.raw<MapPointer | null>(null)
   let isStyled = $state(false)
@@ -68,8 +69,9 @@
   let wasAsked = false
 
   const textScale = $derived(probeWidth / (PROBE_REM * 16))
-  /** The callout grows with text spacing and doubts; 16 px of it lie at and below the point. */
-  const calloutTop = $derived(Math.max(88 * textScale, calloutHeight - 16))
+  /** The callout grows with the text; 16 px of it lie at and below the point. */
+  const calloutTop = $derived(Math.max(88, calloutHeight - 16))
+  const calloutSide = $derived(Math.max(122 * textScale, calloutWidth / 2 + 8))
   const current = $derived(app.current)
   const place = $derived(current?.place)
   const point = $derived(place && `${place.lat},${place.lon}`)
@@ -118,15 +120,13 @@
       if (!wasMoved) aim()
     })
     created.on('moveend', () => {
-      if (!covered) storeView(created)
+      if (!wasMoved) forgetView()
+      else if (!covered) storeView(created)
       nameChosen(created)
       if (hasFocus || wasAsked) spoken = `지도 중앙은 ${whereIs(created, centerOf(created))}입니다`
       wasAsked = false
     })
-    created.on('idle', () => {
-      nameChosen(created)
-      space?.update(marked)
-    })
+    created.on('idle', () => nameChosen(created))
     pointer = new MapPointer(created, (center, to) => zoomTo(to, center))
     map = created
     return () => created.remove()
@@ -185,7 +185,7 @@
   function aim() {
     if (!map) return
     returned = null
-    const { points, room, maxZoom } = viewOf({ current, others, isCompare, textScale, calloutTop })
+    const { points, room, maxZoom } = viewOf({ current, others, isCompare, textScale, calloutTop, calloutSide })
     const rooms = clearOf(controlsHeight, room, padding)
     fit(map, points, { padding, rooms, maxZoom, hasCallout: current !== null, duration: duration() })
   }
@@ -202,7 +202,7 @@
   })
 
   $effect(() => {
-    void [padding.top, padding.right, padding.bottom, padding.left, textScale, calloutTop]
+    void [padding.top, padding.right, padding.bottom, padding.left, textScale, calloutTop, calloutSide]
     untrack(() => {
       if (wasMoved) map?.easeTo({ ...returned, padding, duration: duration() })
       else aim()
@@ -254,7 +254,7 @@
 
 <div hidden>
   {#if current}
-    {#key point}<Callout estimate={current} bind:element={callout} bind:height={calloutHeight} />{/key}
+    {#key point}<Callout estimate={current} bind:element={callout} bind:height={calloutHeight} bind:width={calloutWidth} />{/key}
   {/if}
 </div>
 

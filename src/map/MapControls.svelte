@@ -52,7 +52,7 @@
     const hasMoved = watchFocus()
     const isStillWanted = () => search === searches && app.arrival === view
     if (!(await isAllowed())) {
-      app.notices.tell('현재 위치로 해돋이를 계산합니다. 구름 예보를 받으려고 이 위치를 약 1km 단위로 Open-\u2060Meteo에\u00a0보냅니다.')
+      app.notices.tell('현재 위치로 해돋이를 계산합니다. 구름 예보를 받으려고 이 위치를 약 1km 단위로 Open-\u2060Meteo에 보냅니다.')
     }
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {

@@ -86,6 +86,7 @@
 
   $effect(() => {
     app.scroller = (loose ? panel : body) ?? null
+    app.headAbove = above()
   })
 
   /** The small sheet ends just below the part marked as its core, so the next part looks cut. */

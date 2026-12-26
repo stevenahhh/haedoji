@@ -34,11 +34,11 @@ class App {
   recent = $state.raw<Place[]>(recallPlaces('recent'))
   readonly notices = new Notices()
   readonly saved = new PlaceList(
-    { key: 'saved', cancelled: '저장을 취소했습니다.', restored: '저장을 되돌렸습니다.', noRoom: '저장 목록이 가득 차 되돌리지\u00a0못했습니다.', limit: Infinity, newestFirst: true },
+    { key: 'saved', cancelled: '저장을 취소했습니다.', restored: '저장을 되돌렸습니다.', limit: Infinity, newestFirst: true },
     this.notices,
   )
   readonly comparison = new PlaceList(
-    { key: 'compared', cancelled: '비교를 취소했습니다.', restored: '비교를 되돌렸습니다.', noRoom: '비교 목록에 네 곳이 있어 되돌리지\u00a0못했습니다. 한 곳을 빼고 다시 눌러\u00a0주세요.', limit: MAX_COMPARED, newestFirst: false },
+    { key: 'compared', cancelled: '비교를 취소했습니다.', restored: '비교를 되돌렸습니다.', limit: MAX_COMPARED, newestFirst: false },
     this.notices,
     () => history.replaceState(history.state, '', this.#hash),
   )
@@ -50,6 +50,8 @@ class App {
     first: true,
   })
   scroller: HTMLElement | null = null
+  /** Height of the head where it scrolls along with the list. */
+  headAbove = 0
   /** False where the browser cannot draw the map, so nothing offers it. */
   hasMap = $state(true)
   /** How far the list below the head is scrolled, whether or not the head scrolls along. */
@@ -225,7 +227,9 @@ class App {
 
   #remember(row = this.#entry.row): Entry {
     const listing = $state.snapshot(this.listing)
-    const entry = { ...this.#entry, listing, scroll: this.readTo, row }
+    /** Read now, because the last scroll event may still be on its way. */
+    const scroll = this.scroller ? this.scroller.scrollTop - this.headAbove : this.readTo
+    const entry = { ...this.#entry, listing, scroll, row }
     entry.located = this.current?.place.located
     this.#left.set(entry.id, entry)
     if (!this.current) this.#lists.set(listing.tab, entry)

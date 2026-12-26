@@ -47,9 +47,10 @@
     }
   }
 
-  /* On a short phone the zoom buttons reach down to the notice. */
+  /* On a short phone the zoom buttons reach down to the notice, and the credits leave for it. */
   @media (max-width: 767px) and (max-height: 740px) {
     .area {
+      left: var(--inset);
       right: calc(var(--inset) + 52px);
     }
   }
@@ -70,10 +71,14 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
 
-  /* Very large text needs the whole width for the sentence. */
-  @container (max-width: 11rem) {
+  /* A small phone or very large text needs the whole width for the sentence. */
+  @container (max-width: 13rem) {
     .notice p {
       grid-column: 1 / -1;
+    }
+
+    .notice > .icon-button {
+      grid-column: 2;
     }
   }
 

@@ -71,7 +71,7 @@
     --accent-text: #5cb8ff;
     --accent-fill: #0a6fd6;
     --tint: rgb(92 184 255 / 0.2);
-    --tint-hover: rgb(92 184 255 / 0.3);
+    --tint-hover: rgb(92 184 255 / 0.25);
     --tint-pressed: rgb(92 184 255 / 0.42);
     --failure: #ff8f88;
     --sun: #ffa056;
