@@ -42,9 +42,11 @@ export const REGIONS = [...new Set(SPOTS.map(({ region }) => region))]
 /** Stands for a tapped point until the map knows a name nearby. */
 export const UNNAMED = '선택한 지점'
 
+/** The spot at a kept point, which holds only what a person may have changed. */
+export const knownSpot = (place: Point): Spot | undefined => SPOTS.find((spot) => samePlace(spot, place))
+
 /** Tells points apart that were tapped near the same town; a known spot needs nothing. */
-export const ownDetail = (place: Place) =>
-  SPOTS.some((spot) => samePlace(spot, place)) ? undefined : place.detail
+export const ownDetail = (place: Place) => (knownSpot(place) ? undefined : place.detail)
 
 export const fullName = (place: Place) => [place.name, ownDetail(place)].filter(Boolean).join(' ')
 

@@ -78,7 +78,9 @@
     --on-sun: #1d1d1f;
     --terrain: #b4bcc6;
     --sun-group: #ffa056;
-    --spot-quiet: #8f5c38;
+    --spot-quiet: #a87a54;
+    --spot-quiet-group: #d3a880;
+    --on-spot-quiet: #1d1d1f;
     --map-ground: #0c0c0c;
     --map-halo: #1d1d1f;
     --shadow: 0 8px 28px rgb(0 0 0 / 0.5);
@@ -127,8 +129,8 @@
     --failure: #ffb4ae;
     --sun: #ffbd87;
     --sun-group: #ffbd87;
-    --spot-quiet: #7a4c2c;
-    --spot-quiet-group: #6f4527;
+    --spot-quiet: #c99a70;
+    --spot-quiet-group: #e6c3a3;
     --terrain: #d5dae0;
   }
 }

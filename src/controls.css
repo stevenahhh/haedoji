@@ -32,6 +32,7 @@
 
 .button[aria-pressed='true']:active {
   background: var(--tint-pressed);
+  color: var(--text);
 }
 
 .button--prominent {
@@ -115,7 +116,7 @@
 }
 
 .segments button[aria-pressed='true']:active {
-  background: color-mix(in srgb, var(--raised) 82%, var(--text));
+  background: color-mix(in srgb, var(--raised) 82%, #000000);
 }
 
 select {

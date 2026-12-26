@@ -7,6 +7,8 @@ const COVERS = '[data-cover], .maplibregl-ctrl-attrib, .center-mark'
 const PANEL_PX = 140
 const STEP_PX = 20
 const EDGE_PX = 2
+const NAME_LAYERS = ['mark-names', 'path-ridge-name', 'path-light-name']
+
 interface Disc {
   x: number
   y: number
@@ -17,8 +19,9 @@ interface Disc {
 const PATH_PX: Record<string, number> = { here: 12, ridge: 6 }
 
 /**
- * Keeps the map readable around what stands on it. Names avoid the controls above the map, and
- * groups and spots give way to marks and to the chosen point; their small dots stay.
+ * Keeps the map readable around what stands on it. Names avoid the controls above the map and
+ * the edge of the window; groups and spots give way to marks, to their names and to the chosen
+ * point, while their small dots stay.
  */
 export class ClearSpace {
   readonly #map: MapLibre
@@ -45,7 +48,7 @@ export class ClearSpace {
     const boxes = [...document.querySelectorAll<HTMLElement>(COVERS)]
       .filter((element) => !element.closest('[inert]'))
       .map((element) => element.getBoundingClientRect())
-    const points = [...boxes, ...panelEdge()]
+    const points = [...boxes, ...panelEdge(), ...windowEdge()]
       .flatMap(pointsIn)
       .map((point) => this.#map.unproject(point).toArray())
     const key = JSON.stringify(points)
@@ -63,18 +66,16 @@ export class ClearSpace {
 
   #makeWay(marked: string[]) {
     const discs = [
-      ...this.#pointsOf('marks').map((point) => ({ ...point, r: markSize(point.properties) })),
-      ...this.#pointsOf('path').flatMap((point) => [
-        { ...point, r: PATH_PX[point.properties.part] ?? 0 },
-        ...(point.properties.part === 'ridge' && point.properties.name ? this.#underLabel(point) : []),
-      ]),
+      ...this.#pointsOf('marks').map((point) => ({ ...point, r: markSize(point.properties) * this.#scale() })),
+      ...this.#pointsOf('path').map((point) => ({ ...point, r: PATH_PX[point.properties.part] ?? 0 })),
       ...centerMark(),
     ].filter(({ r }) => r > 0)
     this.#hideCoveredCenter()
     const single = this.#map.getZoom() < NAMES_FROM_ZOOM ? 8 : 13
     const inTheWay = this.#pointsOf('spots').filter(({ x, y, properties }) => {
       const r = (properties.point_count ? groupSize(properties.point_count) : single) * this.#scale()
-      return discs.some((disc) => Math.hypot(disc.x - x, disc.y - y) < r + disc.r + 2 * EDGE_PX)
+      const isUnder = discs.some((disc) => Math.hypot(disc.x - x, disc.y - y) < r + disc.r + 2 * EDGE_PX)
+      return isUnder || this.#hasName(x, y, r)
     })
     showSpots(this.#map, {
       groups: inTheWay.flatMap(({ properties }) => properties.cluster_id ?? []),
@@ -96,14 +97,12 @@ export class ClearSpace {
     document.querySelector('.center-mark')?.classList.toggle('center-mark--covered', isOnMark || isOnCallout)
   }
 
-  /** Discs along the two lines of the ridge label, which stands on the side the light leaves free. */
-  #underLabel({ x, y, properties }: { x: number; y: number; properties: Record<string, any> }): Disc[] {
-    const side = properties.slope > 0 ? -1 : 1
-    return [20, 46, 72].map((away) => ({
-      x: x + side * away * this.#scale(),
-      y: y + 24 * this.#scale(),
-      r: 18 * this.#scale(),
-    }))
+  #hasName(x: number, y: number, r: number): boolean {
+    const box: [[number, number], [number, number]] = [
+      [x - r, y - r],
+      [x + r, y + r],
+    ]
+    return this.#map.queryRenderedFeatures(box, { layers: NAME_LAYERS }).length > 0
   }
 
   #pointsOf(source: string) {
@@ -132,6 +131,13 @@ function panelEdge(): Box[] {
     ? [{ left, top, width, height: Math.min(height, PANEL_PX / 2) }]
     : [{ left: left + width - PANEL_PX, top, width: PANEL_PX, height }]
 }
+
+/** Just outside of the window, so that no name begins or ends there. */
+const windowEdge = (): Box[] => [
+  { left: -STEP_PX - EDGE_PX, top: 0, width: STEP_PX, height: innerHeight },
+  { left: innerWidth + EDGE_PX, top: 0, width: STEP_PX, height: innerHeight },
+  { left: 0, top: -STEP_PX - EDGE_PX, width: innerWidth, height: STEP_PX },
+]
 
 type Box = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
 

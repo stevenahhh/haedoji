@@ -4,24 +4,30 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import { app } from '../app.svelte'
   import { dayLabel, dayWithYear, newYearAfter, shiftDay } from '../format'
+  import { recallForTab, storeForTab } from '../storage'
 
   let { height = $bindable(), covered }: { height: number; covered: boolean } = $props()
 
   let picker: HTMLInputElement
   const newYear = $derived(newYearAfter(app.firstDay))
-  const newYearIsNear = $derived(app.firstDay.slice(5, 7) === '12' || app.firstDay === newYear)
+  const newYearIsNear = $derived(app.firstDay.slice(5, 7) === '12')
   const isThisSeason = $derived(
     app.day.slice(0, 4) === app.firstDay.slice(0, 4) || app.day.slice(0, 7) === newYear.slice(0, 7),
   )
   const label = $derived(isThisSeason ? dayLabel(app.day) : dayWithYear(app.day))
 
-  let before = app.firstDay
+  /** The last day before New Year was chosen, by the button, the arrows or the calendar. */
+  let before = (recallForTab('before') as string | null) ?? app.firstDay
 
-  /** Switched off, the button returns to the day that was shown before. */
-  function toggleNewYear() {
-    if (app.day === newYear) return app.setDay(before)
+  $effect(() => {
+    if (app.day === newYear) return
     before = app.day
-    app.setDay(newYear)
+    storeForTab('before', before)
+  })
+
+  function toggleNewYear() {
+    if (app.day !== newYear) return app.setDay(newYear)
+    app.setDay(before > app.firstDay ? before : app.firstDay)
   }
 
   function openCalendar() {
@@ -148,6 +154,7 @@
 
   .new-year[aria-pressed='true']:active {
     background: color-mix(in srgb, var(--accent) 32%, var(--glass-solid));
+    color: var(--text);
   }
 
   .new-year--covered {

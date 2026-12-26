@@ -1,7 +1,7 @@
 import type { Point } from './core/geo'
 import { inSouthKorea } from './core/korea'
 import { coordinates } from './format'
-import type { Place } from './places'
+import { knownSpot, type Place } from './places'
 
 const PREFIX = 'haedoji.'
 
@@ -31,7 +31,7 @@ function recall(key: string): unknown {
 }
 
 /** Only for this tab: it survives a reload and ends with the visit. */
-export function storeForTab(key: 'map' | 'left' | 'panel', value: unknown) {
+export function storeForTab(key: 'map' | 'left' | 'panel' | 'before', value: unknown) {
   try {
     sessionStorage.setItem(PREFIX + key, JSON.stringify(value))
   } catch {
@@ -39,7 +39,7 @@ export function storeForTab(key: 'map' | 'left' | 'panel', value: unknown) {
   }
 }
 
-export function recallForTab(key: 'map' | 'left' | 'panel'): unknown {
+export function recallForTab(key: 'map' | 'left' | 'panel' | 'before'): unknown {
   try {
     return JSON.parse(sessionStorage.getItem(PREFIX + key) ?? 'null')
   } catch {
@@ -53,7 +53,7 @@ export function recallPlaces(key: 'saved' | 'compared' | 'recent'): Place[] {
   const valid: Place[] = places.filter((place) => place?.name && inSouthKorea(place))
   return valid
     .filter((place, i) => valid.findIndex((other) => pointKey(other) === pointKey(place)) === i)
-    .map((place) => ({ ...place, detail: place.detail ?? coordinates(place) }))
+    .map((place) => ({ ...place, detail: knownSpot(place)?.detail ?? place.detail ?? coordinates(place) }))
 }
 
 export const wantsBestFirst = () => recall('bestFirst') === true

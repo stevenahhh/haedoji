@@ -4,8 +4,9 @@ export interface Notice {
     label: string
     /** Names what the action would bring back, so it can be withdrawn. */
     about?: string
-    run: () => void
-    /** What has happened once the action is taken. */
+    /** Answers with a reason when it was not possible; the chance to try again then stays. */
+    run: () => string | void
+    /** What has happened once the action is taken; only a step back has it, and only such a step waits. */
     done?: string
   }
 }
@@ -34,14 +35,19 @@ export class Notices {
     this.#list = this.#undoable
   }
 
+  /** Takes back what is offered about one place, or about a whole list by the beginning of its name. */
   withdraw(about: string) {
-    this.#list = this.#list.filter(({ action }) => action?.about !== about)
+    this.#list = this.#list.filter(({ action }) => !action?.about?.startsWith(about))
   }
 
   act() {
     const [notice, ...rest] = this.#list
     this.#list = rest
-    notice?.action?.run()
+    const refusal = notice?.action?.run()
+    if (refusal) {
+      this.#list = [{ ...notice, text: refusal }, ...this.#list]
+      return
+    }
     const done = notice?.action?.done
     if (!done) return
     const [next, ...others] = this.#list
@@ -55,6 +61,6 @@ export class Notices {
   }
 
   get #undoable() {
-    return this.#list.filter(({ action }) => action)
+    return this.#list.filter(({ action }) => action?.done)
   }
 }

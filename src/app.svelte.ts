@@ -34,11 +34,11 @@ class App {
   recent = $state.raw<Place[]>(recallPlaces('recent'))
   readonly notices = new Notices()
   readonly saved = new PlaceList(
-    { key: 'saved', cancelled: '저장을 취소했습니다.', restored: '저장을 되돌렸습니다.', limit: Infinity, newestFirst: true },
+    { key: 'saved', cancelled: '저장을 취소했습니다.', restored: '저장을 되돌렸습니다.', noRoom: '저장 목록이 가득 차 되돌리지\u00a0못했습니다.', limit: Infinity, newestFirst: true },
     this.notices,
   )
   readonly comparison = new PlaceList(
-    { key: 'compared', cancelled: '비교를 취소했습니다.', restored: '비교를 되돌렸습니다.', limit: MAX_COMPARED, newestFirst: false },
+    { key: 'compared', cancelled: '비교를 취소했습니다.', restored: '비교를 되돌렸습니다.', noRoom: '비교 목록에 네 곳이 있어 되돌리지\u00a0못했습니다. 한 곳을 빼고 다시 눌러\u00a0주세요.', limit: MAX_COMPARED, newestFirst: false },
     this.notices,
     () => history.replaceState(history.state, '', this.#hash),
   )
@@ -158,7 +158,7 @@ class App {
       store('recent', places)
     }
     set([])
-    this.notices.tell('최근에 찾은 지점을 지웠습니다.', { label: '되돌리기', run: () => set(before), done: '최근에 찾은 지점을 되돌렸습니다.' })
+    this.notices.tell('최근에 찾은 지점을 지웠습니다.', { label: '되돌리기', run: () => set([...this.recent, ...before.filter((old) => !this.recent.some((one) => samePlace(one, old)))].slice(0, MAX_RECENT)), done: '최근에 찾은 지점을 되돌렸습니다.' })
   }
 
   /** The same search without region and kind. */

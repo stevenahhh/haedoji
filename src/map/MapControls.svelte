@@ -52,7 +52,7 @@
     const hasMoved = watchFocus()
     const isStillWanted = () => search === searches && app.arrival === view
     if (!(await isAllowed())) {
-      app.notices.tell('현재 위치로 해돋이를 계산합니다. 구름 예보를 받으려고 이 위치를 약 1km 단위로 Open-Meteo에\u00a0보냅니다.')
+      app.notices.tell('현재 위치로 해돋이를 계산합니다. 구름 예보를 받으려고 이 위치를 약 1km 단위로 Open-\u2060Meteo에\u00a0보냅니다.')
     }
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
@@ -69,7 +69,7 @@
         if (!isStillWanted()) return
         app.notices.tell(
           code === GeolocationPositionError.PERMISSION_DENIED
-            ? '위치 권한이 꺼져\u00a0있습니다. 브라우저 설정에서 켜거나 지점을 검색해\u00a0주세요.'
+            ? '위치 권한이 꺼져\u00a0있습니다. 브라우저 설정에서 켜거나 지점을\u00a0검색해\u00a0주세요.'
             : '현재 위치를 찾지\u00a0못했습니다. 지도에서 지점을 누르거나 검색해\u00a0주세요.',
         )
       },

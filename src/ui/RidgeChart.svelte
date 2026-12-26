@@ -69,7 +69,7 @@
       ticks: (isTight ? [0, steps[steps.length - 1]] : steps).map((d, i, all) => ({
         at: x(d),
         text: i ? `${d / 1_000}km` : '0',
-        anchor: tickAnchor(i === 0, i === all.length - 1 && x(d) > width - 24),
+        anchor: tickAnchor(i === 0, i === all.length - 1 && x(d) > width - em * 1.6),
       })),
     }
   })

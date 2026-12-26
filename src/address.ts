@@ -30,6 +30,13 @@ export function hashFor({ day, place, tab, compared }: Shown): string {
   return `#${params}`
 }
 
+/** What an address shows, whatever the day. A kept view of the map or the panel belongs to it. */
+export function subjectOf(hash: string): string {
+  const params = new URLSearchParams(hash.slice(1))
+  for (const key of ['day', 'name']) params.delete(key)
+  return params.toString()
+}
+
 function placeAt(point: Point, name: string | null): Place {
   const spot = SPOTS.find((candidate) => pointKey(candidate) === pointKey(point))
   return spot ?? { ...point, name: name || UNNAMED, detail: coordinates(point) }

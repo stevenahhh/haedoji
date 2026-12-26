@@ -63,10 +63,11 @@
           >
             <Sky size="1.2em" class={outlook === 'clear' ? 'tone-sun' : 'tone-quiet'} />
             <span class="day">
-              <span class="row__title">{dayLabel(day)}</span>
+              <span class="row__title name">
+                {dayLabel(day)}{#if day === estimate.day}<Check size="1.1em" strokeWidth={3} />{/if}
+              </span>
               <span class="footnote">{WORDS[outlook]}, 약 {clock(clearTime)}</span>
             </span>
-            {#if day === estimate.day}<Check size="1.2em" strokeWidth={3} />{/if}
           </button>
         </li>
       {/each}
@@ -92,8 +93,10 @@
     gap: 0 12px;
   }
 
-  .row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+  .name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
   [aria-current='date'] {

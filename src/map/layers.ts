@@ -109,6 +109,9 @@ const hereLayers = (scale: number): LayerSpecification[] =>
     },
   }))
 
+/** Beyond this the name of a place no longer fits beside its mark on a phone and would be left out. */
+const LARGEST_NAME = 1.5
+
 /** Places that would lie on each other join; up to three of them are still named one by one. */
 function markLayers(c: MapColors, scale: number): LayerSpecification[] {
   const isGroup: ExpressionSpecification = ['has', 'point_count']
@@ -165,7 +168,7 @@ function markLayers(c: MapColors, scale: number): LayerSpecification[] {
           ['concat', '지점 ', ['get', 'point_count'], '곳'],
         ],
         'text-font': FONT,
-        'text-size': 14 * scale,
+        'text-size': 14 * Math.min(scale, LARGEST_NAME),
         'text-variable-anchor': [
           'top',
           'bottom',

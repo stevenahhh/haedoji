@@ -21,7 +21,7 @@
 
   const isSearching = $derived(finder.focused || app.listing.query !== '')
   const hint = $derived.by(() => {
-    if (isSearching) return '검색어는 Photon, OpenStreetMap에\u00a0보냅니다'
+    if (isSearching) return 'Photon, OpenStreetMap에서 찾습니다'
     return app.hasMap ? '지도를 눌러 골라도\u00a0됩니다' : '이름이나 주소로 찾습니다'
   })
 
@@ -47,7 +47,7 @@
 <h1 class="title" tabindex="-1" data-view-title>{title}</h1>
 <form role="search" onsubmit={submit}>
   <p class="footnote">
-    <label for="find" class={isSearching ? 'visually-hidden' : undefined}>지점 찾기</label>
+    <label for="find">지점 찾기</label>
     <span id="find-hint">{hint}</span>
   </p>
   <div class="field">

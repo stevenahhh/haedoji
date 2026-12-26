@@ -6,6 +6,7 @@
   import { app } from '../app.svelte'
   import type { Estimate } from '../estimate.svelte'
   import { focusAfter } from '../focus'
+  import { knownSpot } from '../places'
   import { clock, direction } from '../format'
   import ClearerDays from './ClearerDays.svelte'
   import Nearby from './Nearby.svelte'
@@ -67,7 +68,7 @@
         {#if place.approximate}
           <p class="footnote">대략적인 위치입니다. 서&nbsp;있을 자리를 지도에서 누르세요.</p>
         {/if}
-        {#if 'nameOnly' in place && place.nameOnly}
+        {#if knownSpot(place)?.nameOnly}
           <p class="footnote">이름에서 해돋이 명소로 짐작한 지점입니다. 실제로 해돋이를 보러 간다는 자료는 찾지&nbsp;못했습니다.</p>
         {/if}
         <p class="footnote">건물과 나무는 계산에 넣지&nbsp;않았습니다.</p>
@@ -152,9 +153,9 @@
     {/if}
 
     <footer class="footnote">
-      <p>시각은 계산값이라 공기 상태에 따라 실제와 몇 분 다를&nbsp;수&nbsp;있습니다.</p>
+      <p>시각은 계산값이라 공기 상태에 따라 실제와 몇&nbsp;분&nbsp;다를&nbsp;수&nbsp;있습니다.</p>
       <p>
-        구름 예보를 받으려고 이 지점의 위치를 약 1km 단위로 Open-Meteo에&nbsp;보냅니다. 지형 자료는
+        구름 예보를 받으려고 이 지점의 위치를 약 1km 단위로 Open-&NoBreak;Meteo에&nbsp;보냅니다. 지형 자료는
         Mapterhorn에서&nbsp;받습니다.
       </p>
       <p class="sources">

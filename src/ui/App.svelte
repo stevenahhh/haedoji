@@ -1,6 +1,7 @@
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity'
   import { app } from '../app.svelte'
+  import { subjectOf } from '../address'
   import { keepFocus } from '../focus'
   import { recallForTab, storeForTab } from '../storage'
   import type { Stop } from './sheet.svelte'
@@ -19,8 +20,11 @@
   const SMALL_BAR = 46 + 2 * INSET
 
   const narrow = new MediaQuery('(max-width: 767px)')
-  const left = recallForTab('panel') as { stop: Stop; folded: boolean } | null
-  let stop = $state<Stop>(left?.stop ?? (app.current || app.listing.tab !== 'spots' ? 'half' : 'peek'))
+  const left = recallForTab('panel') as { stop: Stop; folded: boolean; subject: string } | null
+  /** The size belongs to what was shown, so a link opened later starts with its own. */
+  const isReturning = left?.subject === subjectOf(location.hash)
+  const firstStop = app.current || app.listing.tab !== 'spots' ? 'half' : 'peek'
+  let stop = $state<Stop>(isReturning ? left!.stop : firstStop)
   let sheetHeight = $state(0)
   let folded = $state(left?.folded ?? false)
   let dateHeight = $state(46)
@@ -47,7 +51,10 @@
   })
 
   /** A reload of the page opens the panel as it was. */
-  $effect(() => storeForTab('panel', { stop, folded }))
+  $effect(() => {
+    void [app.current, app.listing.tab]
+    storeForTab('panel', { stop, folded, subject: subjectOf(location.hash) })
+  })
 </script>
 
 <main

@@ -30,9 +30,10 @@
 
   /** A place that was brought back is scrolled to, wherever it stands in its list. */
   $effect(() => {
-    const list = app.listing.tab === 'saved' ? app.saved : app.comparison
-    const { restored } = list
-    if (!restored) return
+    const lists = { saved: app.saved, compare: app.comparison, spots: null }
+    const list = lists[app.listing.tab]
+    const restored = list?.restored
+    if (!list || !restored) return
     void tick().then(() => {
       list.restored = null
       document.querySelector<HTMLElement>(`.panel__body [data-row="${CSS.escape(restored.row)}"]`)?.focus()

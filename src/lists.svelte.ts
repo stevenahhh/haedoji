@@ -8,6 +8,8 @@ interface Kind {
   key: 'saved' | 'compared'
   cancelled: string
   restored: string
+  /** Why a place cannot come back at this moment. */
+  noRoom: string
   limit: number
   newestFirst: boolean
 }
@@ -35,8 +37,9 @@ export class PlaceList {
     })
   }
 
+  /** Whether another place still fits into the own list. */
   get isFull() {
-    return this.places.length >= this.#kind.limit
+    return (this.isBorrowed ? this.#stored : this.places).length >= this.#kind.limit
   }
 
   has(place: Place) {
@@ -45,6 +48,7 @@ export class PlaceList {
 
   toggle(place: Place) {
     this.#catchUp()
+    if (this.isBorrowed && !this.has(place)) return this.#addToOwn(place)
     const at = this.#indexOf(place)
     if (at < 0) return this.#insert(keepable(place), this.#kind.newestFirst ? 0 : this.places.length)
     const removed = this.places[at]
@@ -55,6 +59,7 @@ export class PlaceList {
       done: `${place.name} ${this.#kind.restored}`,
       run: () => {
         this.#catchUp()
+        if (!this.has(removed) && this.places.length >= this.#kind.limit) return this.#kind.noRoom
         this.#insert(removed, at)
         this.restored = { row: spotKey(removed) }
       },
@@ -78,10 +83,19 @@ export class PlaceList {
     this.#keep(this.places)
   }
 
+  /** Steps back in a borrowed list mean nothing for the own one. */
   giveBack() {
+    this.#notices.withdraw(`${this.#kind.key} `)
     this.isBorrowed = false
     this.places = this.#stored
     this.#changed()
+  }
+
+  /** What someone adds is meant for the own list, also while another one is shown. */
+  #addToOwn(place: Place) {
+    this.giveBack()
+    if (!this.has(place)) this.#insert(keepable(place), this.places.length)
+    this.#notices.tell(`${place.name} 내 목록에 넣었습니다.`)
   }
 
   get #stored() {
@@ -104,7 +118,7 @@ export class PlaceList {
 
   #insert(place: Place, at: number) {
     this.#notices.withdraw(this.#aboutOf(place))
-    if (!this.has(place) && !this.isFull) this.#keep(this.places.toSpliced(at, 0, place))
+    if (!this.has(place) && this.places.length < this.#kind.limit) this.#keep(this.places.toSpliced(at, 0, place))
   }
 
   #indexOf(place: Place) {
@@ -112,6 +126,6 @@ export class PlaceList {
   }
 
   #aboutOf({ lat, lon }: Place) {
-    return `${this.#kind.key} ${lat},${lon}`
+    return `${this.#kind.key} ${lat},${lon};`
   }
 }

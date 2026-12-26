@@ -32,7 +32,7 @@ const joined = (text: string) => text.replaceAll(' ', '\u00a0')
 const CAN_SEE = joined('볼 수')
 
 const ANSWERS: Record<Exclude<Headline, 'failed' | 'beyond'>, Answer> = {
-  pending: { text: '해돋이를 계산하고\u00a0있습니다', short: '계산 중', icon: Hourglass, tone: 'quiet' },
+  pending: { text: '해돋이를 계산하고 있습니다', short: '계산 중', icon: Hourglass, tone: 'quiet' },
   clear: { text: `해돋이를 ${CAN_SEE} 있겠습니다`, short: `${CAN_SEE} 있음`, icon: Sun, tone: 'sun' },
   gaps: {
     text: `구름 사이로 ${CAN_SEE}도\u00a0있습니다`,
@@ -58,7 +58,7 @@ export const CAUSES: Record<Cause, string> = {
   hour: '이번 시간의 무료 요청 한도를 다 써서 다음 시간에 다시 받을\u00a0수\u00a0있습니다',
   day: '오늘의 무료 요청 한도를 다 써서 내일 다시 받을\u00a0수\u00a0있습니다',
   canvas: '브라우저의 추적 방지 기능이 지형 자료를 막고\u00a0있습니다',
-  graphics: '이 브라우저는 지도를 그리는 기능이 꺼져\u00a0있습니다',
+  graphics: '이\u00a0브라우저는 지도를 그리는 기능이 꺼져\u00a0있습니다',
   failed: '자료를 주는 서버가 응답하지\u00a0않습니다',
 }
 
@@ -78,7 +78,7 @@ export function describe({ failure, headline, day }: Estimate): Answer {
   if (headline !== 'failed') return ANSWERS[headline]
   const isSky = failure?.part === 'sky'
   return {
-    text: isSky ? '구름 예보를 불러오지\u00a0못했습니다' : '지형 자료를 불러오지\u00a0못했습니다',
+    text: isSky ? '구름 예보를 불러오지 못했습니다' : '지형 자료를 불러오지 못했습니다',
     short: isSky ? '예보 못 받음' : '계산 실패',
     icon: CircleAlert,
     tone: 'failure',
@@ -162,7 +162,7 @@ export function terrainCaution({ terrain }: Estimate): string | null {
   if (terrain.horizon.nearObstacle || trust === 'check') {
     return '바로 앞의 지형이나 건물이 막을\u00a0수\u00a0있으니 현장에서 확인하세요.'
   }
-  return trust === 'rough' ? '가까운 지형이라 실제 시각과 몇 분 다를\u00a0수\u00a0있습니다.' : null
+  return trust === 'rough' ? '가까운 지형이라 실제 시각과 몇\u00a0분\u00a0다를\u00a0수\u00a0있습니다.' : null
 }
 
 const LAYER = { low: '낮은 구름', mid: '중간 높이의 구름' }

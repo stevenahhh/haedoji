@@ -13,7 +13,10 @@ const kindGlyph = (ink: 'solid' | 'quiet'): ExpressionSpecification => [
 
 const state = (name: string): ExpressionSpecification => ['boolean', ['feature-state', name], false]
 
-export const groupSize = (count: number) => (count < 10 ? 13 : count < 100 ? 16 : 19)
+export function groupSize(count: number): number {
+  if (count < 10) return 13
+  return count < 100 ? 16 : 19
+}
 
 /** Every spot, below the names of the base map, so that towns stay readable. */
 export const spotDots = (c: MapColors): LayerSpecification => ({

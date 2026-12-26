@@ -100,7 +100,7 @@
   {/if}
 </div>
 <p class="footnote source">
-  지명과 주소를 찾으려고 검색어를 Photon에&nbsp;보냅니다. 엔터나 검색 키, 다시 찾기를 누르면 OpenStreetMap에도&nbsp;보냅니다.
+  지명과 주소를 찾으려고 검색어를 Photon에&nbsp;보냅니다. 엔터나 검색 키, 다시 찾기를 누르면 OpenStreetMap에도 보냅니다.
   최근에 찾은 지점은 이 브라우저에만&nbsp;저장합니다.
 </p>
 

@@ -50,8 +50,13 @@
     filter: drop-shadow(0 0 1px var(--map-halo)) drop-shadow(0 0 1px var(--map-halo));
   }
 
-  :global(.center-mark--covered) {
+  /* Whoever is about to use the center sees it even there. */
+  :global(.center-mark--covered:not(.center-mark--focus)) {
     opacity: 0;
+  }
+
+  :global(.controls:has(.center:is(:hover, :focus-visible)) ~ .center-mark--covered) {
+    opacity: 1;
   }
 
   .center-mark--focus {

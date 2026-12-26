@@ -88,6 +88,28 @@ export class SheetSlide {
   }
 }
 
+/** Moves the panel of a wide window out of view and back, from wherever it is at that moment. */
+export class FoldSlide {
+  isGone = $state(false)
+  #motion: Animation | null = null
+
+  constructor(isGone: boolean) {
+    this.isGone = isGone
+  }
+
+  run(panel: HTMLElement, isAway: boolean, isReduced: boolean) {
+    const [here, away] = isReduced
+      ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ transform: 'none' }, { transform: 'translateX(calc(-100% - 2 * var(--inset)))' }]
+    const [from, to] = isAway ? [here, away] : [away, here]
+    const { transform, opacity } = getComputedStyle(panel)
+    const start = this.#motion?.playState === 'running' ? { transform, opacity: Number(opacity) } : from
+    this.#motion?.cancel()
+    this.#motion = panel.animate([start, to], SLIDE)
+    this.#motion.onfinish = () => (this.isGone = isAway)
+  }
+}
+
 /** Null keeps the size that was chosen before. */
 type Direction = -1 | 0 | 1 | null
 

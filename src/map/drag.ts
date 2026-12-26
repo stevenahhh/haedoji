@@ -18,7 +18,10 @@ export function addMarker(map: MapLibre, { element, at, ondrop }: Drag): () => v
     .addTo(map)
   let frame = 0
 
-  const push = (at: number, size: number) => (at < EDGE_PX ? -SPEED_PX : at > size - EDGE_PX ? SPEED_PX : 0)
+  const push = (at: number, size: number) => {
+    if (at < EDGE_PX) return -SPEED_PX
+    return at > size - EDGE_PX ? SPEED_PX : 0
+  }
   const follow = () => {
     cancelAnimationFrame(frame)
     const held = map.project(marker.getLngLat())

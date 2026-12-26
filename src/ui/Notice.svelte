@@ -39,7 +39,16 @@
     pointer-events: none;
   }
 
+  /* Beside the credits button at the lower left. */
   @media (max-width: 767px) {
+    .area {
+      left: calc(var(--inset) + 54px);
+      right: var(--inset);
+    }
+  }
+
+  /* On a short phone the zoom buttons reach down to the notice. */
+  @media (max-width: 767px) and (max-height: 740px) {
     .area {
       right: calc(var(--inset) + 52px);
     }
@@ -59,6 +68,13 @@
 
   .notice--action {
     grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  /* Very large text needs the whole width for the sentence. */
+  @container (max-width: 11rem) {
+    .notice p {
+      grid-column: 1 / -1;
+    }
   }
 
   /* A small phone or large text: the button moves below the sentence. */

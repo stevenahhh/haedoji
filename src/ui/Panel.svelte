@@ -6,6 +6,7 @@
   import { app } from '../app.svelte'
   import Grabber from './Grabber.svelte'
   import {
+    FoldSlide,
     followFit,
     middleHeight,
     nearestStop,
@@ -13,7 +14,6 @@
     scrollWhenTall,
     SheetDrag,
     SheetSlide,
-    SLIDE,
     stopBeside,
     STOPS,
     visibleHeight,
@@ -55,7 +55,7 @@
   const slide = new SheetSlide()
   let slideFrom = 0
   let releases = $state(0)
-  let isGone = $state(untrack(() => folded))
+  const foldSlide = new FoldSlide(untrack(() => folded))
 
   const stops = $derived({
     peek,
@@ -141,14 +141,10 @@
 
   async function fold(next: boolean) {
     folded = next
-    if (!next) isGone = false
+    if (!next) foldSlide.isGone = false
     await tick()
     document.querySelector<HTMLElement>(next ? '.unfold' : '.fold')?.focus()
-    const [here, away] = prefersReducedMotion.current
-      ? [{ opacity: 1 }, { opacity: 0 }]
-      : [{ transform: 'none' }, { transform: 'translateX(calc(-100% - 2 * var(--inset)))' }]
-    await panel?.animate(next ? [here, away] : [away, here], SLIDE).finished
-    isGone = folded
+    if (panel) foldSlide.run(panel, next, prefersReducedMotion.current)
   }
 </script>
 
@@ -166,7 +162,7 @@
   bind:this={panel}
   class={['panel', loose && 'panel--loose']}
   aria-label="해돋이 정보"
-  hidden={isGone && !narrow}
+  hidden={foldSlide.isGone && !narrow}
   inert={folded && !narrow}
   style:height={narrow ? `${drag.height === null ? (slide.box ?? stops[stop]) : stops.full}px` : null}
   style:transform={narrow && drag.height !== null ? `translateY(${stops.full - shown}px)` : null}

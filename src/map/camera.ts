@@ -11,8 +11,8 @@ export const MAX_ZOOM = 16
  * Half of the callout and of the ridge label, which stand around the points and grow with the text.
  * The right side stays as it is, because a phone with large text needs the width for the callout.
  */
-export const labelRoomAt = (scale: number) => ({
-  top: 88 * scale,
+export const labelRoomAt = (scale: number, calloutTop: number) => ({
+  top: Math.max(88 * scale, calloutTop),
   right: 132,
   bottom: 46 * scale,
   /** The callout never gets wider than most of a phone. */
@@ -26,8 +26,8 @@ export const nameRoomAt = (scale: number) => ({
   left: 70 * scale,
 })
 /** The answer keeps its label whole; compared places keep their distance to each other first. */
-export const LABEL_SHARE = 0.92
-export const NAME_SHARE = 0.6
+const LABEL_SHARE = 0.92
+const NAME_SHARE = 0.6
 export const MARKER_ROOM = { top: 24, right: 24, bottom: 24, left: 24 }
 const TILE_PX = 512
 /** Width of the map controls with their distance to the edge. */
@@ -51,8 +51,8 @@ interface Fit {
   padding: PaddingOptions
   /** Different ways to leave room for labels and controls; the closest view of them wins. */
   rooms: PaddingOptions[]
-  /** How much of the free length labels may take from the points. */
-  roomShare: number
+  /** The callout above the point stays whole; other labels share what is left. */
+  hasCallout: boolean
   maxZoom?: number
   duration: number
 }
@@ -67,14 +67,20 @@ export const clearOf = (controls: number, room: PaddingOptions, padding: Padding
 function share(most: number, size: number, start = 0, end = 0, before = 0, after = 0) {
   const free = Math.max(0, size - start - end)
   const part = Math.min(1, (free * most) / Math.max(1, before + after))
-  return {
-    length: Math.max(1, free - (before + after) * part),
-    shift: (before - after) * part,
-  }
+  return { free, before: before * part, after: after * part }
 }
 
+function shareBelowCallout(size: number, start = 0, end = 0, before = 0, after = 0) {
+  const free = Math.max(0, size - start - end)
+  const kept = Math.min(before, free * LABEL_SHARE)
+  return { free, before: kept, after: Math.min(after, free * LABEL_SHARE - kept) }
+}
+
+const length = ({ free, before, after }: { free: number; before: number; after: number }) =>
+  Math.max(1, free - before - after)
+
 /** Puts the points into the free area, whatever padding the map still has from the view before. */
-export function fit(map: MapLibre, points: Point[], { padding, rooms, roomShare, maxZoom = MAX_ZOOM, duration }: Fit) {
+export function fit(map: MapLibre, points: Point[], { padding, rooms, hasCallout, maxZoom = MAX_ZOOM, duration }: Fit) {
   const places = points.map(({ lat, lon }) => MercatorCoordinate.fromLngLat([lon, lat]))
   const xs = places.map(({ x }) => x)
   const ys = places.map(({ y }) => y)
@@ -82,11 +88,13 @@ export function fit(map: MapLibre, points: Point[], { padding, rooms, roomShare,
   const { clientWidth, clientHeight } = map.getContainer()
   const [best] = rooms
     .map((room) => {
-      const across = share(roomShare, clientWidth, padding.left, padding.right, room.left, room.right)
-      const down = share(roomShare, clientHeight, padding.top, padding.bottom, room.top, room.bottom)
-      const scale = Math.min(across.length / (right - left), down.length / (bottom - top)) / TILE_PX
+      const across = share(hasCallout ? LABEL_SHARE : NAME_SHARE, clientWidth, padding.left, padding.right, room.left, room.right)
+      const down = hasCallout
+        ? shareBelowCallout(clientHeight, padding.top, padding.bottom, room.top, room.bottom)
+        : share(NAME_SHARE, clientHeight, padding.top, padding.bottom, room.top, room.bottom)
+      const scale = Math.min(length(across) / (right - left), length(down) / (bottom - top)) / TILE_PX
       const zoom = Math.min(maxZoom, Math.max(MIN_ZOOM, Math.log2(scale)))
-      return { zoom, x: across.shift, y: down.shift }
+      return { zoom, x: across.before - across.after, y: down.before - down.after }
     })
     .sort((a, b) => b.zoom - a.zoom)
   const world = TILE_PX * 2 ** best.zoom

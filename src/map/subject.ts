@@ -1,10 +1,10 @@
-import type { PaddingOptions } from 'maplibre-gl'
+import type { Map as MapLibre, PaddingOptions } from 'maplibre-gl'
 import { app } from '../app.svelte'
 import type { Point } from '../core/geo'
 import type { Estimate } from '../estimate.svelte'
 import { SPOTS, type Place } from '../places'
 import { labelRoomAt, MARKER_ROOM, nameRoomAt } from './camera'
-import { ridgePoint } from './features'
+import { nameNear, ridgePoint } from './features'
 
 const PLACE_ZOOM = 10
 const RIDGE_ZOOM = 14
@@ -15,6 +15,8 @@ interface Shown {
   others: Place[]
   isCompare: boolean
   textScale: number
+  /** How far the callout reaches above the point. */
+  calloutTop: number
 }
 
 interface View {
@@ -24,8 +26,8 @@ interface View {
 }
 
 /** What the map has to show: the point with its ridge, what was found, the lists, or the country. */
-export function viewOf({ current, others, isCompare, textScale }: Shown): View {
-  const labelRoom = labelRoomAt(textScale)
+export function viewOf({ current, others, isCompare, textScale, calloutTop }: Shown): View {
+  const labelRoom = labelRoomAt(textScale, calloutTop)
   if (current) {
     const { delay, nearby, place } = current
     if (nearby?.done && others.length) {
@@ -43,4 +45,12 @@ export function viewOf({ current, others, isCompare, textScale }: Shown): View {
   if (app.isFiltered) return { points: app.mapSpots, room: MARKER_ROOM, maxZoom: LIST_ZOOM }
   if (others.length) return { points: others.slice(0, 1), room: MARKER_ROOM, maxZoom: LIST_ZOOM }
   return { points: SPOTS, room: MARKER_ROOM }
+}
+
+/** Gives a tapped point the name that the map has nearby. */
+export function nameChosen(map: MapLibre) {
+  if (!app.current || !app.needsName) return
+  const { lat, lon } = app.current.place
+  const name = nameNear(map, { lat, lon })
+  if (name) app.nameChosen(name)
 }

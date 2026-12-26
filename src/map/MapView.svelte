@@ -15,12 +15,12 @@
   import { finder } from '../finder.svelte'
   import { samePlace, type Place } from '../places'
   import Callout from './Callout.svelte'
-  import { centerOf, clearOf, fit, LABEL_SHARE, MAX_ZOOM, NAME_SHARE, smallestZoom } from './camera'
+  import { centerOf, clearOf, fit, MAX_ZOOM, smallestZoom } from './camera'
   import { readColors } from './colors'
   import { addCredits, closeCredits } from './credits'
   import { createMap } from './create'
   import { addMarker } from './drag'
-  import { markFeatures, nameNear, pathFeatures, setData, spotFeatures, whereIs } from './features'
+  import { markFeatures, pathFeatures, setData, spotFeatures, whereIs } from './features'
   import { addGlyphs } from './glyphs'
   import { ClearSpace } from './space'
   import { inkSpots } from './spotLayers'
@@ -29,8 +29,8 @@
   import MapStatus from './MapStatus.svelte'
   import { MapPointer } from './pointer.svelte'
   import { loadStyle } from './style'
-  import { recallView, storeView } from './view'
-  import { viewOf } from './subject'
+  import { recallView, storeView, type KeptView } from './view'
+  import { nameChosen, viewOf } from './subject'
 
   setWorkerUrl(workerUrl)
 
@@ -44,6 +44,7 @@
 
   let container: HTMLElement
   let callout = $state<HTMLElement>()
+  let calloutHeight = $state(0)
   let map = $state.raw<MapLibre | null>(null)
   let pointer = $state.raw<MapPointer | null>(null)
   let isStyled = $state(false)
@@ -60,11 +61,15 @@
   let wasMoved = false
   /** The address of a reloaded page, whose view of the map stays until something else is shown. */
   let returnedTo: string | null = null
+  /** That view, until the map is moved: a large sheet leaves it no room, so it is taken up again. */
+  let returned: KeptView | null = null
   let space: ClearSpace | null = null
   /** A press on a control moved the map, which only the voice can tell to those who do not see it. */
   let wasAsked = false
 
   const textScale = $derived(probeWidth / (PROBE_REM * 16))
+  /** The callout grows with text spacing and doubts; 16 px of it lie at and below the point. */
+  const calloutTop = $derived(Math.max(88 * textScale, calloutHeight - 16))
   const current = $derived(app.current)
   const place = $derived(current?.place)
   const point = $derived(place && `${place.lat},${place.lon}`)
@@ -92,6 +97,7 @@
     if (!created) return
     wasMoved = kept !== null
     if (kept) returnedTo = location.hash
+    returned = kept
     space = new ClearSpace(created, () => textScale)
     created.on('style.load', () => {
       space?.reset()
@@ -104,13 +110,15 @@
     })
     created.on('zoom', () => (zoom = created.getZoom()))
     created.on('movestart', ({ originalEvent }) => {
-      if (originalEvent) wasMoved = true
+      if (!originalEvent) return
+      wasMoved = true
+      returned = null
     })
     created.on('resize', () => {
       if (!wasMoved) aim()
     })
     created.on('moveend', () => {
-      storeView(created)
+      if (!covered) storeView(created)
       nameChosen(created)
       if (hasFocus || wasAsked) spoken = `지도 중앙은 ${whereIs(created, centerOf(created))}입니다`
       wasAsked = false
@@ -127,14 +135,8 @@
   function zoomTo(to: number, center?: [number, number]) {
     wasMoved = true
     wasAsked = true
+    returned = null
     map?.easeTo({ zoom: to, ...(center && { center }), duration: duration() })
-  }
-
-  function nameChosen(target: MapLibre) {
-    if (!app.current || !app.needsName) return
-    const { lat, lon } = app.current.place
-    const name = nameNear(target, { lat, lon })
-    if (name) app.nameChosen(name)
   }
 
   $effect(() => {
@@ -182,9 +184,10 @@
 
   function aim() {
     if (!map) return
-    const { points, room, maxZoom } = viewOf({ current, others, isCompare, textScale })
+    returned = null
+    const { points, room, maxZoom } = viewOf({ current, others, isCompare, textScale, calloutTop })
     const rooms = clearOf(controlsHeight, room, padding)
-    fit(map, points, { padding, rooms, maxZoom, roomShare: current ? LABEL_SHARE : NAME_SHARE, duration: duration() })
+    fit(map, points, { padding, rooms, maxZoom, hasCallout: current !== null, duration: duration() })
   }
 
   $effect(() => {
@@ -199,9 +202,9 @@
   })
 
   $effect(() => {
-    void [padding.top, padding.right, padding.bottom, padding.left, textScale]
+    void [padding.top, padding.right, padding.bottom, padding.left, textScale, calloutTop]
     untrack(() => {
-      if (wasMoved) map?.easeTo({ padding, duration: duration() })
+      if (wasMoved) map?.easeTo({ ...returned, padding, duration: duration() })
       else aim()
     })
   })
@@ -221,9 +224,7 @@
 
   $effect(() => (map ? addCredits(map, fold) : undefined))
 
-  $effect(() => {
-    if (map && app.notices.current) closeCredits(map)
-  })
+  $effect(() => void (map && app.notices.current && closeCredits(map)))
 </script>
 
 <div class="probe" style:width="{PROBE_REM}rem" bind:offsetWidth={probeWidth} aria-hidden="true"></div>
@@ -253,7 +254,7 @@
 
 <div hidden>
   {#if current}
-    {#key point}<Callout estimate={current} bind:element={callout} />{/key}
+    {#key point}<Callout estimate={current} bind:element={callout} bind:height={calloutHeight} />{/key}
   {/if}
 </div>
 

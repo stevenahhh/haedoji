@@ -3,15 +3,18 @@
   import Spinner from '../ui/Spinner.svelte'
   import { describe, doubts, sunriseTime } from '../ui/words'
 
-  let { estimate, element = $bindable() }: { estimate: Estimate; element: HTMLElement | undefined } =
-    $props()
+  let {
+    estimate,
+    element = $bindable(),
+    height = $bindable(),
+  }: { estimate: Estimate; element: HTMLElement | undefined; height: number } = $props()
 
   const answer = $derived(describe(estimate))
   const time = $derived(sunriseTime(estimate))
   const doubt = $derived(doubts(estimate).join(', '))
 </script>
 
-<div class="callout" bind:this={element} aria-hidden="true">
+<div class="callout" bind:this={element} bind:offsetHeight={height} aria-hidden="true">
   <div class="bubble">
     {#if estimate.headline === 'pending'}
       <Spinner />
