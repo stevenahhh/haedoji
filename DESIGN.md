@@ -30,7 +30,7 @@ All tokens live in `src/tokens.css`. The map reads them from there, so it has no
 | Accent | --accent | #0066cc | #5cb8ff | #004c99 / #8fd0ff |
 | Small text in the accent | --accent-text | #004f9e | #5cb8ff | #003d7a / #8fd0ff |
 | Accent fill, label on it | --accent-fill, --on-accent | #0066cc, #ffffff | #0a6fd6, #ffffff | #004c99 / #0058b0 |
-| Switched on, hover, pressed | --tint, --tint-hover, --tint-pressed | rgb(0 102 204 / 0.12, 0.2, 0.32) | rgb(92 184 255 / 0.2, 0.3, 0.42) | same |
+| Switched on, hover, pressed | --tint, --tint-hover, --tint-pressed | rgb(0 102 204 / 0.12, 0.2, 0.32) | rgb(92 184 255 / 0.2, 0.25, 0.42) | same |
 | Failure | --failure | #b3261e | #ff8f88 | #8f1a13 / #ffb4ae |
 | Sun, glyph on it | --sun, --on-sun | #c55300, #ffffff | #ffa056, #1d1d1f | #9a3f00 / #ffbd87 |
 | Group of spots, whose small count needs a darker ground | --sun-group | #8f3c00 | #ffa056 | #7a3200 / #ffbd87 |
@@ -40,7 +40,7 @@ All tokens live in `src/tokens.css`. The map reads them from there, so it has no
 | Ground and halo of the map | --map-ground, --map-halo | #f2f3f0, #ffffff | #0c0c0c, #1d1d1f | same |
 
 - Orange means the Sun, its light and the spots for watching it. A cloud, a mountain, waiting and a missing forecast are neutral, a failure has its own red.
-- Accent marks the main action, links and what is switched on. Every other control is neutral, and so is a label such as 가장 좋음.
+- Accent marks the main action, links and what is switched on. Every other control is neutral, and so is a label such as 가장 좋음, which needs a better sky or a lead of 5 minutes at exact positions.
 - The chosen point is a white disc with a dark ring, on the map and in the chart.
 - Small text has at least 7:1, all other text 4.5:1, shapes that carry meaning 3:1.
 
@@ -56,7 +56,7 @@ System font on Apple devices, Pretendard elsewhere: `-apple-system, BlinkMacSyst
 | Headline | 1.0625rem | 600 | 1.4 | Row titles, buttons, values |
 | Body | 1.0625rem | 400 | 1.5 | Text |
 | Footnote | 0.9375rem | 400 | 1.45 | Supporting text, chart labels |
-| Caption | 0.75rem | 600 | 1.15 | Label under a map button, map credits |
+| Caption | 0.75rem | 600, credits 400 | 1.15 | Label under a map button, map credits |
 
 Numbers are tabular everywhere. Korean wraps with `word-break: keep-all`; 볼 수 있습니다, other verbs with the word before them, a time and a day are joined with no-break spaces. Each size above the body is 1.25 times the next smaller one.
 
@@ -71,7 +71,7 @@ Numbers are tabular everywhere. Korean wraps with `word-break: keep-all`; 볼 �
 
 ## 4. Spacing & Layout
 
-Base 4 px: 4, 8, 12, 16, 20, 24, 32. Floating parts keep 12 px (`--inset`) from the window edge, panels 16 px inside.
+Base 4 px: 4, 8, 12, 16, 20, 24, 28, 32, 40. Offsets that line a 44 px target or the handle up with the text beside it follow from its size, and the segments keep 2 px around the chosen one. Floating parts keep 12 px (`--inset`) from the window edge, panels 16 px inside.
 
 Layout: whole app - controls float over one full-window map -> overlay-stack (https://github.com/changeroa/StyleGallery/blob/main/layout/patterns/overlay-exception/overlay-stack.md); scroll owner: `.panel__body`, or the whole panel when its head would take more than 60 percent; anti-patterns: a page that scrolls, panels stacked over the chosen point, a second scroll area inside the panel
 
@@ -92,9 +92,9 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | View header | `ui/ViewHeader` | Back, name, supporting line, close to the list | - |
 | Browse head | `ui/BrowseHead` | Title, labelled search field, tabs, region and kind | empty, typing, filtered |
 | Tabs | `controls.css .segments` | 명소, 저장, 비교 with a count | selected, hover, pressed |
-| Row | `app.css .row`, `ui/PlaceRow` | Glyph, title, supporting line | hover, pressed, focus as a filled row with an inner ring |
+| Row | `app.css .row`, `ui/PlaceRow` | Glyph, title, supporting line | hover, pressed, focus as a filled row, with an inner ring for the keyboard, so the row someone came back from is marked |
 | Outlook | `ui/Outlook` | Glyph, short answer, what makes it doubtful | waiting, known, failed |
-| Search results | `ui/SearchResults` | Saved points, spots, names and addresses, spots nearby | waiting, results, none with similar names, failed with the cause |
+| Search results | `ui/SearchResults` | Saved points, spots, names and addresses, spots nearby; says that region and kind apply to spots only | waiting, results, none with similar names, failed with the cause |
 | Saved list | `ui/SavedList` | Order, rows with time and outlook, remove | empty, waiting, known, failed or old with one retry (`ui/RetryAll`) |
 | Comparison | `ui/Compare` | Table: place, time, direction. Best outlook first, then forecasts that agree, then the earliest Sun; stacked rows when it is narrow | the same, borrowed from a shared link until it is taken over |
 | Answer | `ui/PlaceView` | Answer, one lead sentence in every state so that nothing below moves, limits, time of the forecast, actions, next step, facts | waiting, known, failed |
@@ -103,13 +103,13 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | Ridge chart | `ui/RidgeChart` | Terrain along the direction of the Sun, blocked and free part of the light, axis with round distances, labels at the marks | light, held back, blocked |
 | Date control | `ui/DateControl` | Previous, day with the native picker, next, New Year as a switch that returns to the day before, also after a reload; it leaves once New Year is the first day | first day, New Year on |
 | Notice | `ui/Notice` | Sentence, one action, close; under the date bar on wide screens, above the sheet and beside the credits button on phones; on phones up to 740 px high it takes their place while it is shown | with one step back or several, told with their number |
-| Spinner | `ui/Spinner` | Ring that appears after one second; a button keeps its glyph until then, and one that can be stopped gets a cross | turning, breathing with reduced motion |
+| Spinner | `ui/Spinner` | Ring that appears after one second, in the ink of its ground; a button keeps its glyph until then, and one that can be stopped gets a cross | turning, breathing with reduced motion |
 | Share | `ui/ShareButton` | System sheet, else clipboard, else the link as text | - |
 | Map controls | `map/MapControls` | Own location, center, zoom, in three capsules | busy, at the limit, covered |
-| Callout | `map/Callout` | Time, short answer, doubts, point that can be dragged and moves the map at its edge | waiting, known, failed, dragged without an answer |
+| Callout | `map/Callout` | Time, short answer, doubts, point that can be dragged and moves the map at its edge | waiting, known, failed, dragged without an answer, folded while it would cover places that were just found |
 | Spot marker | `map/spotLayers` | Orange disc; glyph for coast, mountain, island, inland from zoom 8; outlined when the position is approximate. Discs that would touch join in a group with a count, and up to zoom 12 every spot also has a small dot, so the map always shows all of them | hover, pressed, muted behind a chosen point |
 | Mark | `map/layers` | Dark disc with a name for saved, compared and suggested places; a name never covers another mark, it leaves when no side is free. Marks that would touch join; up to three of them are still named | - |
-| Map status | `map/MapStatus` | Loading, failed with the cause, parts missing, no graphics (without a retry; the buttons and the hint for the map leave) | - |
+| Map status | `map/MapStatus` | Loading, failed with the cause, parts missing, no graphics (without a retry). Without a map its buttons, the callout, the cross and the hint about it leave | - |
 
 ### Main screen
 
@@ -124,6 +124,7 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | Terrain or forecast on its way | The rows of the result with 계산 중, a spinner after one second | read on, choose another point | an answer |
 | Failed, offline, busy, blocked by the browser | What failed and why; what is known stays | 다시 시도 | a sky answer |
 | Older forecast, new one failed; or terrain already decides | The answer, the time of its forecast and the cause | 새로 받기 | a failure in place of the answer |
+| Late Sun behind a ridge | Full cloud: 보기 어려움 and the time as a condition. Otherwise 늦게 보임 with gaps or disagreement beside it | 가까운 명소 찾기 or 더 맑은 날 찾기 | a late time without its cloud |
 | Fewer than 3 models | 이날의 구름 예보가 없습니다 | other date | a clear sky |
 | Beyond 7 days | The day the forecast starts, time and terrain | come back that day | a sky answer |
 | Models disagree, early forecast, approximate place | The answer with that doubt, also on the map and in rows | look again the evening before | the answer alone |
