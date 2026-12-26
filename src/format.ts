@@ -19,7 +19,9 @@ const WINDS =
 /** Rounded to the nearest minute, as KASI does. */
 export const clock = (ms: number) => timeFormat.format(Math.round(ms / MINUTE) * MINUTE)
 export const dayLabel = (day: string) => dayFormat.format(koreanMidnight(day))
-export const minutes = (ms: number) => Math.round(ms / MINUTE)
+/** Whole minutes between two moments as the clock shows them. */
+export const minutesBetween = (from: number, to: number) =>
+  Math.round(to / MINUTE) - Math.round(from / MINUTE)
 export const direction = (azimuth: number) => `${WINDS[Math.round(azimuth / 22.5) % 16]}쪽`
 
 export function distance(metres: number): string {

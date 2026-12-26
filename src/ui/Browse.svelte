@@ -5,7 +5,14 @@
   import Sunrise from '@lucide/svelte/icons/sunrise'
   import X from '@lucide/svelte/icons/x'
   import { app, MAX_COMPARED } from '../app.svelte'
-  import { findSpots, REGIONS, searchPlaces, SPOTS, type Place } from '../places'
+  import {
+    findSpots,
+    REGIONS,
+    searchOnRequest,
+    searchPlaces,
+    SPOTS,
+    type Place,
+  } from '../places'
 
   const TYPING_PAUSE_MS = 400
   let query = $state('')
@@ -13,18 +20,18 @@
   let region = $state('')
   let found = $state.raw<Place[] | null>(null)
   let searchFailed = $state(false)
-  let attempt = $state(0)
+  let secondSearch: AbortController | null = null
 
   const wanted = $derived(query.trim())
   const matches = $derived(findSpots(wanted))
   const spots = $derived(region ? SPOTS.filter((spot) => spot.region === region) : SPOTS)
 
   $effect(() => {
-    void attempt
+    const text = wanted
+    secondSearch?.abort()
     found = null
     searchFailed = false
-    if (wanted.length < 2) return
-    const text = wanted
+    if (text.length < 2) return
     const request = new AbortController()
     const timer = setTimeout(async () => {
       try {
@@ -38,6 +45,18 @@
       request.abort()
     }
   })
+
+  async function searchAgain() {
+    const request = new AbortController()
+    secondSearch = request
+    searchFailed = false
+    try {
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(10_000)])
+      found = await searchOnRequest(wanted, signal)
+    } catch {
+      if (!request.signal.aborted) searchFailed = true
+    }
+  }
 </script>
 
 {#snippet row(place: Place, Icon: typeof MapPin)}
@@ -79,7 +98,7 @@
   <div aria-live="polite">
     {#if searchFailed}
       <p class="message">장소를 검색하지 못했습니다. 명소 목록과 지도는 그대로 쓸 수 있습니다.</p>
-      <button class="button" onclick={() => attempt++}>다시 시도</button>
+      <button class="button" onclick={searchAgain}>다시 검색</button>
     {:else if found?.length}
       <h2 class="heading">장소</h2>
       <ul>

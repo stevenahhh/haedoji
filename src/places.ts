@@ -62,6 +62,36 @@ interface PhotonFeature {
   >
 }
 
+interface NominatimResult {
+  name: string
+  display_name: string
+  lat: string
+  lon: string
+}
+
+/**
+ * Second source for when Photon is down. Its policy forbids searching while people type,
+ * so call it only for an explicit request: https://operations.osmfoundation.org/policies/nominatim/
+ */
+export async function searchOnRequest(query: string, signal: AbortSignal): Promise<Place[]> {
+  const params = new URLSearchParams({
+    q: query,
+    format: 'jsonv2',
+    countrycodes: 'kr',
+    limit: '10',
+    'accept-language': 'ko',
+  })
+  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, { signal })
+  if (!response.ok) throw new Error(`Nominatim: HTTP ${response.status}`)
+  const results: NominatimResult[] = await response.json()
+  return results.flatMap(({ name, display_name, lat, lon }) => {
+    const point = { lat: Number(lat), lon: Number(lon) }
+    if (!inSouthKorea(point)) return []
+    const [first, ...area] = display_name.split(', ')
+    return { ...point, name: name || first, detail: area.slice(0, 3).reverse().join(' ') }
+  })
+}
+
 export async function searchPlaces(query: string, signal: AbortSignal): Promise<Place[]> {
   const params = new URLSearchParams({ q: query, limit: '10', bbox: '124.5,33,132,38.7' })
   const response = await fetch(`https://photon.komoot.io/api/?${params}`, { signal })

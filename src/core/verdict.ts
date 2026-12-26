@@ -15,10 +15,11 @@ const DISAGREEMENT = 0.5
 
 /**
  * Limits from 306 winter mornings at Jeongdongjin and Seongsan with forecasts a few hours
- * old. The Sun followed on 95 % of mornings from 0.7 up, on 50 % between the limits and on
- * 17 % below 0.2. Forecasts made days ahead are less reliable than that.
+ * old. The Sun followed on 95 % of mornings from 0.7 up, on 44 % between the limits and on
+ * 16 % below 0.1. The lower limit was picked on the same mornings and not confirmed on new
+ * ones. Forecasts made days ahead are less reliable than that.
  */
-const SKY_LIMITS = { clear: 0.7, gaps: 0.2 }
+const SKY_LIMITS = { clear: 0.7, gaps: 0.1 }
 /** Checked against satellite cloud and never against what people saw at the sea horizon. */
 const HORIZON_LIMITS = { clear: 0.8, gaps: 0.5 }
 

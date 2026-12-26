@@ -55,7 +55,7 @@ describe('outlook', () => {
 
   test.each([
     [[40, 50, 60], 'gaps'],
-    [[85, 90, 100], 'cloudy'],
+    [[90, 95, 100], 'cloudy'],
     [[0, 0], 'unknown'],
   ])('low cloud %j reads as %s', (lows, expected) => {
     expect(skyOutlook(lows.map((low) => model(low)))).toBe(expected)

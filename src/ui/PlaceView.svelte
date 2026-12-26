@@ -15,7 +15,7 @@
   } from '../app.svelte'
   import { MODELS } from '../core/forecast'
   import { isEarlyForecast, modelsDisagree, skyOutlook } from '../core/verdict'
-  import { clock, dayLabel, direction, minutes } from '../format'
+  import { clock, dayLabel, direction, minutesBetween } from '../format'
   import RidgeChart from './RidgeChart.svelte'
   import { describe, SEA, SKY, sunriseTime, terrainReason } from './words'
 
@@ -196,7 +196,7 @@
                 <span class="row__title">{spot.name}</span>
                 <span class="footnote">
                   약 {clock(clearTime)}{terrain.clearTime
-                    ? `, ${minutes(terrain.clearTime - clearTime)}분 일찍`
+                    ? `, ${minutesBetween(clearTime, terrain.clearTime)}분 일찍`
                     : ''}
                 </span>
               </span>

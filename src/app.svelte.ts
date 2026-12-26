@@ -5,7 +5,7 @@ import { inSouthKorea } from './core/korea'
 import { koreanMidnight } from './core/sun'
 import { terrainSunrise, type TerrainSunrise } from './core/terrain'
 import { hasForecast, horizonOutlook, skyOutlook, type SkyOutlook } from './core/verdict'
-import { nextSunriseDay } from './format'
+import { minutesBetween, nextSunriseDay } from './format'
 import { samePlace, SPOTS, spotsNear, type Place } from './places'
 
 const dem = new TerrainTiles(decodeInBrowser)
@@ -72,9 +72,10 @@ export class Estimate {
     return horizonOutlook(this.clouds.models)
   }
 
-  /** Milliseconds between sunrise here and over a flat horizon; negative is earlier. */
+  /** Minutes between sunrise over a flat horizon and here; negative is earlier. */
   get delay(): number | null {
-    return this.terrain?.clearTime == null ? null : this.terrain.clearTime - this.terrain.tableTime
+    if (this.terrain?.clearTime == null) return null
+    return minutesBetween(this.terrain.tableTime, this.terrain.clearTime)
   }
 }
 

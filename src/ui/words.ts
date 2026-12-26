@@ -7,7 +7,7 @@ import Sun from '@lucide/svelte/icons/sun'
 import Sunrise from '@lucide/svelte/icons/sunrise'
 import type { Cause, Estimate, Headline } from '../app.svelte'
 import { isEarlyForecast, ridgeTrust, type SkyOutlook } from '../core/verdict'
-import { clock, distance, minutes } from '../format'
+import { clock, distance } from '../format'
 
 export const HEADLINES: Record<
   Exclude<Headline, 'failed'>,
@@ -39,7 +39,7 @@ export function describe(estimate: Estimate) {
   const cause = failure?.cause ?? 'failed'
   return {
     text: cause === 'failed' ? `${part}를 불러오지 못했습니다` : CAUSES[cause],
-    short: '계산 못 함',
+    short: failure?.part === 'sky' ? '구름 예보 실패' : '계산 실패',
     icon: CircleAlert,
   }
 }
@@ -57,11 +57,10 @@ export function terrainReason({ terrain, delay }: Estimate) {
         : null
 
   if (delay === null) return { text: `${where}이 3시간 넘게 해를 막습니다`, caution }
-  const late = minutes(delay)
-  if (late >= 1) return { text: `${where}에 막혀 ${late}분 늦게 보입니다`, caution }
-  if (late <= -1) {
+  if (delay > 0) return { text: `${where}에 막혀 ${delay}분 늦게 보입니다`, caution }
+  if (delay < 0) {
     const height = Math.round(terrain.ground)
-    return { text: `해발 ${height}m에서 내려다보아 ${-late}분 일찍 보입니다`, caution }
+    return { text: `해발 ${height}m에서 내려다보아 ${-delay}분 일찍 보입니다`, caution }
   }
   return {
     text: ridge.height === 0 ? '바다까지 트여 있습니다' : '지형이 해돋이를 막지 않습니다',

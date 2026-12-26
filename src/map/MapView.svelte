@@ -60,7 +60,7 @@
       },
     })
     const features: FeatureCollection['features'] = [line('light', PATH_M)]
-    if (delay === null || delay > 60_000) {
+    if (delay === null || delay > 0) {
       features.push(line('shadow', ridge.distance), {
         type: 'Feature',
         properties: {
