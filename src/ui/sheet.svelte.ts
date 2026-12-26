@@ -5,6 +5,9 @@ const TAP_PX = 6
 const FLICK_PX_PER_MS = 0.5
 
 const HALF_SHARE = 0.56
+/** A very short phone gives the map more room, so that the answer and the map buttons stand apart. */
+const SHORT_PX = 600
+const SHORT_SHARE = 0.5
 /** On a short phone the middle size still shows the beginning of a list. */
 const LIST_PX = 230
 const LIST_SHARE = 0.66
@@ -18,7 +21,7 @@ export function middleHeight(windowHeight: number, head: number, view: string, f
   const isList = view === 'spots' || view === 'saved'
   const list = isList ? Math.min(head + LIST_PX, windowHeight * LIST_SHARE) : 0
   const marked = fit <= windowHeight * FIT_SHARE ? fit : 0
-  return Math.round(Math.max(windowHeight * HALF_SHARE, list, marked))
+  return Math.round(Math.max(windowHeight * (windowHeight < SHORT_PX ? SHORT_SHARE : HALF_SHARE), list, marked))
 }
 
 /** The small size ends just below the part of the head that is marked as its core. */

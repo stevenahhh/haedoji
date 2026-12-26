@@ -4,25 +4,27 @@
   import { app } from '../app.svelte'
 
   /** On a phone the notice stands above the sheet, so it never hides the answer on the map. */
-  let { top, bottom }: { top: number; bottom: number | null } = $props()
+  let { top, bottom, height = $bindable() }: { top: number; bottom: number | null; height: number } = $props()
 
   const notice = $derived(app.notices.current)
 </script>
 
-<div class="area" role="status" style:top={bottom === null ? `${top}px` : null}
+<div class="area" role="status" bind:offsetHeight={height} style:top={bottom === null ? `${top}px` : null}
   style:bottom={bottom === null ? null : `${bottom}px`}>
   {#if notice}
-    <div class={['notice glass', notice.action && 'notice--action']} transition:fade={{ duration: 200 }}>
+    <div class="notice glass" transition:fade={{ duration: 200 }}>
       <p>
         {notice.text}
         {#if app.notices.steps > 1}<span class="footnote">되돌릴&nbsp;수&nbsp;있는 일 {app.notices.steps}개</span>{/if}
       </p>
-      {#if notice.action}
-        <button class="button" onclick={() => app.notices.act()}>{notice.action.label}</button>
-      {/if}
-      <button class="icon-button" aria-label="안내 닫기" title="안내 닫기" onclick={() => app.notices.dismiss()}>
-        <X size="1.2em" />
-      </button>
+      <div class="choices">
+        {#if notice.action}
+          <button class="button" onclick={() => app.notices.act()}>{notice.action.label}</button>
+        {/if}
+        <button class="icon-button" aria-label="안내 닫기" title="안내 닫기" onclick={() => app.notices.dismiss()}>
+          <X size="1.2em" />
+        </button>
+      </div>
     </div>
   {/if}
 </div>
@@ -43,7 +45,8 @@
   @media (max-width: 767px) {
     .area {
       left: calc(var(--inset) + 54px);
-      right: var(--inset);
+      /* From about 130 percent text the notice grows tall and stays beside the map buttons. */
+      right: clamp(var(--inset), (1rem - 20px) * 100, calc(var(--inset) + 52px));
     }
   }
 
@@ -56,8 +59,8 @@
   }
 
   .notice {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 4px 8px;
     max-width: 32rem;
@@ -67,30 +70,30 @@
     pointer-events: auto;
   }
 
-  .notice--action {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+  /* As soon as the longest word would not fit beside the buttons, they move below the sentence. */
+  p {
+    flex: 999 1 5.5rem;
+    min-width: min-content;
+    overflow-wrap: break-word;
   }
 
-  /* A small phone or very large text needs the whole width for the sentence. */
+  .choices {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .choices .icon-button {
+    margin-left: auto;
+  }
+
+  /* With very large text a word may be wider than the notice. */
   @container (max-width: 13rem) {
-    .notice p {
-      grid-column: 1 / -1;
-    }
-
-    .notice > .icon-button {
-      grid-column: 2;
-    }
-  }
-
-  /* A small phone or large text: the button moves below the sentence. */
-  @container (max-width: 17rem) {
-    .notice--action {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .notice--action .button {
-      grid-row: 2;
-      justify-self: start;
+    p {
+      flex-basis: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
   }
 </style>

@@ -2,7 +2,7 @@ import type { Notices } from './notices.svelte'
 import { samePlace, spotKey, UNNAMED, type Place } from './places'
 import { keepable, onStored, recallPlaces, store } from './storage'
 
-export const REFUSED = '브라우저가 저장을 허용하지 않아 바꾸지\u00a0못했습니다. 저장 공간을 확인해\u00a0주세요.'
+export const REFUSED = '브라우저가 저장을 허용하지 않아 바꾸지 못했습니다. 저장 공간을 확인해\u00a0주세요.'
 
 /** Only the comparison has a limit. */
 const FULL = '비교 목록에 네 곳이 있어'
@@ -87,9 +87,11 @@ export class PlaceList {
   /** Makes the shown list the own one. */
   adopt() {
     const before = this.#stored
+    if (!store(this.#kind.key, this.places)) return this.#notices.tell(REFUSED)
     this.#notices.withdraw(`${this.#kind.key} `)
     this.isBorrowed = false
-    if (!this.#keep(this.places) || !before.length) return
+    this.#changed()
+    if (!before.length) return
     this.#notices.tell('내 목록을 공유받은 목록으로 바꾸었습니다.', {
       label: '되돌리기',
       about: `${this.#kind.key} whole`,
@@ -98,8 +100,8 @@ export class PlaceList {
     })
   }
 
-  /** Shows the own list; the shared one stays one press away. */
-  showOwn() {
+  /** Shows the own list; the shared one stays one press away, from any other view too. */
+  showOwn(open: () => void) {
     const shared = this.places
     this.giveBack()
     this.#notices.tell('내 목록입니다.', {
@@ -109,6 +111,7 @@ export class PlaceList {
       run: () => {
         this.borrow(shared)
         this.#changed()
+        open()
       },
     })
   }

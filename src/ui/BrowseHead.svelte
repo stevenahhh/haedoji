@@ -5,6 +5,7 @@
   import { app, MAX_COMPARED } from '../app.svelte'
   import { finder } from '../finder.svelte'
   import Filter from './Filter.svelte'
+  import { NOMINATIM, PHOTON } from './services'
 
   let { narrow }: { narrow: boolean } = $props()
 
@@ -20,11 +21,6 @@
   })
 
   const isSearching = $derived(finder.focused || app.listing.query !== '')
-  const hint = $derived.by(() => {
-    if (isSearching) return 'Photon, OpenStreetMap 지도에서 찾습니다'
-    return app.hasMap ? '지도를 눌러 골라도\u00a0됩니다' : '이름이나 주소로 찾습니다'
-  })
-
   function submit(event: SubmitEvent) {
     event.preventDefault()
     void finder.searchNow()
@@ -48,7 +44,14 @@
 <form role="search" onsubmit={submit}>
   <p class="footnote">
     <label for="find">지점 찾기</label>
-    <span id="find-hint">{hint}</span>
+    <span id="find-hint">
+      {#if isSearching}
+        외부 <span class="what">지도</span> <a href={PHOTON} target="_blank" rel="noreferrer">Photon</a>,
+        <a href={NOMINATIM} target="_blank" rel="noreferrer">OpenStreetMap</a>
+      {:else}
+        {app.hasMap ? '지도를 눌러 골라도\u00a0됩니다' : '이름이나 주소로 찾습니다'}
+      {/if}
+    </span>
   </p>
   <div class="field">
     <Search size="1.2em" />
@@ -95,6 +98,13 @@
     margin-right: 8px;
     font-weight: 600;
     color: var(--text);
+  }
+
+  /* The sentence keeps to one line on the smallest phones, so the field stays under the finger. */
+  @media (max-width: 340px) {
+    .what {
+      display: none;
+    }
   }
 
   .field {

@@ -186,9 +186,9 @@
   function aim() {
     if (!map) return
     returned = null
-    const { points, room, maxZoom } = viewOf({ current, others, isCompare, textScale, calloutTop, calloutSide })
+    const { points, room, maxZoom, hasCallout = false } = viewOf({ current, others, isCompare, textScale, calloutTop, calloutSide })
     const rooms = clearOf(controlsHeight, room, padding)
-    fit(map, points, { padding, rooms, maxZoom, hasCallout: current !== null, duration: duration() })
+    fit(map, points, { padding, rooms, maxZoom, hasCallout, duration: duration() })
   }
 
   $effect(() => {

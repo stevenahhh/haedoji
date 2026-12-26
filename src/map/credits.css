@@ -16,15 +16,6 @@
   visibility: hidden;
 }
 
-/* On the smallest phones the answer reaches this button, so it lies above it and lets presses through. */
-.map .maplibregl-marker {
-  z-index: 1;
-}
-
-.map .maplibregl-ctrl-bottom-left:not(:has(.maplibregl-compact-show)) {
-  z-index: 0;
-}
-
 /* A notice needs their place on a short phone, or it would cover the answer on the map. */
 @media (max-width: 767px) and (max-height: 740px) {
   body:has(.notice) .maplibregl-ctrl-attrib {

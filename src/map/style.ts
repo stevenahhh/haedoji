@@ -103,7 +103,10 @@ export async function loadStyle(isDark: boolean, c: MapColors, scale: number): P
         cluster: true,
         clusterRadius: 26 * scale,
         clusterMaxZoom: 15,
-        clusterProperties: { names: [['concat', ['accumulated'], '\n', ['get', 'names']], ['get', 'brief']] },
+        clusterProperties: {
+          names: [['concat', ['accumulated'], '\n', ['get', 'names']], ['get', 'brief']],
+          found: ['+', ['case', ['==', ['get', 'type'], 'found'], 1, 0]],
+        },
       },
       /** Every spot on its own, so the whole country shows even where the markers join in groups. */
       'spot-dots': { type: 'geojson', data: EMPTY },

@@ -121,6 +121,9 @@
       const opened = row && scroller.querySelector<HTMLElement>(`[data-row="${CSS.escape(row)}"]`)
       const target = opened || panel?.querySelector<HTMLElement>('[data-view-title]')
       target?.focus({ preventScroll: true })
+      if (!opened) return
+      opened.dataset.opened = ''
+      opened.addEventListener('blur', () => delete opened.dataset.opened, { once: true })
     })
   })
 

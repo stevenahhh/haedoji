@@ -13,18 +13,23 @@ interface Visited {
   choose(place: Place): void
 }
 
-/** What was open when the visit ended; the plain start needs no way back. */
+/** A visit that opened nothing leaves the way back to the one before. */
 export function keepVisit({ current, day, firstDay }: Visited) {
   const place = current && keepable(current.place)
-  store('visit', place || day !== firstDay ? { day, place } : null)
+  if (place || day !== firstDay) store('visit', { day, place })
 }
 
 /** Someone who opens the bare address again finds the way back to what they saw last. */
 export function offerLastVisit(app: Visited) {
   const last = recallVisit()
-  if (!last || last.day < app.firstDay) return
-  const { day, place } = last
-  app.notices.tell(`지난번에는 ${place ? `${place.name}의 ` : ''}${shortDay(day)} 해돋이를 확인했습니다.`, {
+  if (!last) return
+  const { place } = last
+  /** A place is worth another look on a new morning; a day alone is not once it has passed. */
+  const isPast = last.day < app.firstDay
+  if (isPast && !place) return
+  const day = isPast ? app.firstDay : last.day
+  const what = place ? `지난번 지점: ${place.name}, ${shortDay(day)}` : `지난번 날짜: ${shortDay(day)}`
+  app.notices.tell(what, {
     label: '이어 보기',
     run: () => {
       app.setDay(day)

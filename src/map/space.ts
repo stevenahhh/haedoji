@@ -7,7 +7,6 @@ const COVERS = '[data-cover], .maplibregl-ctrl-attrib, .center-mark'
 const PANEL_PX = 140
 const STEP_PX = 20
 const EDGE_PX = 2
-const MARK_PX = 11
 /** From the ridge to the end of the two lines under it. */
 const RIDGE_LABEL_PX = 42
 /** What a marker must not lie under or on. */
@@ -119,11 +118,11 @@ export class ClearSpace {
     const bubble = document.querySelector('.bubble')
     if (!bubble) return
     const { left, right, top, bottom } = bubble.getBoundingClientRect()
-    const isInTheWay = this.#pointsOf('marks').some(
-      ({ x, y, properties }) =>
-        (properties.type === 'found' || properties.point_count) &&
-        x > left - MARK_PX && x < right + MARK_PX && y > top - MARK_PX && y < bottom + MARK_PX,
-    )
+    const isInTheWay = this.#pointsOf('marks').some(({ x, y, properties }) => {
+      const r = markSize(properties) * this.#scale()
+      const isFound = properties.type === 'found' || properties.found > 0
+      return isFound && x > left - r && x < right + r && y > top - r && y < bottom + r
+    })
     bubble.classList.toggle('bubble--folded', isInTheWay)
   }
 

@@ -31,9 +31,15 @@
   let panelSpace = $state(0)
   let controlsSpace = $state(0)
   let safeTop = $state(0)
+  let noticeHeight = $state(0)
 
   const top = $derived(dateHeight + 2 * INSET + safeTop)
   const covered = $derived(narrow.current && stop === 'full')
+  const noticeBottom = $derived(narrow.current ? (covered ? INSET : sheetHeight + INSET) : null)
+  /** With large text a notice may reach up to the row below the date. */
+  const noticeIsTall = $derived(
+    noticeBottom !== null && noticeHeight > 0 && innerHeight - noticeBottom - noticeHeight < top - INSET,
+  )
   const padding = $derived(
     narrow.current
       ? { top, right: INSET, bottom: Math.min(sheetHeight, innerHeight * WIDEST_SHARE) + INSET, left: INSET }
@@ -65,8 +71,8 @@
   <div class="measure" style:width="var(--panel-space)" bind:offsetWidth={panelSpace}></div>
   <div class="measure" style:width="var(--controls-space)" bind:offsetWidth={controlsSpace}></div>
   <div class="measure" style:width="env(safe-area-inset-top)" bind:offsetWidth={safeTop}></div>
-  <DateControl bind:height={dateHeight} {covered} />
-  <Notice {top} bottom={narrow.current ? (covered ? INSET : sheetHeight + INSET) : null} />
+  <DateControl bind:height={dateHeight} covered={covered || noticeIsTall} />
+  <Notice {top} bottom={noticeBottom} bind:height={noticeHeight} />
   <Panel
     narrow={narrow.current}
     top={SMALL_BAR + safeTop}

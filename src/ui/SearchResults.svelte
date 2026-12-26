@@ -7,6 +7,7 @@
   import { finder, MIN_LETTERS } from '../finder.svelte'
   import { matching, samePlace, settled, similarSpots, spotKey, SPOTS, spotsNear } from '../places'
   import PlaceRow from './PlaceRow.svelte'
+  import { NOMINATIM, PHOTON } from './services'
   import Spinner from './Spinner.svelte'
   import { CAUSES } from './words'
 
@@ -46,7 +47,7 @@
 <h2 class={total ? 'visually-hidden' : 'heading'}>찾은 결과</h2>
 <p class="visually-hidden" aria-live="polite">{spoken}</p>
 
-{#if app.isNarrowed && (saved.length || found.length)}
+{#if app.isNarrowed && (saved.length || found.length || (finder.failure && elsewhere > spots.length))}
   <p class="footnote scope">
     지역과 종류는 명소에만 적용합니다.
     {#if elsewhere > spots.length}전국에는 이 이름의 명소가 {elsewhere}곳&nbsp;있습니다.{/if}
@@ -107,8 +108,8 @@
   {/if}
 </div>
 <p class="footnote source">
-  지명과 주소를 찾으려고 검색어를 지도 서비스 <a href="https://photon.komoot.io/" target="_blank" rel="noreferrer">Photon</a>에&nbsp;보냅니다. 엔터나 검색 키, 다시 찾기를 누르면
-  <a href="https://nominatim.org/" target="_blank" rel="noreferrer">OpenStreetMap</a>에도 보냅니다.
+  지명과 주소를 찾으려고 검색어를 외부 지도 <a href={PHOTON} target="_blank" rel="noreferrer">Photon</a>에&nbsp;보냅니다. 엔터나 검색 키, 다시 찾기를 누르면
+  <a href={NOMINATIM} target="_blank" rel="noreferrer">OpenStreetMap</a>에도 보냅니다.
   최근에 찾은 지점은 이 브라우저에만&nbsp;저장합니다.
 </p>
 
@@ -137,7 +138,7 @@
   }
 
   .scope {
-    margin-top: 12px;
+    margin: 12px 0;
   }
 
   .source {

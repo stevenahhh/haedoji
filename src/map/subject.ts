@@ -24,6 +24,8 @@ interface View {
   points: Point[]
   room: PaddingOptions
   maxZoom?: number
+  /** The answer needs its place above the point; beside places just found it gives way instead. */
+  hasCallout?: boolean
 }
 
 /** What the map has to show: the point with its ridge, what was found, the lists, or the country. */
@@ -32,12 +34,12 @@ export function viewOf({ current, others, isCompare, textScale, calloutTop, call
   if (current) {
     const { delay, nearby, place } = current
     if (nearby?.done && others.length) {
-      return { points: [place, ...others], room: labelRoom, maxZoom: LIST_ZOOM }
+      return { points: [place, ...others], room: MARKER_ROOM, maxZoom: LIST_ZOOM }
     }
     const ridge = delay === null || delay > 0 ? ridgePoint(current) : null
     return ridge
-      ? { points: [place, ridge], room: labelRoom, maxZoom: RIDGE_ZOOM }
-      : { points: [place], room: labelRoom, maxZoom: PLACE_ZOOM }
+      ? { points: [place, ridge], room: labelRoom, maxZoom: RIDGE_ZOOM, hasCallout: true }
+      : { points: [place], room: labelRoom, maxZoom: PLACE_ZOOM, hasCallout: true }
   }
   const { places } = app.comparison
   if (isCompare && places.length) {

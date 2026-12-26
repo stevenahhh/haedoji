@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import X from '@lucide/svelte/icons/x'
   import { app } from '../app.svelte'
   import { focusRowNear } from '../focus'
@@ -16,23 +17,34 @@
   const SMALLEST_REM = 19
   let table = $state<HTMLElement>()
   let isStacked = $state(false)
-  /** Width that the columns took when they did not fit. */
-  let needed = 0
+
+  /** Tries the columns each time, so that the layout never depends on what was shown before. */
+  function fit() {
+    const box = table?.parentElement
+    if (!table || !box) return
+    table.classList.remove('stacked')
+    const isTooWide = table.offsetWidth > box.clientWidth + 2 * EDGE_PX + 1
+    table.classList.toggle('stacked', isStacked)
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    isStacked = isTooWide || box.clientWidth < SMALLEST_REM * rem
+  }
 
   $effect(() => {
     const box = table?.parentElement
     if (!table || !box) return
-    const observer = new ResizeObserver(() => {
-      const room = box.clientWidth + 2 * EDGE_PX
-      if (!isStacked && table!.offsetWidth > room + 1) needed = table!.offsetWidth
-      const isSmall = box.clientWidth < SMALLEST_REM * parseFloat(getComputedStyle(document.documentElement).fontSize)
-      isStacked = isSmall || needed > room + 1
-    })
+    const observer = new ResizeObserver(fit)
     observer.observe(box)
     observer.observe(table)
     return () => observer.disconnect()
   })
+
   const order = $derived(bestFirst(app.compared))
+
+  $effect(() => {
+    void order.map(({ place }) => place.name)
+    untrack(fit)
+  })
+
   const reading = $derived(oldestReading(order))
   const note = $derived(
     [app.comparison.isBorrowed && '공유받은 목록입니다.', earlyNote(order)].filter(Boolean).join(' '),
@@ -55,7 +67,7 @@
 
 {#if app.comparison.isBorrowed}
   <div class="choices">
-    <button class="button" onclick={() => app.comparison.showOwn()}>내 목록 보기</button>
+    <button class="button" onclick={() => app.comparison.showOwn(() => app.show('compare'))}>내 목록 보기</button>
     <button class="button" onclick={() => app.comparison.adopt()}>내 목록으로 바꾸기</button>
   </div>
 {/if}
@@ -140,7 +152,8 @@
     cursor: pointer;
   }
 
-  tbody tr:is(:hover, :has(.open:focus)) {
+  tbody tr:is(:hover, :has(.open:focus-visible)),
+  tbody tr:has(:global([data-opened]:focus)) {
     background: var(--fill);
   }
 
@@ -211,7 +224,8 @@
     white-space: nowrap;
   }
 
-  tbody tr:is(:hover, :has(:focus)) :global(.footnote) {
+  tbody tr:is(:hover, :has(:focus-visible)) :global(.footnote),
+  tbody tr:has(:global([data-opened]:focus)) :global(.footnote) {
     color: var(--text);
   }
 
