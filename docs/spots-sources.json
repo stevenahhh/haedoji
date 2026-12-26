@@ -1,0 +1,3524 @@
+[
+ {
+  "name": "경포해수욕장",
+  "region": "강원특별자치도",
+  "lat": 37.806,
+  "lon": 128.908,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/390955414",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "낙산해수욕장",
+  "region": "강원특별자치도",
+  "lat": 38.118,
+  "lon": 128.634,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "남항진해변",
+  "region": "강원특별자치도",
+  "lat": 37.76371,
+  "lon": 128.95559,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://gwzine.com/events?m=2027-01",
+   "osm:way/302746737"
+  ]
+ },
+ {
+  "name": "대포항",
+  "region": "강원특별자치도",
+  "lat": 38.171,
+  "lon": 128.602,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "두타산",
+  "region": "강원특별자치도",
+  "lat": 37.42664,
+  "lon": 129.00442,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/1873819548"
+  ]
+ },
+ {
+  "name": "망상해변",
+  "region": "강원특별자치도",
+  "lat": 37.594,
+  "lon": 129.091,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "맹방해변",
+  "region": "강원특별자치도",
+  "lat": 37.38894,
+  "lon": 129.23489,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/359896716"
+  ]
+ },
+ {
+  "name": "모산봉",
+  "region": "강원특별자치도",
+  "lat": 37.73473,
+  "lon": 128.90502,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://gwzine.com/events?m=2027-01",
+   "osm:node/3256094428"
+  ]
+ },
+ {
+  "name": "백도해변",
+  "region": "강원특별자치도",
+  "lat": 38.29988,
+  "lon": 128.54692,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/567399437"
+  ]
+ },
+ {
+  "name": "백섬해상전망대",
+  "region": "강원특별자치도",
+  "lat": 38.45,
+  "lon": 128.468,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "번천리 댓재공원",
+  "region": "강원특별자치도",
+  "lat": 37.385,
+  "lon": 129.013,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/1379439203"
+  ]
+ },
+ {
+  "name": "봉화산(원주)",
+  "region": "강원특별자치도",
+  "lat": 37.34666,
+  "lon": 127.91627,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "http://xn--9m1bp4j88lt7bfzk.com/bbs/board.php?bo_table=schedule&wr_id=26429",
+   "osm:node/10252883563"
+  ]
+ },
+ {
+  "name": "삼척해변",
+  "region": "강원특별자치도",
+  "lat": 37.46823,
+  "lon": 129.16958,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://odigalkka.com/guide/new-year-sunrise/",
+   "osm:way/469538210"
+  ]
+ },
+ {
+  "name": "서화산전망대",
+  "region": "강원특별자치도",
+  "lat": 38.109,
+  "lon": 127.702,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "선자령",
+  "region": "강원특별자치도",
+  "lat": 37.72242,
+  "lon": 128.74516,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/1878890652"
+  ]
+ },
+ {
+  "name": "설악산 대청봉",
+  "region": "강원특별자치도",
+  "lat": 38.11917,
+  "lon": 128.46531,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/5739515162",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "설악해맞이공원",
+  "region": "강원특별자치도",
+  "lat": 38.163,
+  "lon": 128.608,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/168875206"
+  ]
+ },
+ {
+  "name": "설악해수욕장",
+  "region": "강원특별자치도",
+  "lat": 38.13,
+  "lon": 128.623,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/168827535"
+  ]
+ },
+ {
+  "name": "속초등대",
+  "region": "강원특별자치도",
+  "lat": 38.214,
+  "lon": 128.6,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/3194523380",
+   "https://odigalkka.com/guide/new-year-sunrise/",
+   "osm:way/930991543"
+  ]
+ },
+ {
+  "name": "속초항",
+  "region": "강원특별자치도",
+  "lat": 38.20854,
+  "lon": 128.5947,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/4821909525"
+  ]
+ },
+ {
+  "name": "속초해수욕장",
+  "region": "강원특별자치도",
+  "lat": 38.191,
+  "lon": 128.604,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "송지호관망타워",
+  "region": "강원특별자치도",
+  "lat": 38.336,
+  "lon": 128.518,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "송지호해변",
+  "region": "강원특별자치도",
+  "lat": 38.34084,
+  "lon": 128.51959,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/567399442"
+  ]
+ },
+ {
+  "name": "안목해변",
+  "region": "강원특별자치도",
+  "lat": 37.7727,
+  "lon": 128.94778,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:way/679344933"
+  ]
+ },
+ {
+  "name": "오대산 비로봉",
+  "region": "강원특별자치도",
+  "lat": 37.79375,
+  "lon": 128.54265,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/1012069796"
+  ]
+ },
+ {
+  "name": "임원항 방파제",
+  "region": "강원특별자치도",
+  "lat": 37.23,
+  "lon": 129.346,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "정동진 모래시계공원",
+  "region": "강원특별자치도",
+  "lat": 37.688,
+  "lon": 129.038,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/479603971",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "조경철천문대",
+  "region": "강원특별자치도",
+  "lat": 38.119,
+  "lon": 127.434,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "주문진해변",
+  "region": "강원특별자치도",
+  "lat": 37.90942,
+  "lon": 128.82121,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/368950865"
+  ]
+ },
+ {
+  "name": "죽도해수욕장",
+  "region": "강원특별자치도",
+  "lat": 37.975,
+  "lon": 128.76,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "청간정",
+  "region": "강원특별자치도",
+  "lat": 38.26435,
+  "lon": 128.55838,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/8778858128"
+  ]
+ },
+ {
+  "name": "추암해변",
+  "region": "강원특별자치도",
+  "lat": 37.478,
+  "lon": 129.16,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "치악산 비로봉",
+  "region": "강원특별자치도",
+  "lat": 37.36515,
+  "lon": 128.05563,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/3805445347"
+  ]
+ },
+ {
+  "name": "태백고원자연휴양림",
+  "region": "강원특별자치도",
+  "lat": 37.12364,
+  "lon": 129.06617,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/368975541"
+  ]
+ },
+ {
+  "name": "통일전망타워",
+  "region": "강원특별자치도",
+  "lat": 38.587,
+  "lon": 128.375,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "하조대",
+  "region": "강원특별자치도",
+  "lat": 38.02225,
+  "lon": 128.72915,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "https://funsoft.co.kr/sunrise/",
+   "https://odigalkka.com/guide/new-year-sunrise/",
+   "osm:way/1584747797"
+  ]
+ },
+ {
+  "name": "하조대해수욕장",
+  "region": "강원특별자치도",
+  "lat": 38.025,
+  "lon": 128.722,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "한치재",
+  "region": "강원특별자치도",
+  "lat": 37.418,
+  "lon": 129.193,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "화진포해수욕장(현내)",
+  "region": "강원특별자치도",
+  "lat": 38.479,
+  "lon": 128.439,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/477371679",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "검단산",
+  "region": "경기도",
+  "lat": 37.51766,
+  "lon": 127.24935,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/446003587"
+  ]
+ },
+ {
+  "name": "구리한강시민공원",
+  "region": "경기도",
+  "lat": 37.57508,
+  "lon": 127.14232,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://ggzine.com/events?m=2027-01",
+   "osm:way/471550855"
+  ]
+ },
+ {
+  "name": "궁평항",
+  "region": "경기도",
+  "lat": 37.11644,
+  "lon": 126.68172,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/1155388888"
+  ]
+ },
+ {
+  "name": "남한산성 수어장대",
+  "region": "경기도",
+  "lat": 37.47983,
+  "lon": 127.17658,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "https://ggzine.com/events?m=2027-01",
+   "osm:node/8735623241"
+  ]
+ },
+ {
+  "name": "두물머리",
+  "region": "경기도",
+  "lat": 37.534,
+  "lon": 127.318,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "https://www.make2t.kr/2026/12/2027-gyeonggi-sunrise-spots.html"
+  ]
+ },
+ {
+  "name": "문형산 일출단",
+  "region": "경기도",
+  "lat": 37.36929,
+  "lon": 127.18775,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/11254407320"
+  ]
+ },
+ {
+  "name": "봉성산 재두루미전망대",
+  "region": "경기도",
+  "lat": 37.6968,
+  "lon": 126.65727,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://ggzine.com/events?m=2027-01",
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/2475147508"
+  ]
+ },
+ {
+  "name": "북한산(백운대)",
+  "region": "경기도",
+  "lat": 37.659,
+  "lon": 126.978,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "불암산",
+  "region": "경기도",
+  "lat": 37.663,
+  "lon": 127.094,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/7972716239"
+  ]
+ },
+ {
+  "name": "석성산",
+  "region": "경기도",
+  "lat": 37.27259,
+  "lon": 127.17294,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=10bdf5eb-9b83-4b48-abc4-85fc744e6c21",
+   "osm:node/7272756382"
+  ]
+ },
+ {
+  "name": "설봉공원",
+  "region": "경기도",
+  "lat": 37.277,
+  "lon": 127.429,
+  "kind": "inland",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/337569806"
+  ]
+ },
+ {
+  "name": "설봉산 칼바위",
+  "region": "경기도",
+  "lat": 37.28573,
+  "lon": 127.41845,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://ggzine.com/events?m=2027-01",
+   "osm:node/10252872101"
+  ]
+ },
+ {
+  "name": "수원화성 서장대",
+  "region": "경기도",
+  "lat": 37.28075,
+  "lon": 127.01023,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "https://www.make2t.kr/2026/12/2027-gyeonggi-sunrise-spots.html",
+   "osm:way/38141806"
+  ]
+ },
+ {
+  "name": "심학산",
+  "region": "경기도",
+  "lat": 37.70682,
+  "lon": 126.69565,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.make2t.kr/2026/12/2027-gyeonggi-sunrise-spots.html",
+   "osm:node/10247992981"
+  ]
+ },
+ {
+  "name": "왕송호수공원",
+  "region": "경기도",
+  "lat": 37.30718,
+  "lon": 126.94762,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://ggzine.com/events?m=2027-01",
+   "osm:relation/6930336"
+  ]
+ },
+ {
+  "name": "일출봉 (시흥시)",
+  "region": "경기도",
+  "lat": 37.37359,
+  "lon": 126.75983,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/10252964905"
+  ]
+ },
+ {
+  "name": "전곡항",
+  "region": "경기도",
+  "lat": 37.1877,
+  "lon": 126.65076,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/13370989815"
+  ]
+ },
+ {
+  "name": "제부도",
+  "region": "경기도",
+  "lat": 37.16855,
+  "lon": 126.62399,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/11723339"
+  ]
+ },
+ {
+  "name": "청계산 헬기장",
+  "region": "경기도",
+  "lat": 37.424,
+  "lon": 127.042,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "해돋이공원 (파주시)",
+  "region": "경기도",
+  "lat": 37.72615,
+  "lon": 126.71933,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "osm:way/472037896"
+  ]
+ },
+ {
+  "name": "해맞이봉 (부천시)",
+  "region": "경기도",
+  "lat": 37.51684,
+  "lon": 126.82387,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/10252985357"
+  ]
+ },
+ {
+  "name": "행주산성",
+  "region": "경기도",
+  "lat": 37.599,
+  "lon": 126.825,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:relation/15479926"
+  ]
+ },
+ {
+  "name": "각산전망대",
+  "region": "경상남도",
+  "lat": 34.94345,
+  "lon": 128.05803,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://gyeongnamzine.com/events?m=2027-01",
+   "https://www.make2t.kr/2026/11/gyeongnam-sunrise-spots-11-2027-guide.html",
+   "osm:node/5244287258"
+  ]
+ },
+ {
+  "name": "감악산",
+  "region": "경상남도",
+  "lat": 35.5956,
+  "lon": 127.92812,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/5750035645"
+  ]
+ },
+ {
+  "name": "거제 몽돌개",
+  "region": "경상남도",
+  "lat": 34.8918,
+  "lon": 128.7344,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "고성 남산공원",
+  "region": "경상남도",
+  "lat": 34.96544,
+  "lon": 128.32654,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/1018989042"
+  ]
+ },
+ {
+  "name": "금오산(하동)",
+  "region": "경상남도",
+  "lat": 34.99276,
+  "lon": 127.86983,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=0b3bf764-1719-4ee5-98ae-af2edac87eb9",
+   "https://www.make2t.kr/2026/11/gyeongnam-sunrise-spots-11-2027-guide.html",
+   "osm:node/10250220062",
+   "osm:node/11038745234"
+  ]
+ },
+ {
+  "name": "다랭이마을",
+  "region": "경상남도",
+  "lat": 34.72535,
+  "lon": 127.8934,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://festa.modunow.com/t/sunrise",
+   "osm:node/11113116577"
+  ]
+ },
+ {
+  "name": "미륵산",
+  "region": "경상남도",
+  "lat": 34.81066,
+  "lon": 128.41611,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/5376903442"
+  ]
+ },
+ {
+  "name": "삼천포대교",
+  "region": "경상남도",
+  "lat": 34.9279,
+  "lon": 128.0689,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "상족암",
+  "region": "경상남도",
+  "lat": 34.9045,
+  "lon": 128.15144,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.yna.co.kr/view/AKR20261217120200052",
+   "osm:node/8625411712"
+  ]
+ },
+ {
+  "name": "상주은모래비치",
+  "region": "경상남도",
+  "lat": 34.72021,
+  "lon": 127.98892,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/539535896",
+   "https://festa.modunow.com/t/sunrise",
+   "https://www.yna.co.kr/view/AKR20261217120200052"
+  ]
+ },
+ {
+  "name": "새천년해맞이행사지",
+  "region": "경상남도",
+  "lat": 35.67371,
+  "lon": 128.0762,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/1942545045"
+  ]
+ },
+ {
+  "name": "솥바위",
+  "region": "경상남도",
+  "lat": 35.31398,
+  "lon": 128.2959,
+  "kind": "inland",
+  "approximate": false,
+  "sources": [
+   "https://gyeongnamzine.com/events?m=2027-01",
+   "osm:node/10689843740"
+  ]
+ },
+ {
+  "name": "신어산",
+  "region": "경상남도",
+  "lat": 35.2701,
+  "lon": 128.92041,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.make2t.kr/2026/11/gyeongnam-sunrise-spots-11-2027-guide.html",
+   "osm:node/1906091886"
+  ]
+ },
+ {
+  "name": "일출봉 (통영시)",
+  "region": "경상남도",
+  "lat": 34.63639,
+  "lon": 128.28877,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/10250045681"
+  ]
+ },
+ {
+  "name": "장승포항",
+  "region": "경상남도",
+  "lat": 34.86314,
+  "lon": 128.72426,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://festa.modunow.com/t/sunrise",
+   "osm:node/4666787744"
+  ]
+ },
+ {
+  "name": "주남저수지",
+  "region": "경상남도",
+  "lat": 35.31832,
+  "lon": 128.67312,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.make2t.kr/2026/11/gyeongnam-sunrise-spots-11-2027-guide.html",
+   "osm:way/570612318"
+  ]
+ },
+ {
+  "name": "지리산(천왕봉)",
+  "region": "경상남도",
+  "lat": 35.33695,
+  "lon": 127.73059,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/307955533"
+  ]
+ },
+ {
+  "name": "진해루",
+  "region": "경상남도",
+  "lat": 35.14723,
+  "lon": 128.68559,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.yna.co.kr/view/AKR20261217120200052",
+   "osm:way/469845517"
+  ]
+ },
+ {
+  "name": "천성산",
+  "region": "경상남도",
+  "lat": 35.40157,
+  "lon": 129.10628,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "https://www.yna.co.kr/view/AKR20261217120200052",
+   "https://www.make2t.kr/2026/11/gyeongnam-sunrise-spots-11-2027-guide.html",
+   "osm:node/7972716269"
+  ]
+ },
+ {
+  "name": "추화산",
+  "region": "경상남도",
+  "lat": 35.50309,
+  "lon": 128.771,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.yna.co.kr/view/AKR20261217120200052",
+   "osm:node/10250384027"
+  ]
+ },
+ {
+  "name": "통영 이순신공원",
+  "region": "경상남도",
+  "lat": 34.84476,
+  "lon": 128.44379,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/468612972"
+  ]
+ },
+ {
+  "name": "학동몽돌해변",
+  "region": "경상남도",
+  "lat": 34.77328,
+  "lon": 128.64153,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/242687250"
+  ]
+ },
+ {
+  "name": "해돋이 공원 (김해시)",
+  "region": "경상남도",
+  "lat": 35.20599,
+  "lon": 128.81867,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "osm:way/966325540"
+  ]
+ },
+ {
+  "name": "해돋이전망대",
+  "region": "경상남도",
+  "lat": 34.96794,
+  "lon": 128.73526,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "osm:node/13797732448"
+  ]
+ },
+ {
+  "name": "황매산",
+  "region": "경상남도",
+  "lat": 35.49424,
+  "lon": 127.97459,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.make2t.kr/2026/11/gyeongnam-sunrise-spots-11-2027-guide.html",
+   "osm:node/3426219616"
+  ]
+ },
+ {
+  "name": "고래불해변",
+  "region": "경상북도",
+  "lat": 36.59731,
+  "lon": 129.41161,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/1262656200"
+  ]
+ },
+ {
+  "name": "구룡포해변",
+  "region": "경상북도",
+  "lat": 35.98719,
+  "lon": 129.55555,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/5159044450"
+  ]
+ },
+ {
+  "name": "금오산(해운사)",
+  "region": "경상북도",
+  "lat": 36.10535,
+  "lon": 128.29849,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "내수전일출전망대",
+  "region": "경상북도",
+  "lat": 37.51232,
+  "lon": 130.90974,
+  "kind": "island",
+  "approximate": false,
+  "sources": [
+   "osm:node/4621601006"
+  ]
+ },
+ {
+  "name": "내연산",
+  "region": "경상북도",
+  "lat": 36.26333,
+  "lon": 129.25847,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/7576914558"
+  ]
+ },
+ {
+  "name": "도동항",
+  "region": "경상북도",
+  "lat": 37.48086,
+  "lon": 130.90931,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/4516199324"
+  ]
+ },
+ {
+  "name": "독도",
+  "region": "경상북도",
+  "lat": 37.24287,
+  "lon": 131.86706,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:relation/6646538"
+  ]
+ },
+ {
+  "name": "독도 일출 전망대",
+  "region": "경상북도",
+  "lat": 37.47992,
+  "lon": 130.90408,
+  "kind": "island",
+  "approximate": false,
+  "sources": [
+   "osm:way/467676882"
+  ]
+ },
+ {
+  "name": "돈달산공원",
+  "region": "경상북도",
+  "lat": 36.59839,
+  "lon": 128.19341,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "망양정해수욕장",
+  "region": "경상북도",
+  "lat": 36.96901,
+  "lon": 129.41273,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/1236304606",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "문무대왕릉",
+  "region": "경상북도",
+  "lat": 35.73826,
+  "lon": 129.48687,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/1503595843",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "보현산",
+  "region": "경상북도",
+  "lat": 36.16483,
+  "lon": 128.97705,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/8340159280"
+  ]
+ },
+ {
+  "name": "봉덕산",
+  "region": "경상북도",
+  "lat": 36.65902,
+  "lon": 128.43085,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10252750754"
+  ]
+ },
+ {
+  "name": "봉명산출렁다리",
+  "region": "경상북도",
+  "lat": 36.72847,
+  "lon": 128.11302,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "삼사해상공원",
+  "region": "경상북도",
+  "lat": 36.35022,
+  "lon": 129.38609,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/651840236"
+  ]
+ },
+ {
+  "name": "상주 남산근린공원",
+  "region": "경상북도",
+  "lat": 36.40537,
+  "lon": 128.15459,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "석굴암",
+  "region": "경상북도",
+  "lat": 35.79479,
+  "lon": 129.34925,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:way/372401044"
+  ]
+ },
+ {
+  "name": "소백산 비로봉",
+  "region": "경상북도",
+  "lat": 36.95749,
+  "lon": 128.4849,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "https://www.make2t.kr/2026/11/chungbuk-sunrise-spots-2027-hiking-guide.html",
+   "osm:node/444326662"
+  ]
+ },
+ {
+  "name": "속리산 문장대",
+  "region": "경상북도",
+  "lat": 36.56784,
+  "lon": 127.86218,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/1862839269"
+  ]
+ },
+ {
+  "name": "수도암",
+  "region": "경상북도",
+  "lat": 35.86192,
+  "lon": 127.99727,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/681285360"
+  ]
+ },
+ {
+  "name": "안동 일출암",
+  "region": "경상북도",
+  "lat": 36.72318,
+  "lon": 128.74526,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "영덕해맞이공원",
+  "region": "경상북도",
+  "lat": 36.42628,
+  "lon": 129.43483,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/1283821428"
+  ]
+ },
+ {
+  "name": "영일대해수욕장",
+  "region": "경상북도",
+  "lat": 36.05653,
+  "lon": 129.37919,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:way/471702155"
+  ]
+ },
+ {
+  "name": "울릉도 저동항",
+  "region": "경상북도",
+  "lat": 37.49621,
+  "lon": 130.90996,
+  "kind": "island",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/1982766421"
+  ]
+ },
+ {
+  "name": "울진 월송정",
+  "region": "경상북도",
+  "lat": 36.74382,
+  "lon": 129.46876,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "응봉산",
+  "region": "경상북도",
+  "lat": 37.07658,
+  "lon": 129.23052,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/3878806510"
+  ]
+ },
+ {
+  "name": "일월산 해맞이전망대",
+  "region": "경상북도",
+  "lat": 36.80328,
+  "lon": 129.10291,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://korean.visitkorea.or.kr/detail/rem_detail.do?cotid=ad385d54-1a2a-4287-8b55-014f373c9657",
+   "osm:node/7972724238"
+  ]
+ },
+ {
+  "name": "일출봉 (울진군)",
+  "region": "경상북도",
+  "lat": 36.7406,
+  "lon": 129.45073,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/10252755474"
+  ]
+ },
+ {
+  "name": "일출암",
+  "region": "경상북도",
+  "lat": 35.89681,
+  "lon": 129.52608,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "osm:node/13718545182"
+  ]
+ },
+ {
+  "name": "장사해변",
+  "region": "경상북도",
+  "lat": 36.28362,
+  "lon": 129.37638,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/569671276"
+  ]
+ },
+ {
+  "name": "주왕산",
+  "region": "경상북도",
+  "lat": 36.38936,
+  "lon": 129.16239,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/5750034489"
+  ]
+ },
+ {
+  "name": "죽변항",
+  "region": "경상북도",
+  "lat": 37.0582,
+  "lon": 129.42949,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/10052838381"
+  ]
+ },
+ {
+  "name": "철탄산",
+  "region": "경상북도",
+  "lat": 36.83333,
+  "lon": 128.62714,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10141942313"
+  ]
+ },
+ {
+  "name": "청량산",
+  "region": "경상북도",
+  "lat": 36.75852,
+  "lon": 128.90925,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/7982492"
+  ]
+ },
+ {
+  "name": "칠포해변",
+  "region": "경상북도",
+  "lat": 36.13143,
+  "lon": 129.40127,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/569519017"
+  ]
+ },
+ {
+  "name": "토함산",
+  "region": "경상북도",
+  "lat": 35.80177,
+  "lon": 129.34521,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/1459592100"
+  ]
+ },
+ {
+  "name": "팔공산 비로봉",
+  "region": "경상북도",
+  "lat": 36.01655,
+  "lon": 128.69532,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/5750035647"
+  ]
+ },
+ {
+  "name": "해맞이봉 (영덕군)",
+  "region": "경상북도",
+  "lat": 36.39725,
+  "lon": 129.39254,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/10251667203"
+  ]
+ },
+ {
+  "name": "호미곶 해맞이광장",
+  "region": "경상북도",
+  "lat": 36.07675,
+  "lon": 129.57006,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/6700461631",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/645627494"
+  ]
+ },
+ {
+  "name": "호미숲해맞이터",
+  "region": "경상북도",
+  "lat": 36.08464,
+  "lon": 129.54736,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "osm:node/12467700061"
+  ]
+ },
+ {
+  "name": "화진해변",
+  "region": "경상북도",
+  "lat": 36.24988,
+  "lon": 129.37554,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/569671275"
+  ]
+ },
+ {
+  "name": "동촌유원지 해맞이공원",
+  "region": "대구광역시",
+  "lat": 35.88463,
+  "lon": 128.64606,
+  "kind": "inland",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/552570136"
+  ]
+ },
+ {
+  "name": "망우당공원",
+  "region": "대구광역시",
+  "lat": 35.87772,
+  "lon": 128.65653,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:way/552557765"
+  ]
+ },
+ {
+  "name": "산성산",
+  "region": "대구광역시",
+  "lat": 35.80806,
+  "lon": 128.58916,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/12989333234"
+  ]
+ },
+ {
+  "name": "앞산 전망대",
+  "region": "대구광역시",
+  "lat": 35.825,
+  "lon": 128.585,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/"
+  ]
+ },
+ {
+  "name": "와룡산",
+  "region": "대구광역시",
+  "lat": 35.86891,
+  "lon": 128.5108,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/6307235341"
+  ]
+ },
+ {
+  "name": "천을산",
+  "region": "대구광역시",
+  "lat": 35.85101,
+  "lon": 128.69431,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10250606753"
+  ]
+ },
+ {
+  "name": "함지산(망일봉)",
+  "region": "대구광역시",
+  "lat": 35.92617,
+  "lon": 128.58523,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/5868275718"
+  ]
+ },
+ {
+  "name": "화원유원지",
+  "region": "대구광역시",
+  "lat": 35.81305,
+  "lon": 128.48235,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "계족산성",
+  "region": "대전광역시",
+  "lat": 36.39472,
+  "lon": 127.45111,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "구암사 연화봉",
+  "region": "대전광역시",
+  "lat": 36.404,
+  "lon": 127.297,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "보문산성",
+  "region": "대전광역시",
+  "lat": 36.30095,
+  "lon": 127.42872,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/169233963"
+  ]
+ },
+ {
+  "name": "식장산 해돋이전망대",
+  "region": "대전광역시",
+  "lat": 36.30231,
+  "lon": 127.48057,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "광안리해수욕장",
+  "region": "부산광역시",
+  "lat": 35.15089,
+  "lon": 129.1191,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:way/107642460"
+  ]
+ },
+ {
+  "name": "구덕산",
+  "region": "부산광역시",
+  "lat": 35.12314,
+  "lon": 128.99958,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/7465315218"
+  ]
+ },
+ {
+  "name": "다대포 해수욕장",
+  "region": "부산광역시",
+  "lat": 35.0464,
+  "lon": 128.966,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/414662959",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "송정해수욕장",
+  "region": "부산광역시",
+  "lat": 35.18046,
+  "lon": 129.20335,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/368950789"
+  ]
+ },
+ {
+  "name": "오륙도 해맞이공원",
+  "region": "부산광역시",
+  "lat": 35.1016,
+  "lon": 129.12342,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "osm:way/153169660"
+  ]
+ },
+ {
+  "name": "용두산공원",
+  "region": "부산광역시",
+  "lat": 35.10049,
+  "lon": 129.03279,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/382696295"
+  ]
+ },
+ {
+  "name": "이기대",
+  "region": "부산광역시",
+  "lat": 35.11753,
+  "lon": 129.12037,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:relation/9159031"
+  ]
+ },
+ {
+  "name": "임랑해수욕장",
+  "region": "부산광역시",
+  "lat": 35.31867,
+  "lon": 129.26541,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:relation/13019855"
+  ]
+ },
+ {
+  "name": "태종대",
+  "region": "부산광역시",
+  "lat": 35.05039,
+  "lon": 129.08829,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/1480695712"
+  ]
+ },
+ {
+  "name": "해동용궁사",
+  "region": "부산광역시",
+  "lat": 35.1884,
+  "lon": 129.22307,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "https://odigalkka.com/guide/new-year-sunrise/",
+   "osm:way/382701819"
+  ]
+ },
+ {
+  "name": "해운대해수욕장",
+  "region": "부산광역시",
+  "lat": 35.1587,
+  "lon": 129.1604,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "황령산 봉수대",
+  "region": "부산광역시",
+  "lat": 35.15728,
+  "lon": 129.08192,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/6745076159"
+  ]
+ },
+ {
+  "name": "개운산공원",
+  "region": "서울특별시",
+  "lat": 37.599,
+  "lon": 127.025,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "개화산공원",
+  "region": "서울특별시",
+  "lat": 37.584,
+  "lon": 126.805,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "관악산",
+  "region": "서울특별시",
+  "lat": 37.444,
+  "lon": 126.961,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "궁산공원",
+  "region": "서울특별시",
+  "lat": 37.576,
+  "lon": 126.839,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "남산",
+  "region": "서울특별시",
+  "lat": 37.552,
+  "lon": 126.988,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/288169256"
+  ]
+ },
+ {
+  "name": "도봉산 마당바위",
+  "region": "서울특별시",
+  "lat": 37.694,
+  "lon": 127.017,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/444246094",
+   "https://www.khan.co.kr/article/202612221401001",
+   "https://seoulzine.com/16009",
+   "osm:way/530407415"
+  ]
+ },
+ {
+  "name": "동망산",
+  "region": "서울특별시",
+  "lat": 37.576,
+  "lon": 127.018,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "매봉산(구로구)",
+  "region": "서울특별시",
+  "lat": 37.50415,
+  "lon": 126.83801,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.khan.co.kr/article/202612221401001",
+   "https://seoulzine.com/16009",
+   "osm:node/4605214497"
+  ]
+ },
+ {
+  "name": "몽촌토성",
+  "region": "서울특별시",
+  "lat": 37.521,
+  "lon": 127.123,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "배봉산",
+  "region": "서울특별시",
+  "lat": 37.58106,
+  "lon": 127.06382,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.khan.co.kr/article/202612221401001",
+   "https://seoulzine.com/16009",
+   "osm:way/224706381"
+  ]
+ },
+ {
+  "name": "봉산해맞이공원",
+  "region": "서울특별시",
+  "lat": 37.61242,
+  "lon": 126.90103,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "osm:way/477629723"
+  ]
+ },
+ {
+  "name": "봉화산(중랑구)",
+  "region": "서울특별시",
+  "lat": 37.60851,
+  "lon": 127.0872,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/2471012414"
+  ]
+ },
+ {
+  "name": "북서울꿈의숲",
+  "region": "서울특별시",
+  "lat": 37.62094,
+  "lon": 127.04116,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:way/485047329"
+  ]
+ },
+ {
+  "name": "북한산 도선사",
+  "region": "서울특별시",
+  "lat": 37.65517,
+  "lon": 126.98973,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.khan.co.kr/article/202612221401001",
+   "https://seoulzine.com/16009",
+   "osm:way/690219824"
+  ]
+ },
+ {
+  "name": "삼성해맞이공원",
+  "region": "서울특별시",
+  "lat": 37.52039,
+  "lon": 127.06146,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "osm:way/700471384"
+  ]
+ },
+ {
+  "name": "서달산",
+  "region": "서울특별시",
+  "lat": 37.49724,
+  "lon": 126.96182,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/10252985033"
+  ]
+ },
+ {
+  "name": "수락산 용굴암",
+  "region": "서울특별시",
+  "lat": 37.683,
+  "lon": 127.089,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "아차산 고구려정",
+  "region": "서울특별시",
+  "lat": 37.558,
+  "lon": 127.102,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "안산 무악동 봉수대",
+  "region": "서울특별시",
+  "lat": 37.577,
+  "lon": 126.947,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/6505641285"
+  ]
+ },
+ {
+  "name": "용마산 5보루",
+  "region": "서울특별시",
+  "lat": 37.57117,
+  "lon": 127.09571,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.khan.co.kr/article/202612221401001",
+   "https://seoulzine.com/16009",
+   "osm:node/2493496155"
+  ]
+ },
+ {
+  "name": "용왕산 용왕정",
+  "region": "서울특별시",
+  "lat": 37.543,
+  "lon": 126.879,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/766665974"
+  ]
+ },
+ {
+  "name": "응봉산 팔각정",
+  "region": "서울특별시",
+  "lat": 37.548,
+  "lon": 127.03,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/158187069"
+  ]
+ },
+ {
+  "name": "인왕산",
+  "region": "서울특별시",
+  "lat": 37.585,
+  "lon": 126.961,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/6505641385"
+  ]
+ },
+ {
+  "name": "일자산해맞이공원",
+  "region": "서울특별시",
+  "lat": 37.52798,
+  "lon": 127.15001,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "osm:way/672814444"
+  ]
+ },
+ {
+  "name": "일출봉 (강북구)",
+  "region": "서울특별시",
+  "lat": 37.64985,
+  "lon": 126.98377,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/5515194645"
+  ]
+ },
+ {
+  "name": "하늘공원",
+  "region": "서울특별시",
+  "lat": 37.571,
+  "lon": 126.885,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "해맞이 동산",
+  "region": "서울특별시",
+  "lat": 37.58327,
+  "lon": 126.96469,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "osm:way/1551441996"
+  ]
+ },
+ {
+  "name": "해맞이공원",
+  "region": "서울특별시",
+  "lat": 37.55016,
+  "lon": 127.17019,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "osm:way/775647809"
+  ]
+ },
+ {
+  "name": "세종호수공원",
+  "region": "세종특별자치시",
+  "lat": 36.49786,
+  "lon": 127.27491,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "https://festa.modunow.com/t/sunrise",
+   "osm:relation/9734480"
+  ]
+ },
+ {
+  "name": "전월산",
+  "region": "세종특별자치시",
+  "lat": 36.50933,
+  "lon": 127.29785,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/3817526700"
+  ]
+ },
+ {
+  "name": "가지산",
+  "region": "울산광역시",
+  "lat": 35.62029,
+  "lon": 129.00292,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/1931784829"
+  ]
+ },
+ {
+  "name": "간절곶 해맞이공원",
+  "region": "울산광역시",
+  "lat": 35.3574,
+  "lon": 129.3609,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "강동해변",
+  "region": "울산광역시",
+  "lat": 35.5858,
+  "lon": 129.4367,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "대왕암공원(울기공원)",
+  "region": "울산광역시",
+  "lat": 35.49238,
+  "lon": 129.43969,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/476518093",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "방어진항",
+  "region": "울산광역시",
+  "lat": 35.48406,
+  "lon": 129.43047,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/476948386"
+  ]
+ },
+ {
+  "name": "일출전망대",
+  "region": "울산광역시",
+  "lat": 35.63741,
+  "lon": 129.37946,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/13485295605"
+  ]
+ },
+ {
+  "name": "주전몽돌해수욕장",
+  "region": "울산광역시",
+  "lat": 35.57078,
+  "lon": 129.45478,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/569372446",
+   "https://funsoft.co.kr/sunrise/"
+  ]
+ },
+ {
+  "name": "진하해수욕장",
+  "region": "울산광역시",
+  "lat": 35.38293,
+  "lon": 129.34568,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/368950765"
+  ]
+ },
+ {
+  "name": "계양산",
+  "region": "인천광역시",
+  "lat": 37.55314,
+  "lon": 126.71459,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/2351356729"
+  ]
+ },
+ {
+  "name": "대청도",
+  "region": "인천광역시",
+  "lat": 37.82461,
+  "lon": 124.69558,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/15474410"
+  ]
+ },
+ {
+  "name": "동막해변",
+  "region": "인천광역시",
+  "lat": 37.59218,
+  "lon": 126.45803,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/567350104"
+  ]
+ },
+ {
+  "name": "마니산 참성단",
+  "region": "인천광역시",
+  "lat": 37.61554,
+  "lon": 126.42981,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/1943740741"
+  ]
+ },
+ {
+  "name": "문학산",
+  "region": "인천광역시",
+  "lat": 37.43154,
+  "lon": 126.67709,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/3859800550"
+  ]
+ },
+ {
+  "name": "민머루해변",
+  "region": "인천광역시",
+  "lat": 37.65055,
+  "lon": 126.33377,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/567350108"
+  ]
+ },
+ {
+  "name": "백령도",
+  "region": "인천광역시",
+  "lat": 37.94977,
+  "lon": 124.67832,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/7140995"
+  ]
+ },
+ {
+  "name": "소청도",
+  "region": "인천광역시",
+  "lat": 37.76894,
+  "lon": 124.74976,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/13399897"
+  ]
+ },
+ {
+  "name": "연평도",
+  "region": "인천광역시",
+  "lat": 37.66529,
+  "lon": 125.69673,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/13911748"
+  ]
+ },
+ {
+  "name": "월미산",
+  "region": "인천광역시",
+  "lat": 37.4725,
+  "lon": 126.60255,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "https://funsoft.co.kr/sunrise/",
+   "osm:node/3127315330"
+  ]
+ },
+ {
+  "name": "을왕리해변",
+  "region": "인천광역시",
+  "lat": 37.44692,
+  "lon": 126.37236,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/279346996"
+  ]
+ },
+ {
+  "name": "장경리해변",
+  "region": "인천광역시",
+  "lat": 37.27379,
+  "lon": 126.45014,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/568437406"
+  ]
+ },
+ {
+  "name": "하나개해변",
+  "region": "인천광역시",
+  "lat": 37.38584,
+  "lon": 126.40889,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/568437403"
+  ]
+ },
+ {
+  "name": "해돋이공원(송도)",
+  "region": "인천광역시",
+  "lat": 37.38766,
+  "lon": 126.65456,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "osm:way/228781902"
+  ]
+ },
+ {
+  "name": "가거도",
+  "region": "전남광주통합특별시",
+  "lat": 34.07161,
+  "lon": 125.11483,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/9157487"
+  ]
+ },
+ {
+  "name": "가마미해변",
+  "region": "전남광주통합특별시",
+  "lat": 35.39898,
+  "lon": 126.40869,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/368950819"
+  ]
+ },
+ {
+  "name": "나주 가야산",
+  "region": "전남광주통합특별시",
+  "lat": 34.995,
+  "lon": 126.687,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10250220056"
+  ]
+ },
+ {
+  "name": "나주 금성산",
+  "region": "전남광주통합특별시",
+  "lat": 35.055,
+  "lon": 126.697,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10250221277"
+  ]
+ },
+ {
+  "name": "남열해수욕장",
+  "region": "전남광주통합특별시",
+  "lat": 34.58032,
+  "lon": 127.48737,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/316464576"
+  ]
+ },
+ {
+  "name": "담양호",
+  "region": "전남광주통합특별시",
+  "lat": 35.398,
+  "lon": 127.005,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "도리포 해수욕장",
+  "region": "전남광주통합특별시",
+  "lat": 35.158,
+  "lon": 126.348,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "땅끝전망대",
+  "region": "전남광주통합특별시",
+  "lat": 34.295,
+  "lon": 126.525,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/2676713339",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "무등산",
+  "region": "전남광주통합특별시",
+  "lat": 35.123,
+  "lon": 127.006,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "무술목",
+  "region": "전남광주통합특별시",
+  "lat": 34.68482,
+  "lon": 127.7767,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://wowtoday.co.kr/View.aspx?No=4370637",
+   "osm:node/12441507709"
+  ]
+ },
+ {
+  "name": "보길도",
+  "region": "전남광주통합특별시",
+  "lat": 34.15191,
+  "lon": 126.56405,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/11598150"
+  ]
+ },
+ {
+  "name": "봉수산(무안 삼향)",
+  "region": "전남광주통합특별시",
+  "lat": 34.85716,
+  "lon": 126.41528,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://jeonnamzine.com/events?m=2027-01",
+   "osm:node/10250188567"
+  ]
+ },
+ {
+  "name": "사직공원",
+  "region": "전남광주통합특별시",
+  "lat": 35.142,
+  "lon": 126.912,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "상라산 전망대",
+  "region": "전남광주통합특별시",
+  "lat": 34.694,
+  "lon": 125.417,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "세방낙조전망대",
+  "region": "전남광주통합특별시",
+  "lat": 34.2625,
+  "lon": 126.612,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "순천만 용산전망대",
+  "region": "전남광주통합특별시",
+  "lat": 34.873,
+  "lon": 127.519,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/4977102332"
+  ]
+ },
+ {
+  "name": "신지명사십리해변",
+  "region": "전남광주통합특별시",
+  "lat": 34.32752,
+  "lon": 126.81489,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://festa.modunow.com/t/sunrise",
+   "https://www.diarypoint.com/news/articleView.html?idxno=8659",
+   "osm:node/5151943123"
+  ]
+ },
+ {
+  "name": "여수 향일암",
+  "region": "전남광주통합특별시",
+  "lat": 34.591,
+  "lon": 127.804,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "영암 영암호",
+  "region": "전남광주통합특별시",
+  "lat": 34.696,
+  "lon": 126.475,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "영암 월출산",
+  "region": "전남광주통합특별시",
+  "lat": 34.767,
+  "lon": 126.704,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "오동도",
+  "region": "전남광주통합특별시",
+  "lat": 34.74503,
+  "lon": 127.76605,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "https://wowtoday.co.kr/View.aspx?No=4370637",
+   "osm:way/1190380965"
+  ]
+ },
+ {
+  "name": "완도 일출공원",
+  "region": "전남광주통합특별시",
+  "lat": 34.313,
+  "lon": 126.765,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "외나로도",
+  "region": "전남광주통합특별시",
+  "lat": 34.44406,
+  "lon": 127.49402,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/11590506"
+  ]
+ },
+ {
+  "name": "유달산",
+  "region": "전남광주통합특별시",
+  "lat": 34.79,
+  "lon": 126.373,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/2578986155"
+  ]
+ },
+ {
+  "name": "일출정",
+  "region": "전남광주통합특별시",
+  "lat": 34.74056,
+  "lon": 127.75399,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:way/1367275133"
+  ]
+ },
+ {
+  "name": "정남진 전망대",
+  "region": "전남광주통합특별시",
+  "lat": 34.512,
+  "lon": 126.974,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/7233622981"
+  ]
+ },
+ {
+  "name": "진도타워",
+  "region": "전남광주통합특별시",
+  "lat": 34.56607,
+  "lon": 126.30243,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://jeonnamzine.com/events?m=2027-01",
+   "osm:way/832419961"
+  ]
+ },
+ {
+  "name": "철마산",
+  "region": "전남광주통합특별시",
+  "lat": 34.49682,
+  "lon": 126.26857,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://jeonnamzine.com/events?m=2027-01",
+   "osm:node/10250081049"
+  ]
+ },
+ {
+  "name": "첨찰산",
+  "region": "전남광주통합특별시",
+  "lat": 34.47572,
+  "lon": 126.32168,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://jeonnamzine.com/events?m=2027-01",
+   "osm:node/8058346538"
+  ]
+ },
+ {
+  "name": "홍도",
+  "region": "전남광주통합특별시",
+  "lat": 34.69143,
+  "lon": 125.19626,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/9157486"
+  ]
+ },
+ {
+  "name": "화순 만연산",
+  "region": "전남광주통합특별시",
+  "lat": 35.092,
+  "lon": 126.992,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10250242782"
+  ]
+ },
+ {
+  "name": "화순 백아산",
+  "region": "전남광주통합특별시",
+  "lat": 35.172,
+  "lon": 127.161,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/7659401617"
+  ]
+ },
+ {
+  "name": "흑산항",
+  "region": "전남광주통합특별시",
+  "lat": 34.68405,
+  "lon": 125.4455,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/18416261"
+  ]
+ },
+ {
+  "name": "고산",
+  "region": "전북특별자치도",
+  "lat": 35.329,
+  "lon": 126.647,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10250292984",
+   "osm:node/13631297542"
+  ]
+ },
+ {
+  "name": "곰소항",
+  "region": "전북특별자치도",
+  "lat": 35.58609,
+  "lon": 126.60957,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/391257887"
+  ]
+ },
+ {
+  "name": "덕유산 향적봉",
+  "region": "전북특별자치도",
+  "lat": 35.86,
+  "lon": 127.746,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/444235774"
+  ]
+ },
+ {
+  "name": "덕음산 팔각정(남원)",
+  "region": "전북특별자치도",
+  "lat": 35.40016,
+  "lon": 127.40129,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.namwon.net/index.php?document_srl=166474&mid=board_YrLv75",
+   "osm:node/10250357144"
+  ]
+ },
+ {
+  "name": "마이산",
+  "region": "전북특별자치도",
+  "lat": 35.76,
+  "lon": 127.412,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "모악산",
+  "region": "전북특별자치도",
+  "lat": 35.729,
+  "lon": 127.085,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/5084170049"
+  ]
+ },
+ {
+  "name": "부안 해뜰마루",
+  "region": "전북특별자치도",
+  "lat": 35.72698,
+  "lon": 126.74355,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.make2t.kr/2026/11/jeonbuk-sunrise-spots-7-guide.html",
+   "osm:way/840388975"
+  ]
+ },
+ {
+  "name": "새만금 해넘이휴게소",
+  "region": "전북특별자치도",
+  "lat": 35.892,
+  "lon": 126.516,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "성산공원(김제)",
+  "region": "전북특별자치도",
+  "lat": 35.80162,
+  "lon": 126.87923,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.make2t.kr/2026/11/jeonbuk-sunrise-spots-7-guide.html",
+   "osm:way/966945709"
+  ]
+ },
+ {
+  "name": "아중호수",
+  "region": "전북특별자치도",
+  "lat": 35.82191,
+  "lon": 127.17729,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.make2t.kr/2026/11/jeonbuk-sunrise-spots-7-guide.html",
+   "osm:way/37220224"
+  ]
+ },
+ {
+  "name": "옥정호 국사봉",
+  "region": "전북특별자치도",
+  "lat": 35.646,
+  "lon": 127.146,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10100374456"
+  ]
+ },
+ {
+  "name": "왕궁리유적",
+  "region": "전북특별자치도",
+  "lat": 35.973,
+  "lon": 127.055,
+  "kind": "inland",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/635474271"
+  ]
+ },
+ {
+  "name": "장사산",
+  "region": "전북특별자치도",
+  "lat": 35.437,
+  "lon": 126.506,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10250372563"
+  ]
+ },
+ {
+  "name": "장안산",
+  "region": "전북특별자치도",
+  "lat": 35.62921,
+  "lon": 127.59504,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/5750036142"
+  ]
+ },
+ {
+  "name": "해돋이 공원 (군산시)",
+  "region": "전북특별자치도",
+  "lat": 35.981,
+  "lon": 126.712,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/1187215482"
+  ]
+ },
+ {
+  "name": "강정",
+  "region": "제주특별자치도",
+  "lat": 33.2276,
+  "lon": 126.47578,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/3738251471"
+  ]
+ },
+ {
+  "name": "고근산",
+  "region": "제주특별자치도",
+  "lat": 33.266,
+  "lon": 126.513,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/3740755563"
+  ]
+ },
+ {
+  "name": "광치기해변",
+  "region": "제주특별자치도",
+  "lat": 33.45382,
+  "lon": 126.92576,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "osm:way/580761402"
+  ]
+ },
+ {
+  "name": "마라도",
+  "region": "제주특별자치도",
+  "lat": 33.11841,
+  "lon": 126.26743,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/548729234"
+  ]
+ },
+ {
+  "name": "백록담",
+  "region": "제주특별자치도",
+  "lat": 33.362,
+  "lon": 126.536,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/199548046"
+  ]
+ },
+ {
+  "name": "사라봉",
+  "region": "제주특별자치도",
+  "lat": 33.518,
+  "lon": 126.545,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/3746150325"
+  ]
+ },
+ {
+  "name": "섭지코지",
+  "region": "제주특별자치도",
+  "lat": 33.424,
+  "lon": 126.931,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/2501640367"
+  ]
+ },
+ {
+  "name": "성산일출봉 정상전망대",
+  "region": "제주특별자치도",
+  "lat": 33.45955,
+  "lon": 126.93979,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "osm:node/3753656449",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "송악산(제주)",
+  "region": "제주특별자치도",
+  "lat": 33.19908,
+  "lon": 126.28979,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.newsis.com/view/NISX20261222_0003918912",
+   "osm:node/5655320217"
+  ]
+ },
+ {
+  "name": "우도",
+  "region": "제주특별자치도",
+  "lat": 33.515,
+  "lon": 126.967,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "원당봉",
+  "region": "제주특별자치도",
+  "lat": 33.52513,
+  "lon": 126.59937,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "http://www.jjtnews.co.kr/news/articleView.html?idxno=13930",
+   "osm:node/5573053153"
+  ]
+ },
+ {
+  "name": "지미봉",
+  "region": "제주특별자치도",
+  "lat": 33.49927,
+  "lon": 126.90236,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.newsis.com/view/NISX20261222_0003918912",
+   "osm:node/2808509171"
+  ]
+ },
+ {
+  "name": "차귀도",
+  "region": "제주특별자치도",
+  "lat": 33.31118,
+  "lon": 126.14853,
+  "kind": "island",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/22784610"
+  ]
+ },
+ {
+  "name": "표선해변",
+  "region": "제주특별자치도",
+  "lat": 33.32766,
+  "lon": 126.83708,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/7260086586"
+  ]
+ },
+ {
+  "name": "협재해변",
+  "region": "제주특별자치도",
+  "lat": 33.39511,
+  "lon": 126.24028,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/368950786"
+  ]
+ },
+ {
+  "name": "간월암",
+  "region": "충청남도",
+  "lat": 36.60367,
+  "lon": 126.41121,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/99654516"
+  ]
+ },
+ {
+  "name": "꽃지해변",
+  "region": "충청남도",
+  "lat": 36.48765,
+  "lon": 126.33421,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "https://chungnamzine.com/events?m=2027-01",
+   "osm:way/1136955607"
+  ]
+ },
+ {
+  "name": "난지도",
+  "region": "충청남도",
+  "lat": 37.04674,
+  "lon": 126.42299,
+  "kind": "island",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:relation/12665591"
+  ]
+ },
+ {
+  "name": "대천해변",
+  "region": "충청남도",
+  "lat": 36.31125,
+  "lon": 126.51131,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/591698660"
+  ]
+ },
+ {
+  "name": "도비산",
+  "region": "충청남도",
+  "lat": 36.703,
+  "lon": 126.416,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10252750795"
+  ]
+ },
+ {
+  "name": "도비산 해돋이 전망대",
+  "region": "충청남도",
+  "lat": 36.70101,
+  "lon": 126.42848,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "osm:node/10184939690"
+  ]
+ },
+ {
+  "name": "마량진항(마량포구)",
+  "region": "충청남도",
+  "lat": 36.129,
+  "lon": 126.505,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "만리포해변",
+  "region": "충청남도",
+  "lat": 36.7884,
+  "lon": 126.13957,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:way/495225199"
+  ]
+ },
+ {
+  "name": "무창포해변",
+  "region": "충청남도",
+  "lat": 36.24478,
+  "lon": 126.53606,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/368950951"
+  ]
+ },
+ {
+  "name": "성주산 일출전망대",
+  "region": "충청남도",
+  "lat": 36.3373,
+  "lon": 126.6328,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10055152294"
+  ]
+ },
+ {
+  "name": "성흥산성",
+  "region": "충청남도",
+  "lat": 36.19854,
+  "lon": 126.89889,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://chungnamzine.com/events?m=2027-01",
+   "osm:node/10142078083"
+  ]
+ },
+ {
+  "name": "신진도항",
+  "region": "충청남도",
+  "lat": 36.6824,
+  "lon": 126.134,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "왜목마을",
+  "region": "충청남도",
+  "lat": 37.04493,
+  "lon": 126.52462,
+  "kind": "coast",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1"
+  ]
+ },
+ {
+  "name": "춘장대해변",
+  "region": "충청남도",
+  "lat": 36.1627,
+  "lon": 126.52267,
+  "kind": "coast",
+  "approximate": false,
+  "sources": [
+   "https://astro.kasi.re.kr/life/sunRiseSet?isMain=1",
+   "osm:node/368950868"
+  ]
+ },
+ {
+  "name": "도담삼봉",
+  "region": "충청북도",
+  "lat": 37.00012,
+  "lon": 128.34389,
+  "kind": "inland",
+  "approximate": false,
+  "sources": [
+   "https://funsoft.co.kr/sunrise/",
+   "https://www.make2t.kr/2026/11/chungbuk-sunrise-spots-2027-hiking-guide.html",
+   "osm:node/10252764169"
+  ]
+ },
+ {
+  "name": "문의문화재단지",
+  "region": "충청북도",
+  "lat": 36.509,
+  "lon": 127.494,
+  "kind": "inland",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/1188029605"
+  ]
+ },
+ {
+  "name": "보강천미루나무숲",
+  "region": "충청북도",
+  "lat": 36.78749,
+  "lon": 127.57886,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://tour.chungbuk.go.kr/www/contents.do?key=235",
+   "osm:way/471368147"
+  ]
+ },
+ {
+  "name": "보발재",
+  "region": "충청북도",
+  "lat": 37.03383,
+  "lon": 128.47168,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://tour.chungbuk.go.kr/www/contents.do?key=235",
+   "osm:node/9561040753"
+  ]
+ },
+ {
+  "name": "부모산",
+  "region": "충청북도",
+  "lat": 36.634,
+  "lon": 127.41,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10134439211"
+  ]
+ },
+ {
+  "name": "비내섬",
+  "region": "충청북도",
+  "lat": 37.10815,
+  "lon": 127.81457,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.make2t.kr/2026/11/chungbuk-sunrise-spots-2027-hiking-guide.html",
+   "osm:way/847396323"
+  ]
+ },
+ {
+  "name": "비봉산",
+  "region": "충청북도",
+  "lat": 37.00881,
+  "lon": 128.14314,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.make2t.kr/2026/11/chungbuk-sunrise-spots-2027-hiking-guide.html",
+   "osm:node/10252770910"
+  ]
+ },
+ {
+  "name": "삼년산성",
+  "region": "충청북도",
+  "lat": 36.49029,
+  "lon": 127.74165,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://tour.chungbuk.go.kr/www/contents.do?key=235",
+   "osm:way/925460061"
+  ]
+ },
+ {
+  "name": "상당산성",
+  "region": "충청북도",
+  "lat": 36.659,
+  "lon": 127.541,
+  "kind": "mountain",
+  "approximate": true,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do"
+  ]
+ },
+ {
+  "name": "수주팔봉",
+  "region": "충청북도",
+  "lat": 36.89832,
+  "lon": 127.92386,
+  "kind": "inland",
+  "approximate": false,
+  "sources": [
+   "https://tour.chungbuk.go.kr/www/contents.do?key=235",
+   "osm:node/5929623313"
+  ]
+ },
+ {
+  "name": "옥천 용암사",
+  "region": "충청북도",
+  "lat": 36.259,
+  "lon": 127.564,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:way/1413374407"
+  ]
+ },
+ {
+  "name": "옥천 환산",
+  "region": "충청북도",
+  "lat": 36.36,
+  "lon": 127.543,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10251648877"
+  ]
+ },
+ {
+  "name": "우암산",
+  "region": "충청북도",
+  "lat": 36.648,
+  "lon": 127.506,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/4418839493"
+  ]
+ },
+ {
+  "name": "중앙탑사적공원",
+  "region": "충청북도",
+  "lat": 37.01681,
+  "lon": 127.86662,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://tour.chungbuk.go.kr/www/contents.do?key=235",
+   "osm:way/298721515"
+  ]
+ },
+ {
+  "name": "진천 봉화산",
+  "region": "충청북도",
+  "lat": 36.837,
+  "lon": 127.421,
+  "kind": "mountain",
+  "approximate": false,
+  "sources": [
+   "https://www.weather.go.kr/w/special/sunrise/sunrise-place.do",
+   "osm:node/10131472071"
+  ]
+ },
+ {
+  "name": "초평저수지",
+  "region": "충청북도",
+  "lat": 36.82212,
+  "lon": 127.51016,
+  "kind": "inland",
+  "approximate": true,
+  "sources": [
+   "https://www.make2t.kr/2026/11/chungbuk-sunrise-spots-2027-hiking-guide.html",
+   "osm:relation/13626199"
+  ]
+ }
+]
