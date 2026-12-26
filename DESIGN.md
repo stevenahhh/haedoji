@@ -27,6 +27,7 @@ All tokens live in `src/tokens.css`. The map reads them from there, so it has no
 | Text, secondary | --text-2 | #47474d | #c9c9cf | --text |
 | Hairline | --separator | rgb(60 60 67 / 0.18) | rgb(235 235 245 / 0.18) | --edge |
 | Edge of a control or a floating shape | --edge | #82828a | #8e8e96 | #5c5c63 / #b0b0b8 |
+| Cannot be pressed now | --unavailable | --edge with 20 percent text | same | same |
 | Accent | --accent | #0066cc | #5cb8ff | #004c99 / #8fd0ff |
 | Small text in the accent | --accent-text | #004f9e | #5cb8ff | #003d7a / #8fd0ff |
 | Accent fill, label on it | --accent-fill, --on-accent | #0066cc, #ffffff | #0a6fd6, #ffffff | #004c99 / #0058b0 |
@@ -76,7 +77,7 @@ Base 4 px: 4, 8, 12, 16, 20, 24, 28, 32, 40. Offsets that line a 44 px target or
 Layout: whole app - controls float over one full-window map -> overlay-stack (https://github.com/changeroa/StyleGallery/blob/main/layout/patterns/overlay-exception/overlay-stack.md); scroll owner: `.panel__body`, or the whole panel when its head would take more than 60 percent; anti-patterns: a page that scrolls, panels stacked over the chosen point, a second scroll area inside the panel
 
 - Wide, 768 px and up: panel on the left, 380 px, below 1000 px 320 px. A button folds it away.
-- Narrow: the panel is a bottom sheet with three sizes. The small one ends just below the tabs or the name, the middle one takes 56 percent (50 below 600 px of height, so that callout and credits stand apart), or for the comparison just as much as four places need up to 78 percent, the large one leaves the date bar free. At the large size the map controls and the credits leave as a group. The zoom buttons also leave when a sheet would cover a part of them. The credits stand at the lower left, away from the map controls.
+- Narrow: the panel is a bottom sheet with three sizes. The small one ends just below the tabs or the name, the middle one takes 56 percent (50 below 620 px of height, so that callout and credits stand apart), or for the comparison just as much as four places need up to 78 percent, the large one leaves the date bar free. At the large size the map controls and the credits leave as a group. The zoom buttons also leave when a sheet would cover a part of them. The credits stand at the lower left, away from the map controls.
 - Names on the map never run under a control or the sheet, nor out of the window, and groups of spots give way to marks and their names, the chosen point, the ridge with its label and the mark at the center (`map/space.ts`).
 - The head of the panel (title, search, tabs, filter, or the name of the place) stays while the body scrolls.
 - The camera fits what matters into the area that no control covers, beside or below the map controls, whichever shows more: all spots, a filtered list, the compared places, or the chosen point with its ridge.
@@ -98,18 +99,18 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | Saved list | `ui/SavedList` | Order, rows with time and outlook, remove | empty, waiting, known, failed or old with one retry (`ui/RetryAll`) |
 | Comparison | `ui/Compare` | Table: place, time, direction. Best outlook first, then forecasts that agree, then the earliest Sun; stacked rows whenever the columns do not fit | the same, borrowed from a shared link until it is taken over |
 | Answer | `ui/PlaceView` | Answer, one lead sentence in every state so that nothing below moves, limits, time of the forecast, actions, next step, facts | waiting, known, failed |
-| Nearby, Clearer days | `ui/Nearby`, `ui/ClearerDays` | The next step after a bad answer | idle, counting with a stop, results, none, failed |
+| Nearby, Clearer days | `ui/Nearby`, `ui/ClearerDays` | The next step after a bad answer; says how many spots were asked and whether a clearer day exists | idle, counting with a stop, results, none, failed |
 | Reasons | `ui/Reasons` | Glyph, statement, detail with the numbers behind a triangle | closed, open |
 | Ridge chart | `ui/RidgeChart` | Terrain along the direction of the Sun, blocked and free part of the light, axis with round distances, labels at the marks | light, held back, blocked |
 | Date control | `ui/DateControl` | Previous, day with the native picker, next, New Year as a switch that returns to the day before, also after a reload; it leaves once New Year is the first day, and while a tall notice needs its place | first day, New Year on |
-| Notice | `ui/Notice` | Sentence, one action, close; the buttons move below the sentence as soon as its longest word would not fit beside them; under the date bar on wide screens, above the sheet and beside the credits button on phones; on phones up to 740 px high it takes their place while it is shown | with one step back or several, told with their number |
+| Notice | `ui/Notice` | Sentence, one action, close; the buttons move below the sentence as soon as its longest word would not fit beside them; under the date bar on wide screens, above the sheet and beside the credits button on phones; on phones up to 740 px high it takes their place while it is shown; it leaves while the credits are open, and lies over the sheet rather than over the date where no room is left | with one step back or several, told with their number |
 | Spinner | `ui/Spinner` | Ring that appears after one second, in the ink of its ground; a button keeps its glyph until then, and one that can be stopped gets a cross | turning, breathing with reduced motion |
 | Share | `ui/ShareButton` | System sheet, else clipboard, else the link as text | - |
 | Map controls | `map/MapControls` | Own location, center, zoom, in three capsules | busy, at the limit, covered |
 | Callout | `map/Callout` | Time, short answer, doubts, point that can be dragged and moves the map at its edge | waiting, known, failed, dragged without an answer, folded while it would cover places that were just found |
 | Spot marker | `map/spotLayers` | Orange disc; glyph for coast, mountain, island, inland from zoom 8; outlined when the position is approximate. Discs that would touch join in a group with a count, and up to zoom 12 every spot also has a small dot, so the map always shows all of them | hover, pressed, muted behind a chosen point |
 | Mark | `map/layers` | Dark disc with a name for saved, compared and suggested places; a name never covers another mark, it leaves when no side is free. Marks that would touch join; up to three of them are still named | - |
-| Map status | `map/MapStatus` | Loading, failed with the cause, parts missing, no graphics (without a retry). Without a map its buttons, the callout, the cross and the hint about it leave | - |
+| Map status | `map/MapStatus` | Loading, failed with the cause, no graphics; missing parts are told in a notice (without a retry). Without a map its buttons, the callout, the cross and the hint about it leave | - |
 
 ### Main screen
 
