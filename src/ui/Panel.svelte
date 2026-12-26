@@ -1,12 +1,25 @@
 <script lang="ts">
   import PanelLeftClose from '@lucide/svelte/icons/panel-left-close'
-  import PanelLeftOpen from '@lucide/svelte/icons/panel-left-open'
   import { tick, untrack, type Snippet } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import { fade } from 'svelte/transition'
   import { app } from '../app.svelte'
   import Grabber from './Grabber.svelte'
-  import { followFit, middleHeight, SheetDrag, STOPS, type Stop } from './sheet.svelte'
+  import {
+    followFit,
+    middleHeight,
+    nearestStop,
+    peekHeight,
+    scrollWhenTall,
+    SheetDrag,
+    SheetSlide,
+    SLIDE,
+    stopBeside,
+    STOPS,
+    visibleHeight,
+    type Stop,
+  } from './sheet.svelte'
+  import Unfold from './Unfold.svelte'
 
   let {
     narrow,
@@ -35,11 +48,14 @@
   let headHeight = $state(0)
   let peek = $state(120)
   let fitHeight = $state(0)
-  let readTo = 0
   let panel = $state<HTMLElement>()
   let headElement = $state<HTMLElement>()
   let body = $state<HTMLElement>()
   const drag = new SheetDrag(() => headElement, settle)
+  const slide = new SheetSlide()
+  let slideFrom = 0
+  let releases = $state(0)
+  let isGone = $state(untrack(() => folded))
 
   const stops = $derived({
     peek,
@@ -56,8 +72,16 @@
   })
 
   $effect(() => {
-    void stop
-    if (narrow && prefersReducedMotion.current) panel?.animate({ opacity: [0.2, 1] }, 200)
+    void releases
+    const from = slideFrom
+    const to = stops[stop]
+    slideFrom = to
+    if (!narrow || !panel || !from || from === to) return
+    if (prefersReducedMotion.current) panel.animate({ opacity: [0.2, 1] }, 200)
+    else slide.run(panel, from, to)
+    return () => {
+      if (panel && slide.box !== null) slideFrom = visibleHeight(panel)
+    }
   })
 
   $effect(() => {
@@ -67,11 +91,7 @@
   /** The small sheet ends just below the part marked as its core, so the next part looks cut. */
   $effect(() => {
     void [view, headHeight, windowHeight]
-    const core = headElement?.querySelector<HTMLElement>('[data-peek]')
-    if (!core || !panel) return
-    const bottom = core.getBoundingClientRect().bottom - headElement!.getBoundingClientRect().top
-    const safeArea = parseFloat(getComputedStyle(panel).getPropertyValue('padding-bottom')) || 0
-    peek = Math.round(bottom + 22 + safeArea)
+    if (headElement && panel) peek = peekHeight(headElement, panel) ?? peek
   })
 
   $effect(() => {
@@ -81,35 +101,33 @@
   })
 
   /** Where the head scrolls along, the same place in the list lies further down. */
+  const above = () => (loose ? headHeight : 0)
   $effect(() => {
-    const head = loose ? untrack(() => headHeight) : 0
-    if (readTo > 0 && app.scroller) app.scroller.scrollTop = readTo + head
+    void loose
+    if (app.readTo > 0 && app.scroller) app.scroller.scrollTop = app.readTo + untrack(above)
   })
 
   $effect(() => {
     const { scroll, row, first } = app.arrival
     if (!first && untrack(() => stop === 'peek' && (app.current || app.listing.tab !== 'spots'))) stop = 'half'
-    readTo = 0
+    app.readTo = 0
     void tick().then(() => {
       const { scroller } = app
       if (!scroller) return
-      scroller.scrollTop = scroll
-      /** The new head is measured only now, which may change what scrolls. */
-      requestAnimationFrame(() => {
-        if (app.scroller && app.scroller !== scroller) app.scroller.scrollTop = scroll
-      })
-      if (first) return
+      app.readTo = scroll
+      scroller.scrollTop = scroll + above()
+      if (first) return scrollWhenTall(scroller, scroll + above())
       const opened = row && scroller.querySelector<HTMLElement>(`[data-row="${CSS.escape(row)}"]`)
       const target = opened || panel?.querySelector<HTMLElement>('[data-view-title]')
       target?.focus({ preventScroll: true })
     })
   })
 
-  function settle(height: number, direction: -1 | 0 | 1) {
-    const at = STOPS.indexOf(stop) + direction
-    stop = direction
-      ? STOPS[Math.min(STOPS.length - 1, Math.max(0, at))]
-      : STOPS.reduce((a, b) => (Math.abs(stops[a] - height) <= Math.abs(stops[b] - height) ? a : b))
+  function settle(height: number, direction: -1 | 0 | 1 | null) {
+    slideFrom = height
+    releases++
+    if (direction === null) return
+    stop = direction ? stopBeside(stop, direction) : nearestStop(stops, height)
   }
 
   function raise({ target }: FocusEvent) {
@@ -123,32 +141,37 @@
 
   async function fold(next: boolean) {
     folded = next
+    if (!next) isGone = false
     await tick()
     document.querySelector<HTMLElement>(next ? '.unfold' : '.fold')?.focus()
+    const [here, away] = prefersReducedMotion.current
+      ? [{ opacity: 1 }, { opacity: 0 }]
+      : [{ transform: 'none' }, { transform: 'translateX(calc(-100% - 2 * var(--inset)))' }]
+    await panel?.animate(next ? [here, away] : [away, here], SLIDE).finished
+    isGone = folded
   }
 </script>
 
-<svelte:window bind:innerHeight={windowHeight} />
+<!-- A quick pointer leaves the head before the drag is known, so the window follows it. -->
+<svelte:window
+  bind:innerHeight={windowHeight}
+  onpointermove={(event) => drag.move(event)}
+  onpointerup={(event) => drag.end(event)}
+  onpointercancel={() => drag.cancel()}
+/>
 
-{#if folded && !narrow}
-  <button
-    class="icon-button glass unfold"
-    aria-label="정보 창 펼치기"
-    title="정보 창 펼치기"
-    onclick={() => fold(false)}
-  >
-    <PanelLeftOpen size="1.2em" />
-  </button>
-{/if}
+{#if folded && !narrow}<Unfold onclick={() => fold(false)} />{/if}
 
 <section
   bind:this={panel}
-  class={['panel', drag.height !== null && 'panel--dragging', loose && 'panel--loose']}
+  class={['panel', loose && 'panel--loose']}
   aria-label="해돋이 정보"
-  hidden={folded && !narrow}
-  style:height={narrow ? `${shown}px` : null}
+  hidden={isGone && !narrow}
+  inert={folded && !narrow}
+  style:height={narrow ? `${drag.height === null ? (slide.box ?? stops[stop]) : stops.full}px` : null}
+  style:transform={narrow && drag.height !== null ? `translateY(${stops.full - shown}px)` : null}
   onfocusin={raise}
-  onscrollcapture={() => (readTo = (app.scroller?.scrollTop ?? 0) - (loose ? headHeight : 0))}
+  onscrollcapture={({ target }) => target === app.scroller && (app.readTo = app.scroller!.scrollTop - above())}
 >
   <div
     role="presentation"
@@ -156,9 +179,6 @@
     bind:this={headElement}
     bind:clientHeight={headHeight}
     onpointerdown={(event) => narrow && panel && drag.begin(event, panel)}
-    onpointermove={(event) => drag.move(event)}
-    onpointerup={(event) => drag.end(event)}
-    onpointercancel={() => drag.cancel()}
   >
     {#if narrow}
       <Grabber {stop} onclick={() => (stop = STOPS[(STOPS.indexOf(stop) + 1) % STOPS.length])} />
@@ -240,15 +260,6 @@
     color: var(--text-2);
   }
 
-  .unfold {
-    position: absolute;
-    z-index: 2;
-    top: var(--inset);
-    left: calc(var(--inset) + env(safe-area-inset-left));
-    width: 46px;
-    height: 46px;
-  }
-
   @media (max-width: 767px) {
     .panel {
       top: auto;
@@ -258,22 +269,11 @@
       padding-bottom: env(safe-area-inset-bottom);
       border-width: 1px 0 0;
       border-radius: var(--radius-panel) var(--radius-panel) 0 0;
-      transition: height var(--sheet);
-    }
-
-    .panel--dragging {
-      transition: none;
     }
 
     .panel__head {
       padding-top: 0;
       touch-action: none;
-    }
-  }
-
-  @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
-    .panel {
-      transition: none;
     }
   }
 </style>

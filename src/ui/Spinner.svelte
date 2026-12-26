@@ -1,7 +1,56 @@
 <!-- Shows only after a second, so a quick answer never flashes a sign of waiting. -->
-<span class="spinner" aria-hidden="true"></span>
+<script lang="ts">
+  import X from '@lucide/svelte/icons/x'
+
+  /** `icon` stays until the spinner shows; `stops` tells that a press ends the waiting. */
+  let { icon: Icon, stops = false }: { icon?: typeof X; stops?: boolean } = $props()
+</script>
+
+{#if Icon}
+  <span class="stack" aria-hidden="true">
+    <span class="icon"><Icon size="1.2em" /></span>
+    <span class="spinner"></span>
+    {#if stops}<span class="stop"><X size="0.7em" strokeWidth={3} /></span>{/if}
+  </span>
+{:else}
+  <span class="spinner" aria-hidden="true"></span>
+{/if}
 
 <style>
+  .stack {
+    display: grid;
+    place-items: center;
+  }
+
+  .stack > span {
+    grid-area: 1 / 1;
+  }
+
+  .stack .spinner {
+    width: 1.4em;
+    height: 1.4em;
+  }
+
+  .icon,
+  .stop {
+    display: flex;
+  }
+
+  .icon {
+    animation: leave 200ms ease-out 1s forwards;
+  }
+
+  .stop {
+    opacity: 0;
+    animation: show 200ms ease-out 1s forwards;
+  }
+
+  @keyframes leave {
+    to {
+      opacity: 0;
+    }
+  }
+
   .spinner {
     flex: none;
     display: inline-block;

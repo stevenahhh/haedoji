@@ -50,6 +50,10 @@
     filter: drop-shadow(0 0 1px var(--map-halo)) drop-shadow(0 0 1px var(--map-halo));
   }
 
+  :global(.center-mark--covered) {
+    opacity: 0;
+  }
+
   .center-mark--focus {
     width: 40px;
     height: 40px;

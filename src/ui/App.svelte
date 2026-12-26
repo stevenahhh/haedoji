@@ -2,6 +2,8 @@
   import { MediaQuery } from 'svelte/reactivity'
   import { app } from '../app.svelte'
   import { keepFocus } from '../focus'
+  import { recallForTab, storeForTab } from '../storage'
+  import type { Stop } from './sheet.svelte'
   import MapView from '../map/MapView.svelte'
   import Browse from './Browse.svelte'
   import BrowseHead from './BrowseHead.svelte'
@@ -17,11 +19,10 @@
   const SMALL_BAR = 46 + 2 * INSET
 
   const narrow = new MediaQuery('(max-width: 767px)')
-  let stop = $state<'peek' | 'half' | 'full'>(
-    app.current || app.listing.tab !== 'spots' ? 'half' : 'peek',
-  )
+  const left = recallForTab('panel') as { stop: Stop; folded: boolean } | null
+  let stop = $state<Stop>(left?.stop ?? (app.current || app.listing.tab !== 'spots' ? 'half' : 'peek'))
   let sheetHeight = $state(0)
-  let folded = $state(false)
+  let folded = $state(left?.folded ?? false)
   let dateHeight = $state(46)
   let panelSpace = $state(0)
   let controlsSpace = $state(0)
@@ -35,14 +36,23 @@
       : { top, right: controlsSpace, bottom: 40, left: folded ? INSET : panelSpace },
   )
 
+  const freeLeft = $derived.by(() => {
+    if (narrow.current) return 'var(--inset)'
+    if (folded) return 'calc(46px + 2 * var(--inset) + env(safe-area-inset-left))'
+    return 'var(--panel-space)'
+  })
+
   $effect(() => {
     document.title = app.title
   })
+
+  /** A reload of the page opens the panel as it was. */
+  $effect(() => storeForTab('panel', { stop, folded }))
 </script>
 
 <main
   {@attach keepFocus}
-  style:--free-left={narrow.current ? 'var(--inset)' : folded ? 'calc(46px + 2 * var(--inset) + env(safe-area-inset-left))' : 'var(--panel-space)'}
+  style:--free-left={freeLeft}
   style:--map-credit-bottom={narrow.current ? `${sheetHeight}px` : '0px'}
 >
   <div class="measure" style:width="var(--panel-space)" bind:offsetWidth={panelSpace}></div>

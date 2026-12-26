@@ -1,7 +1,7 @@
 <script lang="ts">
   import History from '@lucide/svelte/icons/history'
   import Sunrise from '@lucide/svelte/icons/sunrise'
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { app } from '../app.svelte'
   import { finder } from '../finder.svelte'
   import { REGIONS, settled, spotKey } from '../places'
@@ -27,6 +27,17 @@
     app.forgetRecent()
     document.querySelector<HTMLElement>('#find')?.focus()
   }
+
+  /** A place that was brought back is scrolled to, wherever it stands in its list. */
+  $effect(() => {
+    const list = app.listing.tab === 'saved' ? app.saved : app.comparison
+    const { restored } = list
+    if (!restored) return
+    void tick().then(() => {
+      list.restored = null
+      document.querySelector<HTMLElement>(`.panel__body [data-row="${CSS.escape(restored.row)}"]`)?.focus()
+    })
+  })
 
   $effect(() => {
     void app.arrival
@@ -63,7 +74,7 @@
   {/if}
   <p class="count footnote" aria-live="polite">{areaName} 명소 {app.spots.length}곳</p>
   {#if !app.spots.length}
-    <p class="message">이 지역에는 고른 종류의 명소가 없습니다.</p>
+    <p class="message">이 지역에는 고른 종류의 명소가&nbsp;없습니다.</p>
     <button class="button" onclick={() => (app.listing.kind = '')}>모든 종류 보기</button>
   {/if}
   {#each byRegion as { region, spots } (region)}
@@ -85,7 +96,7 @@
 
   .recent .heading,
   .count + .heading {
-    margin-top: 8px;
+    margin-top: 20px;
   }
 
   .count {

@@ -59,7 +59,6 @@ function forecastLayers(c: MapColors, scale: number): LayerSpecification[] {
         'text-offset': [1.6, -1.1],
         'text-rotate': ['get', 'slope'],
         'text-rotation-alignment': 'map',
-        'text-allow-overlap': true,
       },
       paint: ink,
     },
@@ -110,14 +109,17 @@ const hereLayers = (scale: number): LayerSpecification[] =>
     },
   }))
 
+/** Places that would lie on each other join; up to three of them are still named one by one. */
 function markLayers(c: MapColors, scale: number): LayerSpecification[] {
+  const isGroup: ExpressionSpecification = ['has', 'point_count']
+  const isSaved: ExpressionSpecification = ['==', ['get', 'type'], 'saved']
   return [
     {
       id: 'marks',
       type: 'circle',
       source: 'marks',
       paint: {
-        'circle-radius': ['case', ['==', ['get', 'type'], 'saved'], 13, 9],
+        'circle-radius': ['case', isGroup, 11 * scale, isSaved, 13 * scale, 9 * scale],
         'circle-color': c.text,
         'circle-stroke-width': 2,
         'circle-stroke-color': c.halo,
@@ -127,19 +129,55 @@ function markLayers(c: MapColors, scale: number): LayerSpecification[] {
       id: 'mark-glyphs',
       type: 'symbol',
       source: 'marks',
-      filter: ['==', ['get', 'type'], 'saved'],
-      layout: { 'icon-image': 'saved-mark', 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+      filter: ['all', ['!', isGroup], isSaved],
+      layout: {
+        'icon-image': 'saved-mark',
+        'icon-size': scale,
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+    },
+    {
+      id: 'mark-counts',
+      type: 'symbol',
+      source: 'marks',
+      filter: isGroup,
+      layout: {
+        'text-field': ['get', 'point_count_abbreviated'],
+        'text-font': FONT,
+        'text-size': 14 * scale,
+        'text-allow-overlap': true,
+        'text-ignore-placement': true,
+      },
+      paint: { 'text-color': c.halo },
     },
     {
       id: 'mark-names',
       type: 'symbol',
       source: 'marks',
       layout: {
-        'text-field': ['get', 'name'],
+        'text-field': [
+          'case',
+          ['!', isGroup],
+          ['get', 'name'],
+          ['<=', ['get', 'point_count'], 3],
+          ['get', 'names'],
+          ['concat', '지점 ', ['get', 'point_count'], '곳'],
+        ],
         'text-font': FONT,
         'text-size': 14 * scale,
-        'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
-        'text-radial-offset': 1.2,
+        'text-variable-anchor': [
+          'top',
+          'bottom',
+          'left',
+          'right',
+          'top-left',
+          'top-right',
+          'bottom-left',
+          'bottom-right',
+        ],
+        'text-radial-offset': 1.25,
+        'text-padding': 0,
       },
       paint: { 'text-color': c.text, 'text-halo-color': c.halo, 'text-halo-width': 2 },
     },
@@ -148,7 +186,7 @@ function markLayers(c: MapColors, scale: number): LayerSpecification[] {
       id: 'mark-space',
       type: 'symbol',
       source: 'marks',
-      layout: { 'icon-image': 'space', 'icon-allow-overlap': true },
+      layout: { 'icon-image': 'space', 'icon-size': scale, 'icon-padding': 0, 'icon-allow-overlap': true },
     },
   ]
 }
@@ -176,4 +214,11 @@ export const ownLayers = (c: MapColors, scale: number): LayerSpecification[] => 
   ...forecastLayers(c, scale),
   ...markLayers(c, scale),
   ...hereLayers(scale),
+  {
+    /** Where controls float over the map, so that no name is hidden behind them. */
+    id: 'covers',
+    type: 'symbol',
+    source: 'covers',
+    layout: { 'icon-image': 'space', 'icon-allow-overlap': true },
+  },
 ]

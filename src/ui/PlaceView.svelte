@@ -1,9 +1,11 @@
 <script lang="ts">
   import Bookmark from '@lucide/svelte/icons/bookmark'
+  import Check from '@lucide/svelte/icons/check'
   import GitCompareArrows from '@lucide/svelte/icons/git-compare-arrows'
   import RefreshCw from '@lucide/svelte/icons/refresh-cw'
   import { app } from '../app.svelte'
   import type { Estimate } from '../estimate.svelte'
+  import { focusAfter } from '../focus'
   import { clock, direction } from '../format'
   import ClearerDays from './ClearerDays.svelte'
   import Nearby from './Nearby.svelte'
@@ -36,14 +38,15 @@
   const hasDays = $derived(estimate.mornings !== null && typeof estimate.mornings === 'object')
   const visibleTime = $derived.by(() => {
     if (!terrain) return '계산 중'
-    return time ? `약 ${time}` : '3시간 안에 보이지 않습니다'
+    return time ? `약 ${time}` : '3시간 안에 보이지\u00a0않습니다'
   })
 
   async function retry() {
     const asked = estimate
     if (asked.retrying) return
-    await asked.retry()
-    if (asked === estimate && !asked.failure) document.querySelector<HTMLElement>('[data-view-title]')?.focus()
+    await focusAfter(asked.retry(), () =>
+      asked === estimate && !asked.failure ? document.querySelector<HTMLElement>('[data-view-title]') : null,
+    )
   }
 </script>
 
@@ -62,9 +65,12 @@
       <div class="notes">
         <p class="lead">{leadFor(estimate)}</p>
         {#if place.approximate}
-          <p class="footnote">대략적인 위치입니다. 서 있을 자리를 지도에서 누르세요.</p>
+          <p class="footnote">대략적인 위치입니다. 서&nbsp;있을 자리를 지도에서 누르세요.</p>
         {/if}
-        <p class="footnote">건물과 나무는 계산에 넣지 않았습니다.</p>
+        {#if 'nameOnly' in place && place.nameOnly}
+          <p class="footnote">이름에서 해돋이 명소로 짐작한 지점입니다. 실제로 해돋이를 보러 간다는 자료는 찾지&nbsp;못했습니다.</p>
+        {/if}
+        <p class="footnote">건물과 나무는 계산에 넣지&nbsp;않았습니다.</p>
         {#if forecastLine}
           <div class="reading footnote">
             <p>{forecastLine}</p>
@@ -76,7 +82,7 @@
                 aria-busy={estimate.loading}
                 onclick={() => estimate.load()}
               >
-                {#if estimate.loading}<Spinner />{:else}<RefreshCw size="1.2em" />{/if}
+                {#if estimate.loading}<Spinner icon={RefreshCw} />{:else}<RefreshCw size="1.2em" />{/if}
               </button>
             {/if}
           </div>
@@ -99,7 +105,7 @@
         aria-describedby={full ? 'compare-full' : undefined}
         onclick={() => app.comparison.toggle(place)}
       >
-        <GitCompareArrows size="1.1em" strokeWidth={compared ? 3 : 2} />비교
+        {#if compared}<Check size="1.1em" strokeWidth={3} />{:else}<GitCompareArrows size="1.1em" />{/if}비교
       </button>
       {#if !place.located}<ShareButton />{/if}
     </div>
@@ -146,10 +152,10 @@
     {/if}
 
     <footer class="footnote">
-      <p>시각은 계산값이라 공기 상태에 따라 실제와 몇 분 다를 수 있습니다.</p>
+      <p>시각은 계산값이라 공기 상태에 따라 실제와 몇 분 다를&nbsp;수&nbsp;있습니다.</p>
       <p>
-        구름 예보를 받으려고 이 지점의 위치를 약 1km 단위로 Open-Meteo에 보냅니다. 지형 자료는 Mapterhorn에서
-        받습니다.
+        구름 예보를 받으려고 이 지점의 위치를 약 1km 단위로 Open-Meteo에&nbsp;보냅니다. 지형 자료는
+        Mapterhorn에서&nbsp;받습니다.
       </p>
       <p class="sources">
         <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo (CC BY 4.0)</a>
@@ -171,7 +177,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     gap: 10px;
     min-height: 2.5em;
-    font-size: min(1.75rem, 12cqi);
+    font-size: min(1.66rem, 12cqi);
     font-weight: 700;
     line-height: 1.25;
   }

@@ -12,10 +12,11 @@ export const MAX_ZOOM = 16
  * The right side stays as it is, because a phone with large text needs the width for the callout.
  */
 export const labelRoomAt = (scale: number) => ({
-  top: 84 * scale,
+  top: 88 * scale,
   right: 132,
-  bottom: 44 * scale,
-  left: 122 * scale,
+  bottom: 46 * scale,
+  /** The callout never gets wider than most of a phone. */
+  left: Math.min(122 * scale, innerWidth * 0.38),
 })
 /** Half of a name with its time, which moves to the side of its mark that is free. */
 export const nameRoomAt = (scale: number) => ({
@@ -24,9 +25,11 @@ export const nameRoomAt = (scale: number) => ({
   bottom: 40 * scale,
   left: 70 * scale,
 })
+/** The answer keeps its label whole; compared places keep their distance to each other first. */
+export const LABEL_SHARE = 0.92
+export const NAME_SHARE = 0.6
 export const MARKER_ROOM = { top: 24, right: 24, bottom: 24, left: 24 }
 const TILE_PX = 512
-const ROOM_SHARE = 0.75
 /** Width of the map controls with their distance to the edge. */
 const CONTROLS_PX = 58
 const SPOT_PX = 24
@@ -48,6 +51,8 @@ interface Fit {
   padding: PaddingOptions
   /** Different ways to leave room for labels and controls; the closest view of them wins. */
   rooms: PaddingOptions[]
+  /** How much of the free length labels may take from the points. */
+  roomShare: number
   maxZoom?: number
   duration: number
 }
@@ -59,9 +64,9 @@ export const clearOf = (controls: number, room: PaddingOptions, padding: Padding
 ]
 
 /** Labels get their room first, but never more than most of the free length. */
-function share(size: number, start = 0, end = 0, before = 0, after = 0) {
+function share(most: number, size: number, start = 0, end = 0, before = 0, after = 0) {
   const free = Math.max(0, size - start - end)
-  const part = Math.min(1, (free * ROOM_SHARE) / Math.max(1, before + after))
+  const part = Math.min(1, (free * most) / Math.max(1, before + after))
   return {
     length: Math.max(1, free - (before + after) * part),
     shift: (before - after) * part,
@@ -69,7 +74,7 @@ function share(size: number, start = 0, end = 0, before = 0, after = 0) {
 }
 
 /** Puts the points into the free area, whatever padding the map still has from the view before. */
-export function fit(map: MapLibre, points: Point[], { padding, rooms, maxZoom = MAX_ZOOM, duration }: Fit) {
+export function fit(map: MapLibre, points: Point[], { padding, rooms, roomShare, maxZoom = MAX_ZOOM, duration }: Fit) {
   const places = points.map(({ lat, lon }) => MercatorCoordinate.fromLngLat([lon, lat]))
   const xs = places.map(({ x }) => x)
   const ys = places.map(({ y }) => y)
@@ -77,8 +82,8 @@ export function fit(map: MapLibre, points: Point[], { padding, rooms, maxZoom = 
   const { clientWidth, clientHeight } = map.getContainer()
   const [best] = rooms
     .map((room) => {
-      const across = share(clientWidth, padding.left, padding.right, room.left, room.right)
-      const down = share(clientHeight, padding.top, padding.bottom, room.top, room.bottom)
+      const across = share(roomShare, clientWidth, padding.left, padding.right, room.left, room.right)
+      const down = share(roomShare, clientHeight, padding.top, padding.bottom, room.top, room.bottom)
       const scale = Math.min(across.length / (right - left), down.length / (bottom - top)) / TILE_PX
       const zoom = Math.min(maxZoom, Math.max(MIN_ZOOM, Math.log2(scale)))
       return { zoom, x: across.shift, y: down.shift }

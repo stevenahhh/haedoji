@@ -1,7 +1,5 @@
 <script lang="ts">
   import {
-    AttributionControl,
-    Marker,
     setWorkerUrl,
     type Map as MapLibre,
     type PaddingOptions,
@@ -15,13 +13,16 @@
   import { app } from '../app.svelte'
   import { causeOf, type Cause } from '../estimate.svelte'
   import { finder } from '../finder.svelte'
-  import type { Place } from '../places'
+  import { samePlace, type Place } from '../places'
   import Callout from './Callout.svelte'
-  import { centerOf, clearOf, fit, MAX_ZOOM, smallestZoom } from './camera'
+  import { centerOf, clearOf, fit, LABEL_SHARE, MAX_ZOOM, NAME_SHARE, smallestZoom } from './camera'
   import { readColors } from './colors'
+  import { addCredits, closeCredits } from './credits'
   import { createMap } from './create'
+  import { addMarker } from './drag'
   import { markFeatures, nameNear, pathFeatures, setData, spotFeatures, whereIs } from './features'
   import { addGlyphs } from './glyphs'
+  import { ClearSpace } from './space'
   import { inkSpots } from './spotLayers'
   import MapControls from './MapControls.svelte'
   import MapHints from './MapHints.svelte'
@@ -57,6 +58,9 @@
   let hasFocus = $state(false)
   /** A map that was moved by hand stays where it is until something new is shown. */
   let wasMoved = false
+  /** The address of a reloaded page, whose view of the map stays until something else is shown. */
+  let returnedTo: string | null = null
+  let space: ClearSpace | null = null
   /** A press on a control moved the map, which only the voice can tell to those who do not see it. */
   let wasAsked = false
 
@@ -70,18 +74,27 @@
   const others = $derived<Place[]>(
     current ? (current.nearby?.found.map((found) => found.place) ?? []) : (finder.found ?? []),
   )
-  const marks = $derived(markFeatures(app.saved.places, isCompare ? app.compared : [], others))
+  const marks = $derived(markFeatures(app.saved.places.filter((one) => !place || !samePlace(one, place)), isCompare ? app.compared : [], others))
+  const marked = $derived(
+    [current?.place, ...app.saved.places, ...(isCompare ? app.comparison.places : []), ...others].flatMap(
+      (one) => one?.name ?? [],
+    ),
+  )
   const duration = () => (prefersReducedMotion.current ? 0 : 700)
 
   onMount(() => {
-    const kept = app.current ? null : recallView()
-    const created = createMap(container, kept)
-    if (!created) {
-      failure = 'graphics'
-      return
-    }
+    const kept = recallView()
+    const created = createMap(container, kept, {
+      onfocus: (isVisible) => (hasFocus = isVisible),
+      onenter: (target) => app.chooseOnMap(centerOf(target)),
+    })
+    app.hasMap = created !== null
+    if (!created) return
     wasMoved = kept !== null
+    if (kept) returnedTo = location.hash
+    space = new ClearSpace(created, () => textScale)
     created.on('style.load', () => {
+      space?.reset()
       isStyled = true
       void addGlyphs(created, readColors())
       draw()
@@ -97,17 +110,14 @@
       if (!wasMoved) aim()
     })
     created.on('moveend', () => {
-      if (!app.current) storeView(created)
-      nameChosen(created, false)
+      storeView(created)
+      nameChosen(created)
       if (hasFocus || wasAsked) spoken = `지도 중앙은 ${whereIs(created, centerOf(created))}입니다`
       wasAsked = false
     })
-    created.on('idle', () => nameChosen(created, true))
-    const canvas = created.getCanvas()
-    canvas.addEventListener('focus', () => (hasFocus = canvas.matches(':focus-visible')))
-    canvas.addEventListener('blur', () => (hasFocus = false))
-    canvas.addEventListener('keydown', ({ key }) => {
-      if (key === 'Enter') app.chooseOnMap(centerOf(created))
+    created.on('idle', () => {
+      nameChosen(created)
+      space?.update(marked)
     })
     pointer = new MapPointer(created, (center, to) => zoomTo(to, center))
     map = created
@@ -120,13 +130,11 @@
     map?.easeTo({ zoom: to, ...(center && { center }), duration: duration() })
   }
 
-  /** Only a map that has loaded everything can tell that no name is near. */
-  function nameChosen(target: MapLibre, isComplete: boolean) {
+  function nameChosen(target: MapLibre) {
     if (!app.current || !app.needsName) return
     const { lat, lon } = app.current.place
     const name = nameNear(target, { lat, lon })
     if (name) app.nameChosen(name)
-    else if (isComplete) app.nameChosen(`위도 ${lat.toFixed(2)}, 경도 ${lon.toFixed(2)}`)
   }
 
   $effect(() => {
@@ -142,6 +150,7 @@
     loadStyle(isDark, readColors(), scale).then(
       (style) => {
         if (stale) return
+        if (document.activeElement?.closest('[data-map-status]')) target.getCanvas().focus()
         failure = null
         isRetrying = false
         target.setStyle(style, { diff: false })
@@ -162,8 +171,8 @@
     for (const source of ['spots', 'spot-dots']) setData(map, source, spotFeatures(app.mapSpots))
     setData(map, 'path', path)
     setData(map, 'marks', marks)
-    const marked = [current?.place, ...app.saved.places, ...(isCompare ? app.comparison.places : []), ...others]
-    inkSpots(map, readColors(), current !== null, marked.flatMap((one) => one?.name ?? []))
+    inkSpots(map, readColors(), current !== null)
+    space?.update(marked)
   }
 
   $effect(() => {
@@ -175,13 +184,14 @@
     if (!map) return
     const { points, room, maxZoom } = viewOf({ current, others, isCompare, textScale })
     const rooms = clearOf(controlsHeight, room, padding)
-    fit(map, points, { padding, rooms, maxZoom, duration: duration() })
+    fit(map, points, { padding, rooms, maxZoom, roomShare: current ? LABEL_SHARE : NAME_SHARE, duration: duration() })
   }
 
   $effect(() => {
     void [map, point, current?.terrain, isCompare && app.comparison.places, app.mapSpots]
     void [others, current?.nearby?.done]
     untrack(() => {
+      if (wasMoved && returnedTo === location.hash && !others.length) return
       if (wasMoved && !current && !isCompare && !app.isFiltered && !others.length) return
       wasMoved = false
       aim()
@@ -197,30 +207,22 @@
   })
 
   $effect(() => {
-    const target = map
-    if (!target || !callout || !point) return
-    const { lat, lon } = untrack(() => app.current!.place)
-    const marker = new Marker({ element: callout, anchor: 'bottom', offset: [0, 22], draggable: true })
-      .setLngLat([lon, lat])
-      .addTo(target)
-    marker.on('dragend', () => {
-      const dropped = marker.getLngLat()
-      const before = app.current
-      app.chooseOnMap({ lat: dropped.lat, lon: dropped.lng })
-      if (app.current === before) marker.setLngLat([lon, lat])
+    if (!map || !callout || !point) return
+    return addMarker(map, {
+      element: callout,
+      at: untrack(() => app.current!.place),
+      ondrop: ({ lat, lng }) => {
+        const before = app.current
+        app.chooseOnMap({ lat, lon: lng })
+        return app.current !== before
+      },
     })
-    return () => marker.remove()
   })
 
+  $effect(() => (map ? addCredits(map, fold) : undefined))
+
   $effect(() => {
-    const credits = new AttributionControl({ compact: fold })
-    map?.addControl(credits)
-    if (fold) {
-      const box = container.querySelector('.maplibregl-ctrl-attrib')
-      box?.classList.remove('maplibregl-compact-show')
-      box?.removeAttribute('open')
-    }
-    return () => map?.removeControl(credits)
+    if (map && app.notices.current) closeCredits(map)
   })
 </script>
 
@@ -238,7 +240,7 @@
 <MapStatus
   {padding}
   loading={!isStyled}
-  {failure}
+  failure={app.hasMap ? failure : 'graphics'}
   {isRetrying}
   tilesFailed={tileErrors >= TILE_ERRORS}
   onretry={() => attempt++}
@@ -247,7 +249,7 @@
 <div class="map" inert={covered} bind:this={container}></div>
 <p class="visually-hidden" aria-live="polite">{spoken}</p>
 
-<MapHints {pointer} {padding} {hasFocus} showCenter={!current && !isCompare && isStyled} />
+<MapHints {pointer} {padding} {hasFocus} showCenter={isStyled} />
 
 <div hidden>
   {#if current}

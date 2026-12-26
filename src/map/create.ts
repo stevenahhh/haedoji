@@ -4,8 +4,14 @@ import type { KeptView } from './view'
 
 const COUNTRY = { center: [127.9, 36.2] as [number, number], zoom: 6 }
 
+interface Keys {
+  /** Whether the map shows that it has the keyboard focus. */
+  onfocus: (isVisible: boolean) => void
+  onenter: (map: MapLibre) => void
+}
+
 /** Null where the browser cannot draw it, such as an iPhone in lockdown mode. */
-export function createMap(container: HTMLElement, kept: KeptView | null): MapLibre | null {
+export function createMap(container: HTMLElement, kept: KeptView | null, keys: Keys): MapLibre | null {
   try {
     const map = new MapLibre({
       container,
@@ -23,6 +29,12 @@ export function createMap(container: HTMLElement, kept: KeptView | null): MapLib
     })
     map.touchZoomRotate.disableRotation()
     map.keyboard.disableRotation()
+    const canvas = map.getCanvas()
+    canvas.addEventListener('focus', () => keys.onfocus(canvas.matches(':focus-visible')))
+    canvas.addEventListener('blur', () => keys.onfocus(false))
+    canvas.addEventListener('keydown', ({ key }) => {
+      if (key === 'Enter') keys.onenter(map)
+    })
     return map
   } catch {
     return null

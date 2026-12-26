@@ -6,13 +6,27 @@
 
   let { estimate, terrain }: { estimate: Estimate; terrain: TerrainSunrise } = $props()
 
-  const HEIGHT = 180
-  const BASE = 132
-  const TOP = 44
+  const RISE = 88
   /** The name of the point stands beside it, where no line of the chart ever passes. */
   let nameWidth = $state(30)
+  /** Size of the text, which grows with the setting of the browser. */
+  let em = $state(15)
+  const top = $derived(Math.max(44, em + 20))
+  const base = $derived(top + RISE)
   const side = $derived(nameWidth + 14)
   let width = $state(348)
+
+  /** Two or three marks at values that are easy to read, such as 0, 10 and 20 km. */
+  function roundSteps(reach: number): number[] {
+    const power = 10 ** Math.floor(Math.log10(reach))
+    const step = [5, 2, 1, 0.5].map((factor) => factor * power).find((size) => reach / size >= 2) ?? power / 2
+    return Array.from({ length: Math.floor(reach / step) + 1 }, (_, i) => i * step)
+  }
+
+  function tickAnchor(isFirst: boolean, isAtEdge: boolean) {
+    if (isFirst) return 'start'
+    return isAtEdge ? 'end' : 'middle'
+  }
 
   const isBlocked = $derived(terrain.clearTime === null)
   const isHeldBack = $derived(isBlocked || (estimate.delay ?? 0) > 0)
@@ -36,28 +50,37 @@
     const heights = [...points.map(({ h }) => h), isBlocked ? ridgeLevel : sight(sunX)]
     const low = Math.min(...heights)
     const span = Math.max(Math.max(...heights) - low, 60)
-    const y = (h: number) => BASE - ((h - low) / span) * (BASE - TOP)
+    const y = (h: number) => base - ((h - low) / span) * RISE
+    const isNear = x(ridge.distance) < side + 60
+    const floor = Math.max(base + 8, isNear ? y(ridgeLevel) + em + 16 : 0)
+    const steps = roundSteps(reach)
+    const isTight = x(steps[1]) - x(0) < em * 3.6
     const line = points.map(({ d, h }) => `${x(d).toFixed(1)},${y(h).toFixed(1)}`)
     const end = x(points[points.length - 1].d).toFixed(1)
     return {
-      area: `M${side},${BASE + 8} L${line.join(' L')} L${end},${BASE + 8} Z`,
+      isNear,
+      floor,
+      area: `M${side},${floor} L${line.join(' L')} L${end},${floor} Z`,
       eyeY: y(eye),
       sunX,
-      sunY: isBlocked ? Math.min(BASE - 10, y(ridgeLevel) + 34) : y(sight(sunX)),
+      sunY: isBlocked ? Math.min(base - 10, y(ridgeLevel) + 34) : y(sight(sunX)),
       ridgeX: x(ridge.distance),
       ridgeY: y(ridgeLevel),
-      ticks: [0, 0.5, 1].map((share) => ({
-        at: side + share * (width - side),
-        text: share ? distance(reach * share) : '0',
-        anchor: share === 0 ? 'start' : share === 1 ? 'end' : 'middle',
+      ticks: (isTight ? [0, steps[steps.length - 1]] : steps).map((d, i, all) => ({
+        at: x(d),
+        text: i ? `${d / 1_000}km` : '0',
+        anchor: tickAnchor(i === 0, i === all.length - 1 && x(d) > width - 24),
       })),
     }
   })
 
+  const height = $derived(chart.floor + em * 1.5 + 10)
   const ridge = $derived(terrain.horizon.ridge)
   const ridgeLabel = $derived(ridge.height > 0 ? `해발 ${Math.round(ridge.height)}m` : '수평선')
-  const isNear = $derived(chart.ridgeX < side + 60)
-  const anchorAt = (x: number) => (isNear ? 'start' : x > width - 90 ? 'end' : 'middle')
+  const labelAnchor = $derived.by(() => {
+    if (chart.isNear) return 'start'
+    return chart.ridgeX > width - 90 ? 'end' : 'middle'
+  })
   const spoken = (metres: number) =>
     metres < 1_000 ? `${Math.round(metres)}미터` : `${distance(metres).replace('km', '')}킬로미터`
   const description = $derived(
@@ -65,16 +88,16 @@
       `${estimate.place.name}, ${dayLabel(estimate.day)}, ${direction(terrain.azimuth)} ${Math.round(terrain.azimuth)}도 방향의 단면.`,
       `이 지점은 해발 ${spoken(terrain.ground)}이고`,
       ridge.height > 0
-        ? `${spoken(ridge.distance)} 앞에 해발 ${spoken(ridge.height)}인 산이 있습니다.`
-        : `${spoken(ridge.distance)} 앞 수평선까지 트여 있습니다.`,
-      isBlocked ? '해는 3시간 안에 산 위로 보이지 않습니다.' : '그 위로 해가 보입니다.',
+        ? `${spoken(ridge.distance)} 앞에 해발 ${spoken(ridge.height)}인 산이\u00a0있습니다.`
+        : `${spoken(ridge.distance)} 앞 수평선까지 트여\u00a0있습니다.`,
+      isBlocked ? '해는 3시간 안에 산 위로 보이지\u00a0않습니다.' : '그 위로 해가\u00a0보입니다.',
     ].join(' '),
   )
 </script>
 
 <figure bind:clientWidth={width}>
-  <span class="name" aria-hidden="true" bind:offsetWidth={nameWidth}>여기</span>
-  <svg viewBox="0 0 {width} {HEIGHT}" height={HEIGHT} role="img" aria-label={description}>
+  <span class="name" aria-hidden="true" bind:offsetWidth={nameWidth} bind:offsetHeight={em}>여기</span>
+  <svg viewBox="0 0 {width} {height}" {height} role="img" aria-label={description}>
     <path class="land" d={chart.area} />
     {#if isHeldBack}
       <line class="blocked" x1={side} y1={chart.eyeY} x2={chart.ridgeX} y2={chart.ridgeY} />
@@ -92,18 +115,18 @@
     <text x={chart.sunX} y={chart.sunY - 16} text-anchor="middle">{isBlocked ? '막힌 해' : '해'}</text>
     <circle class="mark" cx={chart.ridgeX} cy={chart.ridgeY} r="4" />
     <text
-      x={isNear ? chart.ridgeX + 8 : chart.ridgeX}
-      y={isNear ? Math.min(BASE - 6, chart.ridgeY + 24) : Math.max(14, chart.ridgeY - 12)}
-      text-anchor={anchorAt(chart.ridgeX)}
+      x={chart.isNear ? chart.ridgeX + 8 : chart.ridgeX}
+      y={chart.isNear ? chart.ridgeY + em + 8 : Math.max(em, chart.ridgeY - 12)}
+      text-anchor={labelAnchor}
     >
       {ridgeLabel}
     </text>
     <circle class="here" cx={side} cy={chart.eyeY} r="6" />
-    <text x={side - 12} y={chart.eyeY + 5} text-anchor="end">여기</text>
-    <line class="axis" x1={side} y1={BASE + 8} x2={width} y2={BASE + 8} />
+    <text x={side - 12} y={chart.eyeY + em / 3} text-anchor="end">여기</text>
+    <line class="axis" x1={side} y1={chart.floor} x2={width} y2={chart.floor} />
     {#each chart.ticks as { at, text, anchor } (at)}
-      <line class="axis" x1={at} y1={BASE + 8} x2={at} y2={BASE + 13} />
-      <text class="tick" x={at} y={BASE + 30} text-anchor={anchor}>{text}</text>
+      <line class="axis" x1={at} y1={chart.floor} x2={at} y2={chart.floor + 5} />
+      <text class="tick" x={at} y={chart.floor + em + 8} text-anchor={anchor}>{text}</text>
     {/each}
   </svg>
   <figcaption class="footnote">
@@ -178,6 +201,7 @@
     position: absolute;
     visibility: hidden;
     font-size: 0.9375rem;
+    line-height: 1;
   }
 
   figcaption {

@@ -50,6 +50,15 @@
     animation: appear 200ms ease-out;
   }
 
+  /* The answer belongs to the old point, so it leaves while another one is looked for. */
+  :global(.callout--dragged) .bubble {
+    visibility: hidden;
+  }
+
+  :global(.callout--dragged) .point {
+    opacity: 0.7;
+  }
+
   .glyph {
     display: flex;
     font-size: 1.0625rem;

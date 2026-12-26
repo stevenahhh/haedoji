@@ -39,7 +39,7 @@
   {:else if !nearby.done}
     <div class="wait">
       <Spinner />
-      <p class="message" tabindex="-1" data-progress>가까운 명소에서 해가 언제 보이는지 계산하고 있습니다. {nearby.checked}/{nearby.total}</p>
+      <p class="message" tabindex="-1" data-progress>가까운 명소에서 해가 언제 보이는지 계산하고&nbsp;있습니다. {nearby.checked}/{nearby.total}</p>
       <button class="button" onclick={stop}>그만 찾기</button>
     </div>
   {/if}
@@ -48,12 +48,12 @@
       <p class="visually-hidden">찾은 명소 {nearby.found.length}곳</p>
       {#if nearby.missed}
         <p class="message">
-          {nearby.missed}곳은 계산하지 못했습니다. {CAUSES[nearby.cause ?? 'failed']}.
+          {nearby.missed}곳은 계산하지&nbsp;못했습니다. {CAUSES[nearby.cause ?? 'failed']}.
           <button class="link" onclick={find}>다시 찾기</button>
         </p>
       {/if}
       {#if !nearby.found.length && !nearby.missed}
-        <p class="message">50km 안에는 해가 더 일찍 보이는 명소가 없습니다. 다른 지점을 지도에서 눌러 보세요.</p>
+        <p class="message">50km 안에는 해가 더 일찍 보이는 명소가&nbsp;없습니다. 다른 지점을 지도에서 눌러 보세요.</p>
       {/if}
     {/if}
   </div>

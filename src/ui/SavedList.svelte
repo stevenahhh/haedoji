@@ -1,8 +1,8 @@
 <script lang="ts">
   import Bookmark from '@lucide/svelte/icons/bookmark'
   import X from '@lucide/svelte/icons/x'
-  import { tick } from 'svelte'
   import { app } from '../app.svelte'
+  import { focusRowNear } from '../focus'
   import { bestFirst } from '../compare'
   import { fullName, spotKey, type Place } from '../places'
   import { store } from '../storage'
@@ -21,12 +21,9 @@
     })),
   )
 
-  async function remove(place: Place, at: number) {
+  function remove(place: Place, at: number) {
     app.saved.toggle(place)
-    await tick()
-    const left = list?.querySelectorAll<HTMLElement>('.row')
-    const next = left?.[Math.min(at, left.length - 1)]
-    ;(next ?? document.querySelector<HTMLElement>('[data-view-title]'))?.focus()
+    void focusRowNear(list, '.row', at)
   }
 </script>
 
@@ -67,12 +64,12 @@
     {/each}
   </ul>
 {:else}
-  <p class="message">아직 저장한 지점이 없습니다. 지점을 열고 저장을 누르면 여기에 모입니다.</p>
+  <p class="message">아직 저장한 지점이&nbsp;없습니다. 지점을 열고 저장을 누르면 여기에 모입니다.</p>
   <button class="button" onclick={() => app.show('spots')}>명소 보기</button>
 {/if}
 <p class="footnote note">
   {reading ?? ''}
-  저장한 지점은 이 브라우저에만 있습니다. 다른 기기에서는 보이지 않고 브라우저 자료를 지우면 함께 사라집니다.
+  저장한 지점은 이 브라우저에만&nbsp;있습니다. 다른 기기에서는 보이지 않고 브라우저 자료를 지우면 함께 사라집니다.
 </p>
 
 <style>
@@ -92,6 +89,12 @@
     display: flex;
     align-items: center;
     gap: 4px;
+  }
+
+  .row {
+    flex: 1;
+    width: auto;
+    margin-right: 0;
   }
 
   .answer {

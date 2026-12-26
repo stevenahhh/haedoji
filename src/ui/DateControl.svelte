@@ -15,6 +15,15 @@
   )
   const label = $derived(isThisSeason ? dayLabel(app.day) : dayWithYear(app.day))
 
+  let before = app.firstDay
+
+  /** Switched off, the button returns to the day that was shown before. */
+  function toggleNewYear() {
+    if (app.day === newYear) return app.setDay(before)
+    before = app.day
+    app.setDay(newYear)
+  }
+
   function openCalendar() {
     try {
       picker.showPicker()
@@ -25,7 +34,7 @@
 </script>
 
 <div class="dates" bind:offsetHeight={height}>
-  <div class="stepper glass" role="group" aria-label="날짜">
+  <div data-cover class="stepper glass" role="group" aria-label="날짜">
     <button
       class="icon-button"
       aria-label="이전 날"
@@ -60,10 +69,11 @@
   </div>
   {#if newYearIsNear}
     <button
+      data-cover
       class={['new-year glass', covered && 'new-year--covered']}
       inert={covered}
       aria-pressed={app.day === newYear}
-      onclick={() => app.setDay(newYear)}
+      onclick={toggleNewYear}
     >
       새해 첫날 보기
     </button>
@@ -128,8 +138,16 @@
 
   .new-year[aria-pressed='true'] {
     border-color: var(--accent);
-    background: var(--glass-solid);
-    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--glass-solid));
+    color: var(--accent-text);
+  }
+
+  .new-year[aria-pressed='true']:hover {
+    background: color-mix(in srgb, var(--accent) 20%, var(--glass-solid));
+  }
+
+  .new-year[aria-pressed='true']:active {
+    background: color-mix(in srgb, var(--accent) 32%, var(--glass-solid));
   }
 
   .new-year--covered {

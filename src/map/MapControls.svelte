@@ -4,6 +4,7 @@
   import Minus from '@lucide/svelte/icons/minus'
   import Plus from '@lucide/svelte/icons/plus'
   import { app } from '../app.svelte'
+  import { watchFocus } from '../focus'
   import Spinner from '../ui/Spinner.svelte'
 
   let {
@@ -48,23 +49,28 @@
     locating = !locating
     if (!locating) return
     const view = app.arrival
+    const hasMoved = watchFocus()
     const isStillWanted = () => search === searches && app.arrival === view
     if (!(await isAllowed())) {
-      app.notices.tell('현재 위치로 해돋이를 계산합니다. 구름 예보를 받을 때 약 1km 단위로 Open-Meteo에 전송됩니다.')
+      app.notices.tell('현재 위치로 해돋이를 계산합니다. 구름 예보를 받으려고 이 위치를 약 1km 단위로 Open-Meteo에\u00a0보냅니다.')
     }
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         if (search === searches) locating = false
+        const isBusy = hasMoved()
         if (!isStillWanted()) return
-        app.chooseLocated({ lat: coords.latitude, lon: coords.longitude }, coords.accuracy)
+        const choose = () => app.chooseLocated({ lat: coords.latitude, lon: coords.longitude }, coords.accuracy)
+        if (!isBusy) return choose()
+        app.notices.tell('현재 위치를 찾았습니다.', { label: '해돋이 보기', run: choose })
       },
       ({ code }) => {
+        hasMoved()
         if (search === searches) locating = false
         if (!isStillWanted()) return
         app.notices.tell(
           code === GeolocationPositionError.PERMISSION_DENIED
-            ? '위치 권한이 꺼져 있습니다. 브라우저 설정에서 켜거나 지점을 검색해 주세요.'
-            : '현재 위치를 찾지 못했습니다. 지도에서 지점을 누르거나 검색해 주세요.',
+            ? '위치 권한이 꺼져\u00a0있습니다. 브라우저 설정에서 켜거나 지점을 검색해\u00a0주세요.'
+            : '현재 위치를 찾지\u00a0못했습니다. 지도에서 지점을 누르거나 검색해\u00a0주세요.',
         )
       },
       { timeout: LIMIT_MS, maximumAge: 60_000 },
@@ -78,7 +84,7 @@
   class={['controls', covered && 'controls--covered']}
   inert={covered}
 >
-  <div class="glass" role="group" aria-label="지점 고르기">
+  <div class="glass" data-cover>
     <button
       class="icon-button"
       title={locating ? '위치 찾기 취소' : '현재 위치의 해돋이 보기'}
@@ -86,34 +92,38 @@
       aria-busy={locating}
       onclick={locate}
     >
-      {#if locating}<Spinner />{:else}<LocateFixed size="1.2em" />{/if}
-    </button>
-    <button class="center" title="지도 중앙의 지점 고르기" aria-label="중앙 선택, 지도 중앙의 지점 고르기" onclick={oncenter}>
-      <MapPinPlus size="1.2em" />
-      <span>중앙 선택</span>
+      {#if locating}<Spinner icon={LocateFixed} stops />{:else}<LocateFixed size="1.2em" />{/if}
     </button>
   </div>
-  <div class={['glass zoom', bottom > limit && 'zoom--covered']} inert={bottom > limit} role="group" aria-label="확대와 축소">
-    <button
-      class="icon-button"
-      title="확대"
-      aria-label="확대"
-      aria-disabled={!canZoomIn}
-      onclick={() => onzoom(1)}
-    >
-      <Plus size="1.2em" />
-    </button>
-    <button
-      class="icon-button"
-      title="축소"
-      aria-label="축소"
-      aria-disabled={!canZoomOut}
-      onclick={() => onzoom(-1)}
-    >
-      <Minus size="1.2em" />
-    </button>
-  </div>
-  <p class="visually-hidden" role="status">{locating ? '위치를 찾고 있습니다' : ''}</p>
+  {#if app.hasMap}
+    <div class="glass" data-cover>
+      <button class="center" title="지도 중앙의 지점 고르기" aria-label="중앙 선택, 지도 중앙의 지점 고르기" onclick={oncenter}>
+        <MapPinPlus size="1.2em" />
+        <span>중앙 선택</span>
+      </button>
+    </div>
+    <div data-cover class={['glass zoom', bottom > limit && 'zoom--covered']} inert={bottom > limit} role="group" aria-label="확대와 축소">
+      <button
+        class="icon-button"
+        title="확대"
+        aria-label="확대"
+        aria-disabled={!canZoomIn}
+        onclick={() => onzoom(1)}
+      >
+        <Plus size="1.2em" />
+      </button>
+      <button
+        class="icon-button"
+        title="축소"
+        aria-label="축소"
+        aria-disabled={!canZoomOut}
+        onclick={() => onzoom(-1)}
+      >
+        <Minus size="1.2em" />
+      </button>
+    </div>
+  {/if}
+  <p class="visually-hidden" role="status">{locating ? '위치를 찾고\u00a0있습니다' : ''}</p>
 </div>
 
 <style>

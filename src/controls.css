@@ -30,6 +30,10 @@
   background: var(--tint-hover);
 }
 
+.button[aria-pressed='true']:active {
+  background: var(--tint-pressed);
+}
+
 .button--prominent {
   background: var(--accent-fill);
   color: var(--on-accent);
@@ -45,7 +49,7 @@
 
 .link {
   min-height: 44px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -108,6 +112,10 @@
   background: var(--raised);
   box-shadow: var(--shadow-small);
   font-weight: 600;
+}
+
+.segments button[aria-pressed='true']:active {
+  background: color-mix(in srgb, var(--raised) 82%, var(--text));
 }
 
 select {

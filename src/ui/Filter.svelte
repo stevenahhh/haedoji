@@ -25,7 +25,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
     gap: 8px;
-    margin-top: 8px;
+    margin: 8px 0;
   }
 
   .filter label {

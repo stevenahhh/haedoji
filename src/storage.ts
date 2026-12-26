@@ -15,6 +15,13 @@ export function store(key: 'saved' | 'compared' | 'recent' | 'begun' | 'bestFirs
   }
 }
 
+/** Runs when another tab has changed what is stored. */
+export function onStored(key: string, changed: () => void) {
+  addEventListener('storage', (event) => {
+    if (event.key === PREFIX + key || event.key === null) changed()
+  })
+}
+
 function recall(key: string): unknown {
   try {
     return JSON.parse(localStorage.getItem(PREFIX + key) ?? 'null')
@@ -24,7 +31,7 @@ function recall(key: string): unknown {
 }
 
 /** Only for this tab: it survives a reload and ends with the visit. */
-export function storeForTab(key: 'map' | 'left', value: unknown) {
+export function storeForTab(key: 'map' | 'left' | 'panel', value: unknown) {
   try {
     sessionStorage.setItem(PREFIX + key, JSON.stringify(value))
   } catch {
@@ -32,7 +39,7 @@ export function storeForTab(key: 'map' | 'left', value: unknown) {
   }
 }
 
-export function recallForTab(key: 'map' | 'left'): unknown {
+export function recallForTab(key: 'map' | 'left' | 'panel'): unknown {
   try {
     return JSON.parse(sessionStorage.getItem(PREFIX + key) ?? 'null')
   } catch {

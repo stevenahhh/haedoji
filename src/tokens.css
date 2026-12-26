@@ -15,15 +15,20 @@
   --edge: #82828a;
   --control-edge: transparent;
   --accent: #0066cc;
+  /* Small blue text needs more contrast than a sign or a ring. */
+  --accent-text: #004f9e;
   --accent-fill: #0066cc;
   --on-accent: #ffffff;
   --tint: rgb(0 102 204 / 0.12);
   --tint-hover: rgb(0 102 204 / 0.2);
+  --tint-pressed: rgb(0 102 204 / 0.32);
   --failure: #b3261e;
   --sun: #c55300;
   --on-sun: #ffffff;
   --terrain: #59616b;
+  --sun-group: #8f3c00;
   --spot-quiet: #9c653b;
+  --spot-quiet-group: #6f4527;
   --on-spot-quiet: #ffffff;
   --point: #ffffff;
   --point-ring: #1d1d1f;
@@ -40,7 +45,6 @@
   --radius-panel: 26px;
   --radius-field: 12px;
   --radius-control: 100px;
-  --sheet: 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --change: 200ms ease-out;
 }
 
@@ -64,13 +68,16 @@
     --separator: rgb(235 235 245 / 0.18);
     --edge: #8e8e96;
     --accent: #5cb8ff;
+    --accent-text: #5cb8ff;
     --accent-fill: #0a6fd6;
     --tint: rgb(92 184 255 / 0.2);
     --tint-hover: rgb(92 184 255 / 0.3);
+    --tint-pressed: rgb(92 184 255 / 0.42);
     --failure: #ff8f88;
     --sun: #ffa056;
     --on-sun: #1d1d1f;
     --terrain: #b4bcc6;
+    --sun-group: #ffa056;
     --spot-quiet: #8f5c38;
     --map-ground: #0c0c0c;
     --map-halo: #1d1d1f;
@@ -97,9 +104,13 @@
     --fill-hover: rgb(118 118 128 / 0.32);
     --fill-pressed: rgb(118 118 128 / 0.44);
     --accent: #004c99;
+    --accent-text: #003d7a;
     --accent-fill: #004c99;
     --failure: #8f1a13;
     --sun: #9a3f00;
+    --sun-group: #7a3200;
+    --spot-quiet: #6f4527;
+    --spot-quiet-group: #57351d;
     --terrain: #3f464e;
   }
 }
@@ -111,9 +122,13 @@
     --fill-hover: rgb(118 118 128 / 0.55);
     --fill-pressed: rgb(118 118 128 / 0.7);
     --accent: #8fd0ff;
+    --accent-text: #8fd0ff;
     --accent-fill: #0058b0;
     --failure: #ffb4ae;
     --sun: #ffbd87;
+    --sun-group: #ffbd87;
+    --spot-quiet: #7a4c2c;
+    --spot-quiet-group: #6f4527;
     --terrain: #d5dae0;
   }
 }

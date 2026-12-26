@@ -23,6 +23,7 @@
 
 <div
   class="area"
+  data-map-status
   style:top="{padding.top}px"
   style:right="{padding.right}px"
   style:bottom="{padding.bottom}px"
@@ -30,8 +31,8 @@
 >
   {#if failure}
     <div class="card glass" role="alert">
-      <p>지도를 불러오지 못했습니다. {CAUSES[failure]}.</p>
-      <p class="footnote">목록과 검색은 그대로 쓸 수 있습니다.</p>
+      <p>지도를 불러오지&nbsp;못했습니다. {CAUSES[failure]}.</p>
+      <p class="footnote">목록과 검색은 그대로 쓸&nbsp;수&nbsp;있습니다.</p>
       {#if failure !== 'graphics'}
         <button
           class="button button--prominent"
@@ -43,10 +44,10 @@
       {/if}
     </div>
   {:else if loading}
-    <p class="card glass card--late" role="status"><Spinner />지도를 불러오고 있습니다</p>
+    <p class="card glass card--late" role="status"><Spinner />지도를 불러오고&nbsp;있습니다</p>
   {:else if tilesFailed}
     <div class="card card--low glass" role="alert">
-      <p>지도 일부를 불러오지 못했습니다.</p>
+      <p>지도 일부를 불러오지&nbsp;못했습니다.</p>
       <button class="button" onclick={onretry}>다시 시도</button>
     </div>
   {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import Cloud from '@lucide/svelte/icons/cloud'
   import Trees from '@lucide/svelte/icons/trees'
   import Waves from '@lucide/svelte/icons/waves'
@@ -21,7 +22,7 @@
   const isAboveClouds = $derived(terrain.ground >= SUMMIT_M && outlook !== 'clear')
   const OUTLOOKS = [
     ['clear', '구름이 적을 때'],
-    ['gaps', '군데군데 있을 때'],
+    ['gaps', '군데군데\u00a0있을 때'],
     ['cloudy', '많을 때'],
   ] as const
 </script>
@@ -33,10 +34,10 @@
       <Cloud size="1.2em" />
       <div>
         <p>{skyReason(estimate, outlook)}</p>
-        {#if isVeiled}<p class="footnote">높은 구름도 예보되어 해가 흐리게 보일 수 있습니다.</p>{/if}
+        {#if isVeiled}<p class="footnote">높은 구름도 예보되어 해가 흐리게 보일&nbsp;수&nbsp;있습니다.</p>{/if}
         {#if isAboveClouds}<p class="footnote">높은 산에서는 구름 위로 해가 보이기도 합니다.</p>{/if}
         <details>
-          <summary class="footnote">예보 자세히</summary>
+          <summary class="footnote"><ChevronRight size="1.1em" />예보 자세히</summary>
           <table class="footnote">
             <thead><tr><th>예보 기관</th><th>낮은 구름</th><th>중간 구름</th></tr></thead>
             <tbody>
@@ -46,7 +47,7 @@
             </tbody>
           </table>
           <p class="footnote">
-            정동진과 성산의 겨울 아침에 몇 시간 전 예보로 시험한 결과입니다. 며칠 전 예보는 이보다 덜 맞습니다.
+            정동진과 성산의 겨울 아침에 몇 시간 전 예보로 시험한 결과입니다. 며칠 전 예보는 이보다 덜&nbsp;맞습니다.
           </p>
           <ul class="tested footnote">
             {#each OUTLOOKS as [key, label] (key)}
@@ -69,8 +70,8 @@
   <li>
     <Trees size="1.2em" />
     <div>
-      <p>현장에서 {direction(terrain.azimuth)}이 트여 있는지 확인하세요</p>
-      <p class="footnote">{caution ?? '건물과 나무가 해를 막을 수 있습니다.'}</p>
+      <p>현장에서 {direction(terrain.azimuth)}이 트여&nbsp;있는지 확인하세요</p>
+      <p class="footnote">{caution ?? '건물과 나무가 해를 막을\u00a0수\u00a0있습니다.'}</p>
     </div>
   </li>
 </ul>
@@ -99,9 +100,29 @@
     display: flex;
     align-items: center;
     min-height: 44px;
+    gap: 4px;
+    width: fit-content;
+    margin-left: -8px;
+    padding: 0 12px 0 8px;
+    border-radius: var(--radius-control);
+    font-weight: 600;
     cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+  }
+
+  summary:hover {
+    background: var(--fill-hover);
+  }
+
+  summary:active {
+    background: var(--fill-pressed);
+  }
+
+  summary :global(svg) {
+    transition: rotate 120ms ease-out;
+  }
+
+  details[open] summary :global(svg) {
+    rotate: 90deg;
   }
 
   table {

@@ -1,11 +1,14 @@
 import { expect, test } from 'vitest'
-import { bestFirst } from './compare'
+import { bestFirst, isBest } from './compare'
 import type { Headline } from './estimate.svelte'
 import { keepable } from './storage'
 
-const estimate = (headline: Headline, clearTime: number | null) => ({
+type Ranked = Parameters<typeof bestFirst>[0][number]
+
+const estimate = (headline: Headline, clearTime: number | null, low: number[] = [0, 0, 0]) => ({
   headline,
-  terrain: { clearTime } as Parameters<typeof bestFirst>[0][number]['terrain'],
+  terrain: { clearTime } as Ranked['terrain'],
+  clouds: { models: low.map((value) => ({ low: value, mid: 0 })) } as Ranked['clouds'],
 })
 
 test('the outlook comes before the time, and a hidden sun comes last', () => {
@@ -23,6 +26,14 @@ test('the outlook comes before the time, and a hidden sun comes last', () => {
     late,
     blocked,
   ])
+})
+
+test('a place whose forecasts disagree is never the best, however early its sun', () => {
+  const split = estimate('clear', 0, [0, 60, 20])
+  const agreed = estimate('clear', 480_000)
+  expect(bestFirst([split, agreed])).toEqual([agreed, split])
+  expect(isBest([agreed, split])).toBe(true)
+  expect(isBest([split, estimate('gaps', 0)])).toBe(false)
 })
 
 test('a located point is kept with about 100 metres, any other point as it was chosen', () => {

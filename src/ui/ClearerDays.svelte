@@ -1,6 +1,11 @@
 <script lang="ts">
-  import { tick } from 'svelte'
+  import Check from '@lucide/svelte/icons/check'
+  import Cloud from '@lucide/svelte/icons/cloud'
+  import CloudOff from '@lucide/svelte/icons/cloud-off'
+  import CloudSun from '@lucide/svelte/icons/cloud-sun'
+  import Sun from '@lucide/svelte/icons/sun'
   import { app } from '../app.svelte'
+  import { focusAfter } from '../focus'
   import type { SkyOutlook } from '../core/verdict'
   import type { Estimate } from '../estimate.svelte'
   import { clock, dayLabel, moment } from '../format'
@@ -15,16 +20,22 @@
     cloudy: '구름 많음',
     unknown: '예보 없음',
   }
+  const ICONS: Record<SkyOutlook, typeof Sun> = { clear: Sun, gaps: CloudSun, cloudy: Cloud, unknown: CloudOff }
   const mornings = $derived(estimate.mornings)
   const known = $derived(mornings !== null && typeof mornings === 'object' ? mornings : null)
   const cause = $derived(typeof mornings === 'string' && mornings !== 'pending' ? mornings : null)
   const isPending = $derived(mornings === 'pending')
-  const days = $derived(known?.list.filter(({ day }) => day >= app.firstDay) ?? [])
+  const days = $derived(
+    (known?.list ?? [])
+      .filter(({ day }) => day >= app.firstDay)
+      .map((morning) => ({ ...morning, Sky: ICONS[morning.outlook] })),
+  )
+
   async function find() {
     if (isPending) return
-    await estimate.findClearerDays(app.firstDay)
-    await tick()
-    document.querySelector<HTMLElement>('[data-days] .row')?.focus()
+    await focusAfter(estimate.findClearerDays(app.firstDay), () =>
+      document.querySelector<HTMLElement>('[data-days] .row'),
+    )
   }
 </script>
 
@@ -38,23 +49,24 @@
     {#if known}
       <h2 class="heading">날짜별 구름 예보</h2>
     {:else if cause}
-      <p class="message">날짜별 예보를 받지 못했습니다. {CAUSES[cause]}.</p>
+      <p class="message">날짜별 예보를 받지&nbsp;못했습니다. {CAUSES[cause]}.</p>
     {/if}
   </div>
   {#if known}
     <ul>
-      {#each days as { day, clearTime, outlook } (day)}
+      {#each days as { day, clearTime, outlook, Sky } (day)}
         <li>
           <button
             class="row"
             aria-current={day === estimate.day ? 'date' : undefined}
             onclick={() => app.setDay(day)}
           >
-            <span class={['mark', outlook === 'clear' && 'mark--clear']} aria-hidden="true"></span>
+            <Sky size="1.2em" class={outlook === 'clear' ? 'tone-sun' : 'tone-quiet'} />
             <span class="day">
               <span class="row__title">{dayLabel(day)}</span>
               <span class="footnote">{WORDS[outlook]}, 약 {clock(clearTime)}</span>
             </span>
+            {#if day === estimate.day}<Check size="1.2em" strokeWidth={3} />{/if}
           </button>
         </li>
       {/each}
@@ -72,24 +84,16 @@
     width: 100%;
   }
 
-  .mark {
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--edge);
-    border-radius: 50%;
-  }
-
-  .mark--clear {
-    border-color: var(--sun);
-    background: var(--sun);
-  }
-
   .day {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
     gap: 0 12px;
+  }
+
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
   [aria-current='date'] {

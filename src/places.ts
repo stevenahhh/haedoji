@@ -31,7 +31,7 @@ export const SPOTS = (spots as Spot[]).map((spot) => ({
     spot.region,
     KINDS[spot.kind],
     spot.approximate && '대략적인 위치',
-    spot.nameOnly && '해돋이 기록 미확인',
+    spot.nameOnly && '이름으로 짐작',
   ]
     .filter(Boolean)
     .join(' · '),

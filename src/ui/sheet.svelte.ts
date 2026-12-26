@@ -21,6 +21,20 @@ export function middleHeight(windowHeight: number, head: number, view: string, f
   return Math.round(Math.max(windowHeight * HALF_SHARE, list, marked))
 }
 
+/** The small size ends just below the part of the head that is marked as its core. */
+export function peekHeight(head: HTMLElement, sheet: HTMLElement): number | null {
+  const core = head.querySelector('[data-peek]')
+  if (!core) return null
+  const bottom = core.getBoundingClientRect().bottom - head.getBoundingClientRect().top
+  return Math.round(bottom + 22 + parseFloat(getComputedStyle(sheet).paddingBottom))
+}
+
+export const stopBeside = (stop: Stop, direction: -1 | 1) =>
+  STOPS[Math.min(STOPS.length - 1, Math.max(0, STOPS.indexOf(stop) + direction))]
+
+export const nearestStop = (stops: Record<Stop, number>, height: number) =>
+  STOPS.reduce((a, b) => (Math.abs(stops[a] - height) <= Math.abs(stops[b] - height) ? a : b))
+
 /** Reports how much of the content has to show so that what is marked with data-fit is whole. */
 export function followFit(content: HTMLElement, report: (height: number) => void) {
   const target = content.querySelector('[data-fit]')
@@ -33,6 +47,50 @@ export function followFit(content: HTMLElement, report: (height: number) => void
   return () => observer.disconnect()
 }
 
+/** After a reload the content arrives bit by bit; the reader returns to the place once it is there. */
+export function scrollWhenTall(scroller: HTMLElement, top: number) {
+  if (!top) return
+  const stop = new AbortController()
+  const observer = new ResizeObserver(() => {
+    scroller.scrollTop = top
+    if (Math.abs(scroller.scrollTop - top) < 1) stop.abort()
+  })
+  stop.signal.addEventListener('abort', () => observer.disconnect())
+  for (const child of scroller.children) observer.observe(child)
+  for (const type of ['wheel', 'pointerdown', 'keydown']) {
+    scroller.addEventListener(type, () => stop.abort(), { signal: stop.signal, passive: true })
+  }
+}
+
+export const SLIDE = { duration: 320, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+
+/** How much of the sheet is on the screen at this moment. */
+export const visibleHeight = (sheet: HTMLElement) => innerHeight - sheet.getBoundingClientRect().top
+
+/** Moves the sheet between two sizes by its position alone, so its content is laid out only once. */
+export class SheetSlide {
+  /** Height of the box on the way, or null at rest. */
+  box = $state<number | null>(null)
+  #motion: Animation | null = null
+
+  run(sheet: HTMLElement, from: number, to: number) {
+    const box = Math.max(from, to)
+    const at = (height: number) => ({ transform: `translateY(${box - height}px)` })
+    this.#motion?.cancel()
+    const motion = sheet.animate([at(from), at(to)], SLIDE)
+    const end = () => {
+      if (this.#motion === motion) this.box = null
+    }
+    motion.onfinish = end
+    motion.oncancel = end
+    this.#motion = motion
+    this.box = box
+  }
+}
+
+/** Null keeps the size that was chosen before. */
+type Direction = -1 | 0 | 1 | null
+
 /** Longer ago than this, the last movement says nothing about the speed at the end. */
 const REST_MS = 80
 
@@ -44,11 +102,11 @@ export class SheetDrag {
   #speed = 0
   #hasMoved = false
   readonly #element: () => HTMLElement | undefined
-  readonly #settle: (height: number, direction: -1 | 0 | 1) => void
+  readonly #settle: (height: number, direction: Direction) => void
 
   constructor(
     element: () => HTMLElement | undefined,
-    settle: (height: number, direction: -1 | 0 | 1) => void,
+    settle: (height: number, direction: Direction) => void,
   ) {
     this.#element = element
     this.#settle = settle
@@ -57,8 +115,10 @@ export class SheetDrag {
   /** A sheet that is still moving stops under the finger. */
   begin({ target, clientY, timeStamp }: PointerEvent, sheet: HTMLElement) {
     if ((target as HTMLElement).closest('input, select')) return
-    const { height } = sheet.getBoundingClientRect()
-    if (sheet.getAnimations().length) this.height = height
+    const height = visibleHeight(sheet)
+    const moving = sheet.getAnimations()
+    if (moving.length) this.height = height
+    for (const motion of moving) motion.cancel()
     this.#start = { y: clientY, height }
     this.#last = { y: clientY, at: timeStamp }
     this.#speed = 0
@@ -82,7 +142,7 @@ export class SheetDrag {
       const isFlick = timeStamp - this.#last.at < REST_MS && Math.abs(this.#speed) > FLICK_PX_PER_MS
       this.#settle(this.height, isFlick ? (this.#speed > 0 ? -1 : 1) : 0)
       this.#swallowClick()
-    }
+    } else if (this.height !== null) this.#settle(this.height, null)
     this.cancel()
   }
 

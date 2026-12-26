@@ -3,7 +3,7 @@
   import X from '@lucide/svelte/icons/x'
   import type { Tab } from '../address'
   import { app, MAX_COMPARED } from '../app.svelte'
-    import { finder } from '../finder.svelte'
+  import { finder } from '../finder.svelte'
   import Filter from './Filter.svelte'
 
   let { narrow }: { narrow: boolean } = $props()
@@ -19,9 +19,23 @@
     return app.listing.tab === 'compare' ? '지점 비교' : '해돋이가 보일까요?'
   })
 
+  const isSearching = $derived(finder.focused || app.listing.query !== '')
+  const hint = $derived.by(() => {
+    if (isSearching) return '검색어는 Photon, OpenStreetMap에\u00a0보냅니다'
+    return app.hasMap ? '지도를 눌러 골라도\u00a0됩니다' : '이름이나 주소로 찾습니다'
+  })
+
   function submit(event: SubmitEvent) {
     event.preventDefault()
     void finder.searchNow()
+  }
+
+  /** New results start at their top; with large text the field moves up to leave room for them. */
+  function showResults() {
+    const { scroller } = app
+    if (!scroller) return
+    const above = scroller.contains(field) ? field.getBoundingClientRect().top - scroller.getBoundingClientRect().top : 0
+    scroller.scrollTop = above ? scroller.scrollTop + above - 12 : 0
   }
 
   function clear() {
@@ -32,8 +46,11 @@
 
 <h1 class="title" tabindex="-1" data-view-title>{title}</h1>
 <form role="search" onsubmit={submit}>
-  <p class="footnote"><label for="find">지점 찾기</label> <span id="find-hint">지도를 눌러 골라도 됩니다</span></p>
-  <div class="field" data-peek>
+  <p class="footnote">
+    <label for="find" class={isSearching ? 'visually-hidden' : undefined}>지점 찾기</label>
+    <span id="find-hint">{hint}</span>
+  </p>
+  <div class="field">
     <Search size="1.2em" />
     <input
       id="find"
@@ -47,6 +64,7 @@
       onfocus={() => (finder.focused = true)}
       oninput={() => {
         app.listing.all = false
+        showResults()
         if (app.listing.tab !== 'spots') app.listing.tab = 'spots'
       }}
     />
@@ -58,7 +76,7 @@
   </div>
 </form>
 
-<div class="segments" role="group" aria-label="목록" data-below-peek>
+<div class="segments" role="group" aria-label="목록" data-peek>
   {#each TABS as { key, label } (key)}
     <button aria-pressed={app.listing.tab === key} onclick={() => app.show(key)}>
       {label}{#if key === 'compare'}<span class="count">{app.comparison.places.length}/{MAX_COMPARED}</span>{/if}
@@ -130,7 +148,6 @@
     margin-left: 0.3em;
     white-space: nowrap;
     font-weight: 400;
-    color: var(--text-2);
   }
 
 </style>

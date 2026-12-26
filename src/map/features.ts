@@ -5,7 +5,7 @@ import { distanceBetween } from '../core/korea'
 import type { Estimate } from '../estimate.svelte'
 import { distance } from '../format'
 import { samePlace, SPOTS, type Place, type Spot } from '../places'
-import { inShort } from '../ui/words'
+import { inShort, sunriseTime } from '../ui/words'
 import { VECTOR_SOURCE } from './style'
 
 const PATH_M = 250_000
@@ -88,11 +88,12 @@ export const markFeatures = (
         place: estimate.place,
         type: 'compared',
         name: `${estimate.place.name}\n${inShort(estimate)}`,
+        brief: [estimate.place.name, sunriseTime(estimate)].filter(Boolean).join(' '),
       })),
       ...others.map((place) => ({ place, type: 'found', name: place.name })),
-    ].map(({ place, type, name }) => ({
+    ].map(({ place, type, name, ...rest }) => ({
       type: 'Feature',
-      properties: { type, name },
+      properties: { type, name, brief: name, ...rest, place: JSON.stringify(place) },
       geometry: { type: 'Point', coordinates: [place.lon, place.lat] },
     })),
   }

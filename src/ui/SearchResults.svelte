@@ -26,7 +26,7 @@
   const similar = $derived(isDone && !total && !elsewhere ? similarSpots(query) : [])
   const spoken = $derived.by(() => {
     if (finder.searching) return ''
-    if (finder.failure) return `명소 ${spots.length}곳. 지명과 주소는 찾지 못했습니다. ${CAUSES[finder.failure]}.`
+    if (finder.failure) return `명소 ${spots.length}곳. 지명과 주소는 찾지\u00a0못했습니다. ${CAUSES[finder.failure]}.`
     return `결과 ${total}건`
   })
 
@@ -46,9 +46,6 @@
 <h2 class={total ? 'visually-hidden' : 'heading'}>찾은 결과</h2>
 <p class="visually-hidden" aria-live="polite">{spoken}</p>
 
-<p class="footnote">
-  검색어는 장소 검색 서비스 Photon으로 전송되고, 키보드의 검색 키를 누르면 OpenStreetMap에도 전송됩니다.
-</p>
 <div data-results>
   {#if saved.length}
     <h3>저장한 지점</h3>
@@ -79,9 +76,9 @@
   {/if}
 
   {#if finder.searching}
-    <p class="message wait"><Spinner />지명과 주소를 찾고 있습니다</p>
+    <p class="message wait"><Spinner />지명과 주소를 찾고&nbsp;있습니다</p>
   {:else if finder.failure}
-    <p class="message" tabindex="-1">지명과 주소를 찾지 못했습니다. {CAUSES[finder.failure]}.</p>
+    <p class="message" tabindex="-1">지명과 주소를 찾지&nbsp;못했습니다. {CAUSES[finder.failure]}.</p>
     <div class="choices">
       <button class="button" onclick={() => finder.searchNow()}>다시 찾기</button>
       <button class="button" onclick={showList}>명소 목록 보기</button>
@@ -89,10 +86,10 @@
   {:else if settled(query).length < MIN_LETTERS}
     <p class="message">두 글자부터 지명과 주소도 찾습니다.</p>
   {:else if !total && elsewhere}
-    <p class="message" tabindex="-1">고른 지역과 종류에는 없지만 전국에는 “{query.trim()}” 명소가 {elsewhere}곳 있습니다.</p>
+    <p class="message" tabindex="-1">고른 지역과 종류에는 없지만 전국에는 “{query.trim()}” 명소가 {elsewhere}곳&nbsp;있습니다.</p>
     <button class="button" onclick={() => app.widen()}>전국에서 보기</button>
   {:else if !total}
-    <p class="message" tabindex="-1">“{query.trim()}” 결과가 없습니다.</p>
+    <p class="message" tabindex="-1">“{query.trim()}” 결과가&nbsp;없습니다.</p>
     {#if similar.length}
       <h3>혹시 이곳인가요?</h3>
       <ul>
@@ -103,17 +100,18 @@
   {/if}
 </div>
 <p class="footnote source">
-  최근에 찾은 지점은 이 브라우저에만 저장합니다.
+  지명과 주소를 찾으려고 검색어를 Photon에&nbsp;보냅니다. 엔터나 검색 키, 다시 찾기를 누르면 OpenStreetMap에도&nbsp;보냅니다.
+  최근에 찾은 지점은 이 브라우저에만&nbsp;저장합니다.
 </p>
 
 <style>
   .heading {
-    margin-top: 8px;
+    margin-top: 20px;
   }
 
   h3 {
     margin: 20px 0 6px;
-    font-size: 1.3125rem;
+    font-size: 1.328rem;
     font-weight: 700;
     line-height: 1.35;
   }

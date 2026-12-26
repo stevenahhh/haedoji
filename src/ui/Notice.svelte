@@ -12,8 +12,11 @@
 <div class="area" role="status" style:top={bottom === null ? `${top}px` : null}
   style:bottom={bottom === null ? null : `${bottom}px`}>
   {#if notice}
-    <div class={['notice glass', notice.action && 'notice--action']} in:fade={{ duration: 200 }}>
-      <p>{notice.text}</p>
+    <div class={['notice glass', notice.action && 'notice--action']} transition:fade={{ duration: 200 }}>
+      <p>
+        {notice.text}
+        {#if app.notices.steps > 1}<span class="footnote">되돌릴&nbsp;수&nbsp;있는 일 {app.notices.steps}개</span>{/if}
+      </p>
       {#if notice.action}
         <button class="button" onclick={() => app.notices.act()}>{notice.action.label}</button>
       {/if}

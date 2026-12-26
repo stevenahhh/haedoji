@@ -9,10 +9,10 @@ interface Pixel {
   y: number
 }
 
-const SPOT_LAYERS = ['spot-groups', 'spots', 'spot-kinds', 'spot-names']
+const SPOT_LAYERS = ['marks', 'spot-groups', 'spots', 'spot-kinds', 'spot-names']
 /** As long as the systems wait for the second press of a double click or a double tap. */
 const TWO_PRESSES_MS = { mouse: 500, touch: 400 }
-const SAME_PLACE_PX = 24
+const SAME_PLACE_PX = { mouse: 8, touch: 30 }
 const HIT_PX = 14
 /** Close to its size, because between the dots a press chooses any other point. */
 const DOT_HIT_PX = 5
@@ -26,7 +26,8 @@ export class MapPointer {
   pressed = $state.raw<Pixel | null>(null)
   hovered = $state.raw<(Pixel & { name: string }) | null>(null)
   #marked: { id: string | number; state: 'hover' | 'pressed' }[] = []
-  #choice: { at: Pixel; timer: ReturnType<typeof setTimeout> } | null = null
+  #choice: ReturnType<typeof setTimeout> | undefined
+  #last: { at: Pixel; time: number } | null = null
   readonly #map: MapLibre
   readonly #openGroup: (center: [number, number], zoom: number) => void
 
@@ -36,15 +37,17 @@ export class MapPointer {
     map.on('move', () => (this.hovered = null))
     /** A double tap reaches the map as a zoom and not as a second click. */
     map.on('zoomstart', ({ originalEvent }) => {
-      if (/^(touch|dblclick)/.test(originalEvent?.type ?? '')) this.#forget()
+      if (!/^(touch|dblclick)/.test(originalEvent?.type ?? '')) return
+      this.#forget()
+      if (this.#last) this.#last.time = originalEvent!.timeStamp
     })
     map.on('mousemove', ({ point }) => this.#hover(this.#spotAt(point), point))
     map.on('mouseout', () => this.#hover(undefined))
     map.on('mousedown', ({ point }) => this.#mark('pressed', this.#spotAt(point)))
     map.on('mouseup', () => this.#mark('pressed'))
     map.on('click', ({ point, lngLat, originalEvent }) => {
-      const isMouse = (originalEvent as PointerEvent).pointerType === 'mouse'
-      this.#select(point, { lat: lngLat.lat, lon: lngLat.lng }, isMouse ? 'mouse' : 'touch')
+      const by = (originalEvent as PointerEvent).pointerType === 'mouse' ? 'mouse' : 'touch'
+      this.#select(point, { lat: lngLat.lat, lon: lngLat.lng }, by, originalEvent.timeStamp)
     })
   }
 
@@ -79,37 +82,40 @@ export class MapPointer {
   #hover(feature?: MapGeoJSONFeature, at?: Pixel) {
     this.#map.getCanvas().style.cursor = feature ? 'pointer' : 'crosshair'
     this.#mark('hover', feature)
-    const name = feature?.properties.name
+    const name = feature?.source === 'marks' ? undefined : feature?.properties.name
     const isUnnamed = this.#map.getZoom() < NAMES_FROM_ZOOM
     this.hovered = name && at && isUnnamed ? { x: at.x, y: at.y, name } : null
   }
 
-  /** A second press within the pause is a zoom, so the choice waits while its mark already shows. */
-  #select(at: Pixel, chosen: Point, by: 'mouse' | 'touch') {
-    const before = this.#choice?.at
+  /** A further press within the pause is a zoom, so the choice waits while its mark already shows. */
+  #select(at: Pixel, chosen: Point, by: 'mouse' | 'touch', time: number) {
+    const before = this.#last
+    this.#last = { at, time }
     this.#forget()
-    if (before && Math.hypot(before.x - at.x, before.y - at.y) < SAME_PLACE_PX) return
+    const isSamePlace = before && Math.hypot(before.at.x - at.x, before.at.y - at.y) < SAME_PLACE_PX[by]
+    if (isSamePlace && time - before.time < TWO_PRESSES_MS[by]) return
     const hit = this.#spotAt(at)
-    this.pressed = hit ? null : at
-    const timer = setTimeout(() => {
-      this.#choice = null
-      this.pressed = null
+    const view = app.arrival
+    if (hit?.source === 'spots') this.#mark('pressed', hit)
+    else this.pressed = at
+    this.#choice = setTimeout(() => {
+      this.#forget()
+      if (app.arrival !== view) return
       if (hit) void this.#open(hit)
       else app.chooseOnMap(chosen)
     }, TWO_PRESSES_MS[by])
-    this.#choice = { at, timer }
   }
 
   #forget() {
-    clearTimeout(this.#choice?.timer)
-    this.#choice = null
+    clearTimeout(this.#choice)
     this.pressed = null
+    this.#mark('pressed')
   }
 
-  async #open({ properties, geometry }: MapGeoJSONFeature) {
-    const { index, cluster_id: group } = properties
-    if (group === undefined) return app.choose(SPOTS[index])
-    const zoom = await this.#map.getSource<GeoJSONSource>('spots')!.getClusterExpansionZoom(group)
+  async #open({ properties, geometry, source }: MapGeoJSONFeature) {
+    const { index, cluster_id: group, place } = properties
+    if (group === undefined) return app.choose(place ? JSON.parse(place) : SPOTS[index])
+    const zoom = await this.#map.getSource<GeoJSONSource>(source)!.getClusterExpansionZoom(group)
     this.#openGroup(centerOfPoint(geometry), zoom)
   }
 }

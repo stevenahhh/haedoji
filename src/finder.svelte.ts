@@ -1,5 +1,6 @@
 import { app } from './app.svelte'
 import { causeOf, type Cause } from './estimate.svelte'
+import { focusAfter } from './focus'
 import { settled, type Place } from './places'
 import { searchOnRequest, searchPlaces } from './search'
 
@@ -32,13 +33,18 @@ class Finder {
   async searchNow() {
     this.follow(app.listing.query)
     if (this.#query.length < MIN_LETTERS || this.#asksAll) return
-    if (!this.found?.length) {
-      this.#stop()
-      this.searching = true
-      this.#asksAll = true
-      if (!(await this.#ask([searchPlaces, searchOnRequest]))) return
-    }
-    document.querySelector<HTMLElement>('[data-results] .row, [data-results] .message')?.focus()
+    let isCurrent = true
+    const answer = this.found?.length ? Promise.resolve(true) : this.#askAll()
+    await focusAfter(answer.then((done) => (isCurrent = done)), () =>
+      isCurrent ? document.querySelector<HTMLElement>('[data-results] .row, [data-results] .message') : null,
+    )
+  }
+
+  #askAll(): Promise<boolean> {
+    this.#stop()
+    this.searching = true
+    this.#asksAll = true
+    return this.#ask([searchPlaces, searchOnRequest])
   }
 
   /** Asks one source after the other until one knows the place. False when a newer request took over. */

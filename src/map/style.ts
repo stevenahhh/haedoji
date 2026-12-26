@@ -6,6 +6,7 @@ import type {
 } from 'maplibre-gl'
 import type { MapColors } from './colors'
 import { ownLayers } from './layers'
+import { spotDots } from './spotLayers'
 
 const NAME = ['coalesce', ['get', 'name:ko'], ['get', 'name']]
 const KOREAN = ['match', NAME, '조선민주주의인민공화국', '북한', NAME]
@@ -68,6 +69,7 @@ export async function loadStyle(isDark: boolean, c: MapColors, scale: number): P
     source: 'relief',
     paint: { 'hillshade-exaggeration': 0.25 },
   })
+  layers.splice(firstLabel + 1, 0, spotDots(c))
   layers.push(...ownLayers(c, scale))
 
   return {
@@ -86,7 +88,15 @@ export async function loadStyle(isDark: boolean, c: MapColors, scale: number): P
       'east-sea': { type: 'geojson', data: label('동해', 38.1, 130.6) },
       dokdo: { type: 'geojson', data: label('독도', 37.2421, 131.8647) },
       path: { type: 'geojson', data: EMPTY },
-      marks: { type: 'geojson', data: EMPTY },
+      covers: { type: 'geojson', data: EMPTY },
+      marks: {
+        type: 'geojson',
+        data: EMPTY,
+        cluster: true,
+        clusterRadius: 26 * scale,
+        clusterMaxZoom: 15,
+        clusterProperties: { names: [['concat', ['accumulated'], '\n', ['get', 'names']], ['get', 'brief']] },
+      },
       /** Every spot on its own, so the whole country shows even where the markers join in groups. */
       'spot-dots': { type: 'geojson', data: EMPTY },
       spots: { type: 'geojson', data: EMPTY, cluster: true, clusterRadius: 54 * scale, clusterMaxZoom: 13, generateId: true },

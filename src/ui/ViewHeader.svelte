@@ -34,6 +34,11 @@
     min-width: 0;
   }
 
+  /* The answer below is the largest text of this view. */
+  .title {
+    font-size: 1.328rem;
+  }
+
   p {
     user-select: text;
   }

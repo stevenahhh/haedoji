@@ -23,7 +23,7 @@ export const MAX_COMPARED = 4
 const MAX_RECENT = 5
 /** A position less certain than this may lie behind another ridge. */
 const PRECISE_M = 200
-const ONLY_KOREA = '국내 지점만 계산합니다. 한국 안에서 다시 골라 주세요.'
+const ONLY_KOREA = '국내 지점만 계산합니다. 한국 안에서 다시 골라\u00a0주세요.'
 
 class App {
   day = $state(nextSunriseDay(Date.now()))
@@ -34,11 +34,11 @@ class App {
   recent = $state.raw<Place[]>(recallPlaces('recent'))
   readonly notices = new Notices()
   readonly saved = new PlaceList(
-    { key: 'saved', cancelled: '저장을 취소했습니다.', limit: Infinity, newestFirst: true },
+    { key: 'saved', cancelled: '저장을 취소했습니다.', restored: '저장을 되돌렸습니다.', limit: Infinity, newestFirst: true },
     this.notices,
   )
   readonly comparison = new PlaceList(
-    { key: 'compared', cancelled: '비교를 취소했습니다.', limit: MAX_COMPARED, newestFirst: false },
+    { key: 'compared', cancelled: '비교를 취소했습니다.', restored: '비교를 되돌렸습니다.', limit: MAX_COMPARED, newestFirst: false },
     this.notices,
     () => history.replaceState(history.state, '', this.#hash),
   )
@@ -50,8 +50,14 @@ class App {
     first: true,
   })
   scroller: HTMLElement | null = null
+  /** False where the browser cannot draw the map, so nothing offers it. */
+  hasMap = $state(true)
+  /** How far the list below the head is scrolled, whether or not the head scrolls along. */
+  readTo = 0
   #entry: Entry = { id: 0, depth: 0, listing: EVERYTHING, scroll: 0, row: null }
   #left = new Map<number, Entry>()
+  /** Where each tab was left, so changing between them loses neither the place nor the search. */
+  #lists = new Map<Tab, Entry>()
 
   readonly firstDay = $derived(nextSunriseDay(time.now))
   readonly spots = $derived.by(() => {
@@ -146,8 +152,13 @@ class App {
   }
 
   forgetRecent() {
-    this.recent = []
-    store('recent', [])
+    const before = this.recent
+    const set = (places: Place[]) => {
+      this.recent = places
+      store('recent', places)
+    }
+    set([])
+    this.notices.tell('최근에 찾은 지점을 지웠습니다.', { label: '되돌리기', run: () => set(before), done: '최근에 찾은 지점을 되돌렸습니다.' })
   }
 
   /** The same search without region and kind. */
@@ -158,9 +169,7 @@ class App {
   show(tab: Tab) {
     if (tab === this.listing.tab && !this.current) return
     this.#leave(null)
-    this.current = null
-    this.listing = { ...this.listing, query: '', all: false, tab }
-    this.#enter()
+    this.#openList(tab)
   }
 
   back() {
@@ -171,8 +180,14 @@ class App {
   /** From a place straight to the list, however many places were opened on the way. */
   close() {
     this.#leave(null)
+    this.#openList(this.listing.tab)
+  }
+
+  #openList(tab: Tab) {
+    const kept = this.#lists.get(tab)
     this.current = null
-    this.#enter()
+    this.listing = kept ? { ...kept.listing } : { ...EVERYTHING, tab }
+    this.#enter(kept?.scroll, kept?.row)
   }
 
   setDay(day: string) {
@@ -210,9 +225,10 @@ class App {
 
   #remember(row = this.#entry.row): Entry {
     const listing = $state.snapshot(this.listing)
-    const entry = { ...this.#entry, listing, scroll: this.scroller?.scrollTop ?? 0, row }
+    const entry = { ...this.#entry, listing, scroll: this.readTo, row }
     entry.located = this.current?.place.located
     this.#left.set(entry.id, entry)
+    if (!this.current) this.#lists.set(listing.tab, entry)
     this.#entry = entry
     return entry
   }
@@ -225,14 +241,14 @@ class App {
     this.#write(this.#remember(row))
   }
 
-  #enter() {
+  #enter(scroll = 0, row: string | null = null) {
     const { id, depth } = this.#entry
     const newest = Math.max(id, ...this.#left.keys())
     const listing = $state.snapshot(this.listing)
     const located = this.current?.place.located
-    this.#entry = { id: newest + 1, depth: depth + 1, listing, scroll: 0, row: null, located }
+    this.#entry = { id: newest + 1, depth: depth + 1, listing, scroll, row, located }
     history.pushState(this.#entry, '', this.#hash)
-    this.arrival = { scroll: 0, row: null, first: false }
+    this.arrival = { scroll, row, first: false }
   }
 
   #restore(state: Entry | null, first: boolean) {
@@ -260,17 +276,13 @@ class App {
     else this.notices.tell(`${shortDay(day)}은 지났습니다. ${shortDay(this.day)} 해돋이를 보여 드립니다.`)
   }
 
-  /** A shared comparison replaces the own one, which the notice brings back. */
+  /** A shared comparison is only shown while the own one waits. */
   #receiveComparison(places: Place[]) {
     const own = this.comparison.places
     const keys = (list: Place[]) => list.map(pointKey).join()
     if (!places.length || keys(places) === keys(own)) return
-    if (!own.length) return void this.comparison.keep(places)
-    this.comparison.places = places
-    this.notices.tell('공유받은 목록입니다.', {
-      label: '내 목록 보기',
-      run: () => this.comparison.keep(own),
-    })
+    this.comparison.borrow(places)
+    if (!own.length) this.comparison.adopt()
   }
 }
 
