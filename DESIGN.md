@@ -28,17 +28,19 @@ All tokens live in `src/tokens.css`. The map reads them from there, so it has no
 | Hairline | --separator | rgb(60 60 67 / 0.18) | rgb(235 235 245 / 0.18) | --edge |
 | Edge of a control or a floating shape | --edge | #82828a | #8e8e96 | #5c5c63 / #b0b0b8 |
 | Accent | --accent | #0066cc | #5cb8ff | #004c99 / #8fd0ff |
+| Small text in the accent | --accent-text | #004f9e | #5cb8ff | #003d7a / #8fd0ff |
 | Accent fill, label on it | --accent-fill, --on-accent | #0066cc, #ffffff | #0a6fd6, #ffffff | #004c99 / #0058b0 |
-| Switched on, hover | --tint, --tint-hover | rgb(0 102 204 / 0.12, 0.2) | rgb(92 184 255 / 0.2, 0.3) | same |
+| Switched on, hover, pressed | --tint, --tint-hover, --tint-pressed | rgb(0 102 204 / 0.12, 0.2, 0.32) | rgb(92 184 255 / 0.2, 0.3, 0.42) | same |
 | Failure | --failure | #b3261e | #ff8f88 | #8f1a13 / #ffb4ae |
 | Sun, glyph on it | --sun, --on-sun | #c55300, #ffffff | #ffa056, #1d1d1f | #9a3f00 / #ffbd87 |
-| Spots behind a chosen point | --spot-quiet, --on-spot-quiet | #9c653b, #ffffff | #8f5c38, #ffffff | same |
+| Group of spots, whose small count needs a darker ground | --sun-group | #8f3c00 | #ffa056 | #7a3200 / #ffbd87 |
+| Spots behind a chosen point, a group of them, the count | --spot-quiet, --spot-quiet-group, --on-spot-quiet | #9c653b, #6f4527, #ffffff | #8f5c38, #6f4527, #ffffff | #6f4527, #57351d / #7a4c2c, #6f4527 |
 | Chosen point, disc and ring | --point, --point-ring | #ffffff, #1d1d1f | same | same |
 | Terrain in the chart | --terrain | #59616b | #b4bcc6 | #3f464e / #d5dae0 |
 | Ground and halo of the map | --map-ground, --map-halo | #f2f3f0, #ffffff | #0c0c0c, #1d1d1f | same |
 
 - Orange means the Sun, its light and the spots for watching it. A cloud, a mountain, waiting and a missing forecast are neutral, a failure has its own red.
-- Accent marks the main action, links and what is switched on. Every other control is neutral.
+- Accent marks the main action, links and what is switched on. Every other control is neutral, and so is a label such as 가장 좋음.
 - The chosen point is a white disc with a dark ring, on the map and in the chart.
 - Small text has at least 7:1, all other text 4.5:1, shapes that carry meaning 3:1.
 
@@ -48,15 +50,15 @@ System font on Apple devices, Pretendard elsewhere: `-apple-system, BlinkMacSyst
 
 | Level | Size | Weight | Line height | Usage |
 |---|---|---|---|---|
-| Answer | 1.75rem | 700 | 1.25 | The answer for the chosen point |
-| Title | 1.5rem | 700 | 1.3 | Name of the view |
-| Heading | 1.3125rem | 700 | 1.35 | Sections |
+| Answer | 1.66rem | 700 | 1.25 | The answer for the chosen point |
+| Title | 1.66rem | 700 | 1.3 | Name of the view |
+| Heading | 1.328rem | 700 | 1.35 | Sections, and the name of a place, because its answer is the largest text there |
 | Headline | 1.0625rem | 600 | 1.4 | Row titles, buttons, values |
 | Body | 1.0625rem | 400 | 1.5 | Text |
 | Footnote | 0.9375rem | 400 | 1.45 | Supporting text, chart labels |
 | Caption | 0.75rem | 600 | 1.15 | Label under a map button, map credits |
 
-Numbers are tabular everywhere. Korean wraps with `word-break: keep-all`; 볼 수, a time and a day are joined with no-break spaces.
+Numbers are tabular everywhere. Korean wraps with `word-break: keep-all`; 볼 수 있습니다, other verbs with the word before them, a time and a day are joined with no-break spaces. Each size above the body is 1.25 times the next smaller one.
 
 ### Words
 
@@ -74,7 +76,8 @@ Base 4 px: 4, 8, 12, 16, 20, 24, 32. Floating parts keep 12 px (`--inset`) from 
 Layout: whole app - controls float over one full-window map -> overlay-stack (https://github.com/changeroa/StyleGallery/blob/main/layout/patterns/overlay-exception/overlay-stack.md); scroll owner: `.panel__body`, or the whole panel when its head would take more than 60 percent; anti-patterns: a page that scrolls, panels stacked over the chosen point, a second scroll area inside the panel
 
 - Wide, 768 px and up: panel on the left, 380 px, below 1000 px 320 px. A button folds it away.
-- Narrow: the panel is a bottom sheet with three sizes. The small one ends just below the search field or the name, the middle one takes 56 percent, or for the comparison just as much as four places need up to 78 percent, the large one leaves the date bar free. At the large size the map controls and the credits leave as a group. The zoom buttons also leave when a sheet would cover a part of them.
+- Narrow: the panel is a bottom sheet with three sizes. The small one ends just below the tabs or the name, the middle one takes 56 percent, or for the comparison just as much as four places need up to 78 percent, the large one leaves the date bar free. At the large size the map controls and the credits leave as a group. The zoom buttons also leave when a sheet would cover a part of them. The credits stand at the lower left, away from the map controls.
+- Names on the map never run under a control or the sheet, and groups of spots give way to marks, the chosen point, the ridge with its label and the mark at the center (`map/space.ts`).
 - The head of the panel (title, search, tabs, filter, or the name of the place) stays while the body scrolls.
 - The camera fits what matters into the area that no control covers, beside or below the map controls, whichever shows more: all spots, a filtered list, the compared places, or the chosen point with its ridge.
 - Reading order: date, notice, panel, map controls, map.
@@ -93,20 +96,20 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | Outlook | `ui/Outlook` | Glyph, short answer, what makes it doubtful | waiting, known, failed |
 | Search results | `ui/SearchResults` | Saved points, spots, names and addresses, spots nearby | waiting, results, none with similar names, failed with the cause |
 | Saved list | `ui/SavedList` | Order, rows with time and outlook, remove | empty, waiting, known, failed or old with one retry (`ui/RetryAll`) |
-| Comparison | `ui/Compare` | Table: place, time, direction, best first and named; stacked rows when it is narrow | the same |
+| Comparison | `ui/Compare` | Table: place, time, direction. Best outlook first, then forecasts that agree, then the earliest Sun; stacked rows when it is narrow | the same, borrowed from a shared link until it is taken over |
 | Answer | `ui/PlaceView` | Answer, one lead sentence in every state so that nothing below moves, limits, time of the forecast, actions, next step, facts | waiting, known, failed |
 | Nearby, Clearer days | `ui/Nearby`, `ui/ClearerDays` | The next step after a bad answer | idle, counting with a stop, results, none, failed |
-| Reasons | `ui/Reasons` | Glyph, statement, detail with the numbers | - |
-| Ridge chart | `ui/RidgeChart` | Terrain along the direction of the Sun, blocked and free part of the light, axis, labels at the marks | light, held back, blocked |
-| Date control | `ui/DateControl` | Previous, day with the native picker, next, New Year | first day, New Year on |
-| Notice | `ui/Notice` | Sentence, one action, close; under the date bar on wide screens, above the sheet on phones | up to three steps back |
-| Spinner | `ui/Spinner` | Ring that appears after one second | turning, breathing with reduced motion |
+| Reasons | `ui/Reasons` | Glyph, statement, detail with the numbers behind a triangle | closed, open |
+| Ridge chart | `ui/RidgeChart` | Terrain along the direction of the Sun, blocked and free part of the light, axis with round distances, labels at the marks | light, held back, blocked |
+| Date control | `ui/DateControl` | Previous, day with the native picker, next, New Year as a switch that returns to the day before | first day, New Year on |
+| Notice | `ui/Notice` | Sentence, one action, close; under the date bar on wide screens, above the sheet on phones | with one step back or several, told with their number |
+| Spinner | `ui/Spinner` | Ring that appears after one second; a button keeps its glyph until then, and one that can be stopped gets a cross | turning, breathing with reduced motion |
 | Share | `ui/ShareButton` | System sheet, else clipboard, else the link as text | - |
-| Map controls | `map/MapControls` | Own location and center, zoom, as two named groups | busy, at the limit, covered |
-| Callout | `map/Callout` | Time, short answer, doubts, point that can be dragged | waiting, known, failed |
+| Map controls | `map/MapControls` | Own location, center, zoom, in three capsules | busy, at the limit, covered |
+| Callout | `map/Callout` | Time, short answer, doubts, point that can be dragged and moves the map at its edge | waiting, known, failed, dragged without an answer |
 | Spot marker | `map/spotLayers` | Orange disc; glyph for coast, mountain, island, inland from zoom 8; outlined when the position is approximate. Discs that would touch join in a group with a count, and up to zoom 12 every spot also has a small dot, so the map always shows all of them | hover, pressed, muted behind a chosen point |
-| Mark | `map/layers` | Dark disc with a name for saved, compared and suggested places; a name never covers another mark, it leaves when no side is free | - |
-| Map status | `map/MapStatus` | Loading, failed with the cause, parts missing, no graphics (without a retry) | - |
+| Mark | `map/layers` | Dark disc with a name for saved, compared and suggested places; a name never covers another mark, it leaves when no side is free. Marks that would touch join; up to three of them are still named | - |
+| Map status | `map/MapStatus` | Loading, failed with the cause, parts missing, no graphics (without a retry; the buttons and the hint for the map leave) | - |
 
 ### Main screen
 
@@ -117,7 +120,7 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 
 | State, and what decides it | The user sees | Next action | Must not show |
 |---|---|---|---|
-| Nothing chosen | All spots in list and map, a mark at the center | tap the map, search, pick a spot | an empty result |
+| Nothing chosen | All spots in list and map | tap the map, search, pick a spot | an empty result |
 | Terrain or forecast on its way | The rows of the result with 계산 중, a spinner after one second | read on, choose another point | an answer |
 | Failed, offline, busy, blocked by the browser | What failed and why; what is known stays | 다시 시도 | a sky answer |
 | Older forecast, new one failed; or terrain already decides | The answer, the time of its forecast and the cause | 새로 받기 | a failure in place of the answer |
@@ -128,14 +131,14 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | Blocked for 3 hours | 산에 막혀 보기 어렵습니다, no time | spots nearby | a time or a line to the Sun |
 | Outside South Korea | A notice, the view stays | choose again | an answer |
 
-A result belongs to the point and date that asked for it. A late answer for another point is dropped. A forecast older than one hour is read again when the page returns or stays open, for the place, the saved list or the comparison on screen. A position that is uncertain by more than 200 m counts as approximate.
+A result belongs to the point and date that asked for it. A late answer for another point is dropped. A forecast older than one hour is read again when the page returns or stays open, for the place, the saved list or the comparison on screen. A position that is uncertain by more than 200 m counts as approximate. A place whose forecasts disagree is never named the best.
 
 ## 6. Motion & Interaction
 
-- Press feedback in the same frame, on the map as well. The choice follows after 500 ms with a mouse and 400 ms by touch, because a second press at the same place is a zoom. A second press elsewhere replaces the first.
-- Views and callout fade in over 200 ms, the sheet moves 320 ms with `cubic-bezier(0.2, 0.8, 0.2, 1)` and can be caught at any time. With reduced motion the sheet fades and the camera jumps.
-- Going back returns to the earlier view with its filter, scroll position and focus. On a phone the filter for region and kind scrolls with the list, so the head leaves room for rows. A new view puts the focus on its title. When a pressed control goes away, the focus moves to the nearest one that is left (`src/focus.ts`).
-- Removing a saved or compared place can be taken back.
+- Press feedback in the same frame, on the map as well. The choice follows after 500 ms with a mouse and 400 ms by touch, because a second press at the same place is a zoom. A second press elsewhere replaces the first, and opening another view ends the waiting.
+- Views and callout fade in over 200 ms, the sheet moves 320 ms with `cubic-bezier(0.2, 0.8, 0.2, 1)`, by its position alone, and can be caught at any time. The panel of a wide window slides out and in along one path, and a notice leaves as it came. With reduced motion sheet and panel fade and the camera jumps.
+- Going back returns to the earlier view with its filter, scroll position and focus. Each tab keeps its place and its search. A reload keeps the size of the panel, the scroll position and the part of the map. On a phone the filter for region and kind scrolls with the list, so the head leaves room for rows. A new view puts the focus on its title. When a pressed control goes away, the focus moves to the nearest one that is left. A late result takes the focus, or the view, only while nobody has gone on to something else (`src/focus.ts`).
+- Every removal of a saved, compared or recent place can be taken back; the list shows the place that returned. Open tabs share the lists.
 
 ## 7. Depth & Surface
 
@@ -146,6 +149,6 @@ Radius: panel 26 px, field, tabs and rows 12 px, buttons and floating bars are c
 ## 8. Accessibility Constraints & Accepted Debt
 
 - WCAG 2.2 AA in both themes. Touch targets 44 px. Focus ring 3 px accent.
-- Every map action has another way: search, spot list, arrow keys and Enter on the map, 중앙 선택. A tapped point moves to the center, so the map can be moved without dragging.
+- Every map action has another way: search, spot list, arrow keys and Enter on the map, 중앙 선택. The center is always marked, because both act on it. A tapped point moves to the center, so the map can be moved without dragging.
 - `prefers-reduced-motion`, `prefers-reduced-transparency` and `prefers-contrast` are honored.
 - Accepted debt: speech of screen readers, real phones and daylight were not tested, only names, roles, focus and live regions in headless Chromium. A canonical address and an absolute share image need a public address first. Texts exist in Korean only.
