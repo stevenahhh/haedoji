@@ -1,15 +1,19 @@
 <script lang="ts">
   import { EARTH_RADIUS_M, REFRACTION_K } from '../core/geo'
   import type { TerrainSunrise } from '../core/terrain'
-  import { distance } from '../format'
+  import type { Estimate } from '../estimate.svelte'
+  import { dayLabel, direction, distance } from '../format'
 
-  let { terrain }: { terrain: TerrainSunrise } = $props()
+  let { estimate, terrain }: { estimate: Estimate; terrain: TerrainSunrise } = $props()
 
-  const WIDTH = 348
-  const HEIGHT = 140
-  const BASE = 116
-  const TOP = 26
-  const SUN_X = 326
+  const HEIGHT = 180
+  const BASE = 132
+  const TOP = 44
+  const SIDE = 12
+  let width = $state(348)
+
+  const isBlocked = $derived(terrain.clearTime === null)
+  const isHeldBack = $derived(isBlocked || (estimate.delay ?? 0) > 0)
 
   const chart = $derived.by(() => {
     const { ridge, profile } = terrain.horizon
@@ -24,46 +28,86 @@
         .map((sample) => ({ d: sample.distance, h: level(sample.height, sample.distance) })),
     ]
     const ridgeLevel = level(ridge.height, ridge.distance)
-    const sight = (d: number) => eye + ((ridgeLevel - eye) * d) / ridge.distance
-    const heights = [...points.map(({ h }) => h), sight(reach)]
+    const sunX = width - 34
+    const x = (d: number) => SIDE + (d / reach) * (width - SIDE)
+    const sight = (px: number) => eye + ((ridgeLevel - eye) * (px - SIDE)) / (x(ridge.distance) - SIDE)
+    const heights = [...points.map(({ h }) => h), isBlocked ? ridgeLevel : sight(sunX)]
     const low = Math.min(...heights)
     const span = Math.max(Math.max(...heights) - low, 60)
-    const x = (d: number) => (d / reach) * WIDTH
     const y = (h: number) => BASE - ((h - low) / span) * (BASE - TOP)
     const line = points.map(({ d, h }) => `${x(d).toFixed(1)},${y(h).toFixed(1)}`)
+    const end = x(points[points.length - 1].d).toFixed(1)
     return {
-      area: `M0,${HEIGHT} L${line.join(' L')} L${x(points[points.length - 1].d).toFixed(1)},${HEIGHT} Z`,
+      area: `M${SIDE},${BASE + 8} L${line.join(' L')} L${end},${BASE + 8} Z`,
       eyeY: y(eye),
-      sunY: y(sight((SUN_X / WIDTH) * reach)),
+      sunX,
+      sunY: isBlocked ? Math.min(BASE - 10, y(ridgeLevel) + 34) : y(sight(sunX)),
       ridgeX: x(ridge.distance),
       ridgeY: y(ridgeLevel),
+      ticks: [0, 0.5, 1].map((share) => ({
+        at: SIDE + share * (width - SIDE),
+        text: share ? distance(reach * share) : '0',
+        anchor: share === 0 ? 'start' : share === 1 ? 'end' : 'middle',
+      })),
     }
   })
 
   const ridge = $derived(terrain.horizon.ridge)
-  const target = $derived(
-    ridge.height > 0
-      ? `${distance(ridge.distance)} 앞 지형, 해발 ${Math.round(ridge.height)}m`
-      : `${distance(ridge.distance)} 앞 수평선`,
+  const ridgeLabel = $derived(ridge.height > 0 ? `해발 ${Math.round(ridge.height)}m` : '수평선')
+  const isNear = $derived(chart.ridgeX < 70)
+  const anchorAt = (x: number) => (x < 70 ? 'start' : x > width - 90 ? 'end' : 'middle')
+  const spoken = (metres: number) =>
+    metres < 1_000 ? `${Math.round(metres)}미터` : `${distance(metres).replace('km', '')}킬로미터`
+  const description = $derived(
+    [
+      `${estimate.place.name}, ${dayLabel(estimate.day)}, ${direction(terrain.azimuth)} ${Math.round(terrain.azimuth)}도 방향의 단면.`,
+      `이 지점은 해발 ${spoken(terrain.ground)}이고`,
+      ridge.height > 0
+        ? `${spoken(ridge.distance)} 앞에 해발 ${spoken(ridge.height)}인 산이 있습니다.`
+        : `${spoken(ridge.distance)} 앞 수평선까지 트여 있습니다.`,
+      isBlocked ? '해는 3시간 안에 산 위로 보이지 않습니다.' : '그 위로 해가 보입니다.',
+    ].join(' '),
   )
 </script>
 
-<figure>
-  <svg
-    viewBox="0 0 {WIDTH} {HEIGHT}"
-    role="img"
-    aria-label="해발 {Math.round(terrain.ground)}m인 이 지점에서 {target} 위로 해가 보이는 단면"
-  >
+<figure bind:clientWidth={width}>
+  <svg viewBox="0 0 {width} {HEIGHT}" height={HEIGHT} role="img" aria-label={description}>
     <path class="land" d={chart.area} />
-    <line class="sight" x1="0" y1={chart.eyeY} x2={SUN_X} y2={chart.sunY} />
-    <circle class="sun" cx={SUN_X} cy={chart.sunY} r="9" />
+    {#if isHeldBack}
+      <line class="blocked" x1={SIDE} y1={chart.eyeY} x2={chart.ridgeX} y2={chart.ridgeY} />
+    {/if}
+    {#if !isBlocked}
+      <line
+        class="sight"
+        x1={isHeldBack ? chart.ridgeX : SIDE}
+        y1={isHeldBack ? chart.ridgeY : chart.eyeY}
+        x2={chart.sunX}
+        y2={chart.sunY}
+      />
+    {/if}
+    <circle class={isBlocked ? 'sun sun--hidden' : 'sun'} cx={chart.sunX} cy={chart.sunY} r="9" />
+    <text x={chart.sunX} y={chart.sunY - 16} text-anchor="middle">{isBlocked ? '막힌 해' : '해'}</text>
     <circle class="mark" cx={chart.ridgeX} cy={chart.ridgeY} r="4" />
-    <circle class="here" cx="7" cy={chart.eyeY} r="6" />
+    <text
+      x={isNear ? chart.ridgeX + 8 : chart.ridgeX}
+      y={isNear ? chart.ridgeY + 24 : Math.max(14, chart.ridgeY - 12)}
+      text-anchor={anchorAt(chart.ridgeX)}
+    >
+      {ridgeLabel}
+    </text>
+    <circle class="here" cx={SIDE} cy={chart.eyeY} r="6" />
+    <text x={4} y={Math.min(BASE - 14, chart.eyeY - 14)} text-anchor="start">
+      여기
+    </text>
+    <line class="axis" x1={SIDE} y1={BASE + 8} x2={width} y2={BASE + 8} />
+    {#each chart.ticks as { at, text, anchor } (at)}
+      <line class="axis" x1={at} y1={BASE + 8} x2={at} y2={BASE + 13} />
+      <text class="tick" x={at} y={BASE + 30} text-anchor={anchor}>{text}</text>
+    {/each}
   </svg>
   <figcaption class="footnote">
-    <span>이 지점, 해발 {Math.round(terrain.ground)}m</span>
-    <span>{target}</span>
-    <span>높이는 실제보다 크게 그렸습니다.</span>
+    여기서 {direction(terrain.azimuth)}으로 본 거리입니다. 여기는 해발 {Math.round(terrain.ground)}m이고 높이는
+    실제보다 크게 그렸습니다.
   </figcaption>
 </figure>
 
@@ -71,23 +115,52 @@
   svg {
     display: block;
     width: 100%;
-    height: auto;
-    border-radius: var(--radius-field);
-    background: var(--fill);
+    overflow: visible;
+  }
+
+  text {
+    paint-order: stroke;
+    stroke: var(--glass-solid);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    fill: var(--text);
+    font-size: 0.9375rem;
+  }
+
+  .tick {
+    fill: var(--text-2);
   }
 
   .land {
     fill: var(--terrain);
-    opacity: 0.55;
+    opacity: 0.8;
+  }
+
+  .axis {
+    stroke: var(--edge);
+  }
+
+  .blocked {
+    stroke: var(--text);
+    stroke-width: 2.5;
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
   }
 
   .sight {
     stroke: var(--sun);
-    stroke-width: 2.5;
+    stroke-width: 3;
   }
 
   .sun {
     fill: var(--sun);
+  }
+
+  .sun--hidden {
+    fill: none;
+    stroke: var(--text-2);
+    stroke-width: 2;
+    stroke-dasharray: 4 3;
   }
 
   .mark {
@@ -95,16 +168,12 @@
   }
 
   .here {
-    fill: var(--accent-fill);
-    stroke: #ffffff;
-    stroke-width: 2;
+    fill: var(--point);
+    stroke: var(--point-ring);
+    stroke-width: 3;
   }
 
   figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 16px;
     margin-top: 8px;
   }
 </style>

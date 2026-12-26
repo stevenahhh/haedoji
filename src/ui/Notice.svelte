@@ -1,0 +1,70 @@
+<script lang="ts">
+  import X from '@lucide/svelte/icons/x'
+  import { fade } from 'svelte/transition'
+  import { app } from '../app.svelte'
+
+  /** On a phone the notice stands above the sheet, so it never hides the answer on the map. */
+  let { top, bottom }: { top: number; bottom: number | null } = $props()
+
+  const notice = $derived(app.notices.current)
+</script>
+
+<div class="area" role="status" style:top={bottom === null ? `${top}px` : null}
+  style:bottom={bottom === null ? null : `${bottom}px`}>
+  {#if notice}
+    <div class={['notice glass', notice.action && 'notice--action']} in:fade={{ duration: 200 }}>
+      <p>{notice.text}</p>
+      {#if notice.action}
+        <button class="button" onclick={() => app.notices.act()}>{notice.action.label}</button>
+      {/if}
+      <button class="icon-button" aria-label="안내 닫기" title="안내 닫기" onclick={() => app.notices.dismiss()}>
+        <X size="1.2em" />
+      </button>
+    </div>
+  {/if}
+</div>
+
+<style>
+  .area {
+    position: absolute;
+    z-index: 4;
+    left: var(--free-left);
+    right: var(--controls-space);
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .area {
+      right: calc(var(--inset) + 52px);
+    }
+  }
+
+  .notice {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 8px;
+    max-width: 32rem;
+    padding: 8px 8px 8px 16px;
+    border-radius: 24px;
+    background: var(--panel);
+    pointer-events: auto;
+  }
+
+  .notice--action {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  @media (max-width: 767px) {
+    .notice--action {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .notice--action .button {
+      grid-row: 2;
+      justify-self: start;
+    }
+  }
+</style>

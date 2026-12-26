@@ -1,84 +1,89 @@
 <script lang="ts">
-  import X from '@lucide/svelte/icons/x'
   import { MediaQuery } from 'svelte/reactivity'
   import { app } from '../app.svelte'
+  import { keepFocus } from '../focus'
   import MapView from '../map/MapView.svelte'
   import Browse from './Browse.svelte'
-  import Compare from './Compare.svelte'
+  import BrowseHead from './BrowseHead.svelte'
   import DateControl from './DateControl.svelte'
+  import Notice from './Notice.svelte'
   import Panel from './Panel.svelte'
   import PlaceView from './PlaceView.svelte'
+  import ViewHeader from './ViewHeader.svelte'
+
+  const INSET = 12
+  /** The large sheet covers the map anyway, so the camera stays as it was for the middle one. */
+  const WIDEST_SHARE = 0.75
+  const SMALL_BAR = 46 + 2 * INSET
 
   const narrow = new MediaQuery('(max-width: 767px)')
+  let stop = $state<'peek' | 'half' | 'full'>(
+    app.current || app.listing.tab !== 'spots' ? 'half' : 'peek',
+  )
   let sheetHeight = $state(0)
+  let folded = $state(false)
+  let dateHeight = $state(46)
+  let panelSpace = $state(0)
+  let controlsSpace = $state(0)
+  let safeTop = $state(0)
 
+  const top = $derived(dateHeight + 2 * INSET + safeTop)
+  const covered = $derived(narrow.current && stop === 'full')
   const padding = $derived(
     narrow.current
-      ? { top: 64, right: 0, bottom: Math.min(sheetHeight, innerHeight * 0.55), left: 0 }
-      : { top: 64, right: 0, bottom: 0, left: 404 },
+      ? { top, right: INSET, bottom: Math.min(sheetHeight, innerHeight * WIDEST_SHARE) + INSET, left: INSET }
+      : { top, right: controlsSpace, bottom: 40, left: folded ? INSET : panelSpace },
   )
+
+  $effect(() => {
+    document.title = app.title
+  })
 </script>
 
-<main>
-  <h1 class="visually-hidden">해돋이</h1>
-  <MapView {padding} />
-  <Panel narrow={narrow.current} bind:height={sheetHeight}>
-    {#if app.view === 'place' && app.current}
+<main
+  {@attach keepFocus}
+  style:--free-left={narrow.current ? 'var(--inset)' : folded ? 'calc(46px + 2 * var(--inset) + env(safe-area-inset-left))' : 'var(--panel-space)'}
+  style:--map-credit-bottom={narrow.current ? `${sheetHeight}px` : '0px'}
+>
+  <div class="measure" style:width="var(--panel-space)" bind:offsetWidth={panelSpace}></div>
+  <div class="measure" style:width="var(--controls-space)" bind:offsetWidth={controlsSpace}></div>
+  <div class="measure" style:width="env(safe-area-inset-top)" bind:offsetWidth={safeTop}></div>
+  <DateControl bind:height={dateHeight} {covered} />
+  <Notice {top} bottom={narrow.current ? (covered ? INSET : sheetHeight + INSET) : null} />
+  <Panel
+    narrow={narrow.current}
+    top={SMALL_BAR + safeTop}
+    bind:stop
+    bind:height={sheetHeight}
+    bind:folded
+    view={app.current ? 'place' : app.listing.tab}
+  >
+    {#snippet head()}
+      {#if app.current}
+        <ViewHeader title={app.current.place.name} detail={app.current.place.detail} />
+      {:else}
+        <BrowseHead />
+      {/if}
+    {/snippet}
+    {#if app.current}
       <PlaceView estimate={app.current} />
-    {:else if app.view === 'compare'}
-      <Compare />
     {:else}
       <Browse />
     {/if}
   </Panel>
-  <DateControl />
-
-  <div class="notice-area" role="status">
-    {#if app.notice}
-      <div class="notice glass">
-        <p>{app.notice}</p>
-        <button class="icon-button" aria-label="안내 닫기" onclick={() => (app.notice = null)}>
-          <X size={20} />
-        </button>
-      </div>
-    {/if}
-  </div>
+  <MapView {padding} {covered} fold={narrow.current} />
 </main>
 
 <style>
   main {
     position: fixed;
     inset: 0;
-    --map-credit-bottom: 0;
+    isolation: isolate;
   }
 
-  .notice-area {
+  .measure {
     position: absolute;
-    top: calc(72px + env(safe-area-inset-top));
-    left: 404px;
-    right: 72px;
-    display: grid;
-    justify-items: center;
-    pointer-events: none;
-  }
-
-  .notice {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    max-width: 30rem;
-    padding: 8px 8px 8px 16px;
-    border-radius: 22px;
-    pointer-events: auto;
-  }
-
-  @media (max-width: 767px) {
-    main {
-      --map-credit-bottom: 84px;
-    }
-
-    .notice-area {
-      left: var(--inset);
-    }
+    height: 0;
+    visibility: hidden;
   }
 </style>

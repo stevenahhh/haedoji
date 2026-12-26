@@ -1,42 +1,191 @@
 <script lang="ts">
-  import ChevronLeft from '@lucide/svelte/icons/chevron-left'
+  import X from '@lucide/svelte/icons/x'
+  import { tick } from 'svelte'
   import { app } from '../app.svelte'
-  import { dayLabel } from '../format'
-  import CompareRow from './CompareRow.svelte'
+  import { bestFirst, isBest } from '../compare'
+  import type { Estimate } from '../estimate.svelte'
+  import { direction } from '../format'
+  import { fullName, ownDetail, spotKey } from '../places'
+  import Outlook from './Outlook.svelte'
+  import RetryAll from './RetryAll.svelte'
+  import ShareButton from './ShareButton.svelte'
+  import { oldestReading, sunriseTime } from './words'
 
-  const back = () => {
-    app.view = app.current ? 'place' : 'browse'
+  let table = $state<HTMLElement>()
+  const order = $derived(bestFirst(app.compared))
+  const reading = $derived(oldestReading(order))
+  const azimuthOf = ({ terrain }: Estimate) =>
+    terrain ? `${direction(terrain.azimuth).replace('쪽', '')} ${Math.round(terrain.azimuth)}°` : ''
+
+  async function remove({ place }: Estimate, at: number) {
+    app.comparison.toggle(place)
+    await tick()
+    const left = table?.querySelectorAll<HTMLElement>('.open')
+    const next = left?.[Math.min(at, left.length - 1)]
+    ;(next ?? document.querySelector<HTMLElement>('[data-view-title]'))?.focus()
   }
 </script>
 
-<header>
-  <button class="icon-button" aria-label="이전 화면으로 돌아가기" title="뒤로" onclick={back}>
-    <ChevronLeft size={24} />
-  </button>
-  <div>
-    <h2>지점 비교</h2>
-    <p class="footnote">{dayLabel(app.day)}</p>
-  </div>
-</header>
-
-{#if app.compared.length}
-  <ul>
-    {#each app.compared as estimate (estimate)}<CompareRow {estimate} />{/each}
-  </ul>
+{#if order.length}
+  <RetryAll estimates={order} done="{order.length}곳을 비교했습니다. 맨 앞은 {fullName(order[0].place)}입니다." />
+  <table bind:this={table}>
+    <thead>
+      <tr><th>지점</th><th>시각</th><th>방향</th><th><span class="visually-hidden">비교 취소</span></th></tr>
+    </thead>
+    <tbody>
+      {#each order as estimate, i (spotKey(estimate.place))}
+        <tr>
+          <th scope="row">
+            <button
+              class="open"
+              data-row={spotKey(estimate.place)}
+              onclick={() => app.choose(estimate.place, spotKey(estimate.place))}
+            >
+              <span class="name">
+                {estimate.place.name}
+                {#if i === 0 && isBest(order)}<span class="best">가장 좋음</span>{/if}
+              </span>
+              {#if ownDetail(estimate.place)}<span class="footnote">{ownDetail(estimate.place)}</span>{/if}
+              <Outlook {estimate} />
+            </button>
+          </th>
+          <td class="time">{sunriseTime(estimate) ?? (estimate.terrain ? '없음' : '')}</td>
+          <td class="direction">{azimuthOf(estimate)}</td>
+          <td class="remove">
+            <button
+              class="icon-button"
+              aria-label="{fullName(estimate.place)} 비교 취소"
+              title="비교 취소"
+              onclick={() => remove(estimate, i)}
+            >
+              <X size="1.1em" />
+            </button>
+          </td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+  {#if reading}
+    <p class="footnote note">구름이 적은 곳부터, 같으면 해가 일찍 보이는 곳부터 보여 줍니다. {reading}</p>
+  {/if}
+  <ShareButton />
 {:else}
-  <p class="message">비교할 지점이 없습니다. 지점을 선택하고 비교에 추가를 눌러 주세요.</p>
+  <p class="message">아직 비교할 지점이 없습니다. 지점을 열고 비교를 누르면 네 곳까지 나란히 볼 수 있습니다.</p>
+  <button class="button" onclick={() => app.show('spots')}>명소 보기</button>
 {/if}
 
 <style>
-  header {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin: 0 0 8px -10px;
+  table {
+    width: calc(100% + 16px);
+    margin: 0 -8px 12px;
+    border-collapse: collapse;
   }
 
-  h2 {
-    font-size: 1.375rem;
-    line-height: 1.3;
+  thead th {
+    padding: 0 8px 4px 0;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--text-2);
+  }
+
+  thead th:first-child {
+    padding-left: 8px;
+  }
+
+  th {
+    text-align: left;
+  }
+
+  tbody tr {
+    border-top: 1px solid var(--separator);
+  }
+
+  tbody tr:hover {
+    background: var(--fill);
+  }
+
+  tbody tr:has(.open:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+    background: var(--fill);
+  }
+
+  tbody th {
+    width: 100%;
+    font-weight: 400;
+  }
+
+  .open {
+    display: grid;
+    width: 100%;
+    min-height: 56px;
+    align-content: center;
+    padding: 6px 8px;
+    outline: 0;
+    text-align: left;
+  }
+
+  .open:active {
+    opacity: 0.6;
+  }
+
+  .name {
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .best {
+    margin-left: 4px;
+    font-size: 0.9375rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  td {
+    padding-right: 8px;
+    white-space: nowrap;
+  }
+
+  .time {
+    font-weight: 600;
+  }
+
+  .remove {
+    padding: 0;
+  }
+
+  .note {
+    margin-bottom: 12px;
+  }
+
+  /* Large text or a small phone: time and direction move below the name. */
+  @container (max-width: 19rem) {
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      display: grid;
+      grid-template: 'name name remove' auto 'time direction remove' auto / auto minmax(0, 1fr) 44px;
+      align-items: center;
+      padding-bottom: 6px;
+    }
+
+    tbody th {
+      grid-area: name;
+    }
+
+    .time {
+      grid-area: time;
+      padding-left: 8px;
+    }
+
+    .direction {
+      grid-area: direction;
+    }
+
+    .remove {
+      grid-area: remove;
+    }
   }
 </style>

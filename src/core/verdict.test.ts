@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { readHour, type ModelClouds } from './forecast'
+import { RequestError } from './request'
 import {
+  decidingLayer,
+  firstForecastDay,
   hasForecast,
   horizonOutlook,
   isEarlyForecast,
@@ -46,6 +49,16 @@ describe('reading the forecast', () => {
   })
 })
 
+test.each([
+  [429, 'Minutely API request limit exceeded.', 'minute'],
+  [429, 'Hourly API request limit exceeded.', 'hour'],
+  [429, 'Daily API request limit exceeded.', 'day'],
+  [429, 'Too many requests', 'busy'],
+  [500, '', null],
+])('HTTP %i %s means the limit %s', (status, reason, expected) => {
+  expect(new RequestError(status, reason).limit).toBe(expected)
+})
+
 describe('outlook', () => {
   test('one overcast model does not outvote the others', () => {
     const models = [12, 1, 24, 3, 79].map((low) => model(low))
@@ -73,6 +86,14 @@ describe('outlook', () => {
 })
 
 test.each([
+  [60, 60, 'low'],
+  [0, 100, 'mid'],
+  [90, 10, 'low'],
+])('low cloud %i and mid cloud %i: the %s layer decides', (low, mid, expected) => {
+  expect(decidingLayer([1, 2, 3].map(() => model(low, mid)))).toBe(expected)
+})
+
+test.each([
   [9_000, 0, 'good'],
   [20_000, 440, 'good'],
   [2_500, 47, 'rough'],
@@ -88,4 +109,9 @@ test('the forecast covers seven days and counts as early from the day after tomo
   expect(hasForecast('2027-01-03', now)).toBe(false)
   expect(isEarlyForecast('2026-12-27', now)).toBe(false)
   expect(isEarlyForecast('2026-12-28', now)).toBe(true)
+
+  const first = firstForecastDay('2027-01-20')
+  expect(first).toBe('2027-01-13')
+  expect(hasForecast('2027-01-20', Date.parse(`${first}T00:01:00+09:00`))).toBe(true)
+  expect(hasForecast('2027-01-20', Date.parse(`${first}T00:00:00+09:00`) - 1)).toBe(false)
 })

@@ -22,6 +22,12 @@ const DISAGREEMENT = 0.5
  * ones. Forecasts made days ahead are less reliable than that.
  */
 const SKY_LIMITS = { clear: 0.7, gaps: 0.1 }
+/** Mornings of that test and how many of them had sun, for each outlook. */
+export const TESTED = {
+  clear: { mornings: 172, sunny: 164 },
+  gaps: { mornings: 103, sunny: 45 },
+  cloudy: { mornings: 31, sunny: 5 },
+}
 /** Checked against satellite cloud and never against what people saw at the sea horizon. */
 const HORIZON_LIMITS = { clear: 0.8, gaps: 0.5 }
 
@@ -52,6 +58,16 @@ export const horizonOutlook = (models: ModelClouds[]) =>
     HORIZON_LIMITS,
   )
 
+/** The cloud layer that takes more of the sky in the model whose vote decided. */
+export function decidingLayer(models: ModelClouds[]): 'low' | 'mid' | null {
+  if (models.length < MIN_MODELS) return null
+  const middle = median(models.map(skyOpenness))
+  const [{ low, mid }] = models.toSorted(
+    (a, b) => Math.abs(skyOpenness(a) - middle) - Math.abs(skyOpenness(b) - middle),
+  )
+  return low >= MID_CLOUD_WEIGHT * mid ? 'low' : 'mid'
+}
+
 export function modelsDisagree(models: ModelClouds[]): boolean {
   const openness = models.map(skyOpenness)
   return Math.max(...openness) - Math.min(...openness) >= DISAGREEMENT
@@ -67,6 +83,9 @@ export const missesSunrise = (delay: number) => delay >= LATE_MINUTES
 
 export const hasForecast = (day: string, now: number) =>
   koreanMidnight(day) - now < FORECAST_DAYS * DAY_MS
+
+export const firstForecastDay = (day: string) =>
+  new Date(koreanMidnight(day) - FORECAST_DAYS * DAY_MS + 9 * 3_600_000).toISOString().slice(0, 10)
 
 export const isEarlyForecast = (day: string, now: number) =>
   koreanMidnight(day) - now >= (EARLY_DAYS - 1) * DAY_MS

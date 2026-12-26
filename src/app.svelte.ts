@@ -1,210 +1,294 @@
-import { decodeInBrowser, DistortedCanvasError, TerrainTiles } from './core/dem'
-import { fetchClouds, ForecastError, type CloudForecast } from './core/forecast'
+import { hashFor, readAddress, type Tab } from './address'
 import type { Point } from './core/geo'
 import { inSouthKorea } from './core/korea'
-import { koreanMidnight } from './core/sun'
-import { terrainSunrise, type TerrainSunrise } from './core/terrain'
+import { estimateFor, renew, type Estimate } from './estimate.svelte'
+import { coordinates, dayLabel, nextSunriseDay, shortDay } from './format'
+import { PlaceList } from './lists.svelte'
+import { Notices } from './notices.svelte'
+import { matching, samePlace, settled, SPOTS, UNNAMED, type Place, type Spot } from './places'
 import {
-  hasForecast,
-  horizonOutlook,
-  missesSunrise,
-  skyOutlook,
-  type SkyOutlook,
-} from './core/verdict'
-import { minutesBetween, nextSunriseDay } from './format'
-import { samePlace, SPOTS, spotsNear, type Place } from './places'
+  hasBegun,
+  keepable,
+  pointKey,
+  recallForTab,
+  recallPlaces,
+  store,
+  storeForTab,
+} from './storage'
+import { time } from './time.svelte'
 
-const dem = new TerrainTiles(decodeInBrowser)
-const SAVED_KEY = 'haedoji.saved'
-const NEARBY_M = 50_000
-const NEARBY_SPOTS = 8
 export const MAX_COMPARED = 4
+const MAX_RECENT = 5
+/** A position less certain than this may lie behind another ridge. */
+const PRECISE_M = 200
+const ONLY_KOREA = '국내 지점만 계산합니다. 한국 안에서 다시 골라 주세요.'
 
-export type Cause = 'offline' | 'busy' | 'canvas' | 'failed'
-export type Headline = SkyOutlook | 'pending' | 'failed' | 'blocked' | 'late' | 'beyond'
-
-const causeOf = (error: unknown): Cause => {
-  if (!navigator.onLine) return 'offline'
-  if (error instanceof DistortedCanvasError) return 'canvas'
-  return error instanceof ForecastError && error.status === 429 ? 'busy' : 'failed'
+interface Listing {
+  tab: Tab
+  query: string
+  region: string
+  kind: '' | Spot['kind']
+  /** All matches of a search and not just the first. */
+  all: boolean
 }
 
-/** The answer for one place and day. A late response only ever reaches its own estimate. */
-export class Estimate {
-  readonly place: Place
-  readonly day: string
-  terrain = $state.raw<TerrainSunrise | null>(null)
-  clouds = $state.raw<CloudForecast | null>(null)
-  failure = $state.raw<{ part: 'terrain' | 'sky'; cause: Cause } | null>(null)
-
-  constructor(place: Place, day: string) {
-    this.place = place
-    this.day = day
-    void this.load()
-  }
-
-  async load() {
-    this.failure = null
-    try {
-      this.terrain ??= await terrainSunrise(dem, this.place, this.day)
-    } catch (error) {
-      this.failure = { part: 'terrain', cause: causeOf(error) }
-      return
-    }
-    const { clearTime, azimuth } = this.terrain
-    if (clearTime === null || !this.covered) return
-    try {
-      this.clouds = await fetchClouds(this.place, azimuth, this.day, clearTime)
-    } catch (error) {
-      this.failure = { part: 'sky', cause: causeOf(error) }
-    }
-  }
-
-  get covered() {
-    return hasForecast(this.day, Date.now())
-  }
-
-  get headline(): Headline {
-    if (this.failure) return 'failed'
-    if (!this.terrain) return 'pending'
-    if (this.delay === null) return 'blocked'
-    if (missesSunrise(this.delay)) return 'late'
-    if (!this.covered) return 'beyond'
-    return this.clouds ? skyOutlook(this.clouds.models) : 'pending'
-  }
-
-  /** Only a sea horizon has a moment of its own that distant cloud can hide. */
-  get seaHorizon(): SkyOutlook | null {
-    if (!this.clouds || this.terrain?.horizon.ridge.height !== 0) return null
-    return horizonOutlook(this.clouds.models)
-  }
-
-  /** Minutes between sunrise over a flat horizon and here; negative is earlier. */
-  get delay(): number | null {
-    if (this.terrain?.clearTime == null) return null
-    return minutesBetween(this.terrain.tableTime, this.terrain.clearTime)
-  }
+interface Entry {
+  id: number
+  depth: number
+  listing: Listing
+  scroll: number
+  row: string | null
+  /** The place came from the device, which the address does not tell. */
+  located?: boolean
 }
 
-export interface Suggestion {
-  place: Place
-  clearTime: number
-}
-
-const readSaved = (): Place[] => {
-  try {
-    const saved: unknown = JSON.parse(localStorage.getItem(SAVED_KEY) ?? '[]')
-    return Array.isArray(saved) ? saved.filter((p) => p?.name && inSouthKorea(p)) : []
-  } catch {
-    return []
-  }
-}
+const EVERYTHING: Listing = { tab: 'spots', query: '', region: '', kind: '', all: false }
 
 class App {
   day = $state(nextSunriseDay(Date.now()))
+  listing = $state<Listing>({ ...EVERYTHING })
   current = $state.raw<Estimate | null>(null)
-  /** A message about the last action that has no place of its own on the screen. */
-  notice = $state<string | null>(null)
-  compared = $state.raw<Estimate[]>([])
-  saved = $state.raw<Place[]>(readSaved())
-  view = $state<'browse' | 'place' | 'compare'>('browse')
+  /** The saved list in the order of the comparison instead of the newest first. */
+  bestSavedFirst = $state(false)
+  recent = $state.raw<Place[]>(recallPlaces('recent'))
+  readonly notices = new Notices()
+  readonly saved = new PlaceList(
+    { key: 'saved', cancelled: '저장을 취소했습니다.', limit: Infinity, newestFirst: true },
+    this.notices,
+  )
+  readonly comparison = new PlaceList(
+    { key: 'compared', cancelled: '비교를 취소했습니다.', limit: MAX_COMPARED, newestFirst: false },
+    this.notices,
+    () => history.replaceState(history.state, '', this.#hash),
+  )
+  begun = $state(hasBegun())
+  /** What the panel does after a change of view: where to scroll and which row gets the focus. */
+  arrival = $state.raw<{ scroll: number; row: string | null; first: boolean }>({
+    scroll: 0,
+    row: null,
+    first: true,
+  })
+  scroller: HTMLElement | null = null
+  #entry: Entry = { id: 0, depth: 0, listing: EVERYTHING, scroll: 0, row: null }
+  #left = new Map<number, Entry>()
+
+  readonly firstDay = $derived(nextSunriseDay(time.now))
+  readonly spots = $derived.by(() => {
+    const { tab, query, region, kind } = this.listing
+    if (tab !== 'spots') return SPOTS as Spot[]
+    return matching(SPOTS as Spot[], query).filter(
+      (spot) => (!region || spot.region === region) && (!kind || spot.kind === kind),
+    )
+  })
+  /** A query that no spot answers leaves the map as it is, because it may name another place. */
+  readonly mapSpots = $derived(this.spots.length || !this.listing.query ? this.spots : (SPOTS as Spot[]))
+  readonly isFiltered = $derived(this.mapSpots.length < SPOTS.length)
+  readonly isNarrowed = $derived(this.listing.region !== '' || this.listing.kind !== '')
+  readonly compared = $derived(this.comparison.places.map((place) => estimateFor(place, this.day)))
+  readonly savedEstimates = $derived(this.saved.places.map((place) => estimateFor(place, this.day)))
+  readonly title = $derived.by(() => {
+    if (this.current) return `${this.current.place.name}, ${dayLabel(this.day)} 해돋이`
+    const { tab, query } = this.listing
+    if (tab === 'saved') return '저장한 지점 - 해돋이'
+    if (tab === 'compare') return '지점 비교 - 해돋이'
+    return settled(query) ? `${query.trim()} 찾기 - 해돋이` : '해돋이가 보일까요? - 해돋이'
+  })
 
   constructor() {
-    this.#restore()
-    addEventListener('popstate', () => this.#restore())
+    history.scrollRestoration = 'manual'
+    this.#restore(history.state, true)
+    addEventListener('popstate', ({ state }) => {
+      this.#remember()
+      this.#restore(state, false)
+    })
+    addEventListener('pagehide', () => storeForTab('left', this.#remember()))
+    addEventListener('online', () => this.#refresh(true))
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) this.#refresh(true)
+    })
+    setInterval(() => {
+      if (!document.hidden) this.#refresh(false)
+    }, 60_000)
   }
 
-  choose(place: Place) {
+  choose(place: Place, row: string | null = null) {
     if (!inSouthKorea(place)) {
-      this.notice = '국내 지점만 계산합니다. 우리나라 안에서 다시 선택해 주세요.'
+      this.notices.tell(ONLY_KOREA)
       return
     }
-    this.notice = null
-    this.#open(place)
-    history.pushState(null, '', this.#hash)
+    this.notices.settle()
+    if (this.current && pointKey(this.current.place) === pointKey(place)) return
+    this.#leave(row)
+    this.current = estimateFor(place, this.day, true)
+    if (!this.begun) this.begun = store('begun', true) || true
+    this.#enter()
   }
 
   chooseOnMap(point: Point) {
     const spot = SPOTS.find((candidate) => samePlace(candidate, point))
-    this.choose(spot ?? { ...point, name: '선택한 지점' })
+    this.choose(spot ?? { ...point, name: UNNAMED, detail: coordinates(point) })
   }
 
-  close() {
-    this.view = 'browse'
+  /** Takes the exact position for the calculation and shows and keeps a coarse one. */
+  chooseLocated({ lat, lon }: Point, accuracy: number) {
+    this.choose({
+      lat,
+      lon,
+      name: UNNAMED,
+      detail: `현재 위치, ${coordinates({ lat, lon }, 3)}`,
+      located: true,
+      approximate: accuracy > PRECISE_M,
+    })
+  }
+
+  /** The map knows the names around a point that was only tapped. */
+  nameChosen(name: string) {
+    const { current } = this
+    if (!current || !this.needsName) return
+    this.saved.rename(current.place, name)
+    this.comparison.rename(current.place, name)
+    current.place = { ...current.place, name }
+    history.replaceState(history.state, '', this.#hash)
+  }
+
+  get needsName() {
+    return this.current?.place.name === UNNAMED
+  }
+
+  chooseResult(place: Place, row: string) {
+    this.choose(place, row)
+    if (place.located) return
+    const others = this.recent.filter((other) => !samePlace(other, place))
+    this.recent = [keepable(place), ...others].slice(0, MAX_RECENT)
+    store('recent', this.recent)
+  }
+
+  forgetRecent() {
+    this.recent = []
+    store('recent', [])
+  }
+
+  /** The same search without region and kind. */
+  widen() {
+    this.listing = { ...this.listing, region: '', kind: '' }
+  }
+
+  show(tab: Tab) {
+    if (tab === this.listing.tab && !this.current) return
+    this.#leave(null)
     this.current = null
-    history.pushState(null, '', this.#hash)
+    this.listing = { ...this.listing, query: '', all: false, tab }
+    this.#enter()
+  }
+
+  back() {
+    if (this.#entry.depth > 0) history.back()
+    else this.close()
+  }
+
+  /** From a place straight to the list, however many places were opened on the way. */
+  close() {
+    this.#leave(null)
+    this.current = null
+    this.#enter()
   }
 
   setDay(day: string) {
-    if (!day || day < nextSunriseDay(Date.now())) return
+    if (!day || day < this.firstDay) return
     this.day = day
-    if (this.current) this.current = new Estimate(this.current.place, day)
-    this.compared = this.compared.map(({ place }) => new Estimate(place, day))
-    history.replaceState(null, '', this.#hash)
+    if (this.current) this.current = estimateFor(this.current.place, day, true)
+    history.replaceState(history.state, '', this.#hash)
   }
 
-  isSaved(place: Place) {
-    return this.saved.some((other) => samePlace(other, place))
+  /** Reads old forecasts again and leaves a day that is over. */
+  #refresh(withFailed: boolean) {
+    time.now = Date.now()
+    if (this.day < this.firstDay) {
+      this.setDay(this.firstDay)
+      this.notices.tell(`날짜가 지나 ${shortDay(this.day)} 해돋이로 바꾸었습니다.`)
+    }
+    const { tab } = this.listing
+    const rows = tab === 'saved' ? this.savedEstimates : tab === 'compare' ? this.compared : []
+    renew(this.current ? [this.current] : rows, withFailed)
   }
 
-  toggleSaved({ name, detail, approximate, lat, lon }: Place) {
-    const place = { name, detail, approximate, lat, lon }
-    this.saved = this.isSaved(place)
-      ? this.saved.filter((other) => !samePlace(other, place))
-      : [place, ...this.saved]
-    localStorage.setItem(SAVED_KEY, JSON.stringify(this.saved))
-  }
-
-  isCompared(place: Place) {
-    return this.compared.some((other) => samePlace(other.place, place))
-  }
-
-  toggleCompared(estimate: Estimate) {
-    this.compared = this.isCompared(estimate.place)
-      ? this.compared.filter(({ place }) => !samePlace(place, estimate.place))
-      : [...this.compared, estimate].slice(0, MAX_COMPARED)
+  /** What a shared link opens. A position of the device stays here. */
+  get address() {
+    const shared = this.comparison.places.filter(({ located }) => !located)
+    return location.origin + location.pathname + this.#hashWith(shared)
   }
 
   get #hash() {
-    const params = new URLSearchParams({ day: this.day })
-    if (this.current) {
-      const { name, lat, lon } = this.current.place
-      params.set('at', `${lat.toFixed(5)},${lon.toFixed(5)}`)
-      params.set('name', name)
-    }
-    return `#${params}`
+    return this.#hashWith(this.comparison.places)
   }
 
-  #open(place: Place) {
-    this.current = new Estimate(place, this.day)
-    this.view = 'place'
+  #hashWith(compared: Place[]) {
+    return hashFor({ day: this.day, place: this.current?.place ?? null, tab: this.listing.tab, compared })
   }
 
-  #restore() {
-    const params = new URLSearchParams(location.hash.slice(1))
-    const day = params.get('day')
-    if (day && koreanMidnight(day) >= koreanMidnight(nextSunriseDay(Date.now()))) this.day = day
-    const [lat, lon] = (params.get('at') ?? '').split(',').map(Number)
-    if (lat && lon && inSouthKorea({ lat, lon })) {
-      const spot = SPOTS.find((candidate) => samePlace(candidate, { lat, lon }))
-      this.#open(spot ?? { lat, lon, name: params.get('name') ?? '선택한 지점' })
-    } else {
-      this.current = null
-      this.view = 'browse'
+  #remember(row = this.#entry.row): Entry {
+    const listing = $state.snapshot(this.listing)
+    const entry = { ...this.#entry, listing, scroll: this.scroller?.scrollTop ?? 0, row }
+    entry.located = this.current?.place.located
+    this.#left.set(entry.id, entry)
+    this.#entry = entry
+    return entry
+  }
+
+  #write(entry: Entry) {
+    history.replaceState(entry, '', this.#hash)
+  }
+
+  #leave(row: string | null) {
+    this.#write(this.#remember(row))
+  }
+
+  #enter() {
+    const { id, depth } = this.#entry
+    const newest = Math.max(id, ...this.#left.keys())
+    const listing = $state.snapshot(this.listing)
+    const located = this.current?.place.located
+    this.#entry = { id: newest + 1, depth: depth + 1, listing, scroll: 0, row: null, located }
+    history.pushState(this.#entry, '', this.#hash)
+    this.arrival = { scroll: 0, row: null, first: false }
+  }
+
+  #restore(state: Entry | null, first: boolean) {
+    const left = first ? (recallForTab('left') as Entry | null) : this.#left.get(state?.id ?? -1)
+    const entry = left && left.id === state?.id ? left : state
+    const address = readAddress()
+    const id = first ? 0 : Math.max(this.#entry.id, ...this.#left.keys()) + 1
+    this.#entry = entry ?? { id, depth: 0, listing: EVERYTHING, scroll: 0, row: null }
+    this.listing = { ...EVERYTHING, tab: address.tab ?? 'spots', ...entry?.listing }
+    if (first || !entry) {
+      this.#restoreDay(address.day)
+      if (address.tab === 'compare') this.#receiveComparison(address.compared.slice(0, MAX_COMPARED))
     }
+    if (address.isAbroad) this.notices.tell(ONLY_KOREA)
+    const place = address.place && { ...address.place, located: entry?.located }
+    this.current = place && estimateFor(place, this.day, true)
+    this.#write(this.#entry)
+    this.arrival = { scroll: this.#entry.scroll, row: this.#entry.row, first }
+  }
+
+  #restoreDay(day: string | null) {
+    if (!day) return
+    if (day >= this.firstDay) this.day = day
+    else this.notices.tell(`${shortDay(day)}은 지났습니다. ${shortDay(this.day)} 해돋이를 보여 드립니다.`)
+  }
+
+  /** A shared comparison replaces the own one, which the notice brings back. */
+  #receiveComparison(places: Place[]) {
+    const own = this.comparison.places
+    const keys = (list: Place[]) => list.map(pointKey).join()
+    if (!places.length || keys(places) === keys(own)) return
+    if (!own.length) return void this.comparison.keep(places)
+    this.comparison.places = places
+    this.notices.tell('공유받은 비교 목록을 열었습니다.', {
+      label: '내 목록 보기',
+      run: () => this.comparison.keep(own),
+    })
   }
 }
 
 export const app = new App()
-
-/** Known spots nearby where the terrain lets the Sun through earlier, soonest first. */
-export async function earlierNearby({ place, day, terrain }: Estimate): Promise<Suggestion[]> {
-  const here = terrain?.clearTime ?? Infinity
-  const results = await Promise.all(
-    spotsNear(place, NEARBY_M, NEARBY_SPOTS).map(async (spot) => {
-      const { clearTime } = await terrainSunrise(dem, spot, day)
-      return clearTime !== null && clearTime < here - 60_000 ? [{ place: spot, clearTime }] : []
-    }),
-  )
-  return results.flat().sort((a, b) => a.clearTime - b.clearTime)
-}

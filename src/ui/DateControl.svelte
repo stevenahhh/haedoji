@@ -1,35 +1,50 @@
 <script lang="ts">
+  import CalendarDays from '@lucide/svelte/icons/calendar-days'
   import ChevronLeft from '@lucide/svelte/icons/chevron-left'
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import { app } from '../app.svelte'
-  import { dayLabel, nextSunriseDay, shiftDay } from '../format'
+  import { dayLabel, dayWithYear, newYearAfter, shiftDay } from '../format'
 
-  const first = nextSunriseDay(Date.now())
-  const newYear = `${Number(first.slice(0, 4)) + 1}-01-01`
-  const newYearIsNear = first.slice(5, 7) === '12'
+  let { height = $bindable(), covered }: { height: number; covered: boolean } = $props()
+
   let picker: HTMLInputElement
+  const newYear = $derived(newYearAfter(app.firstDay))
+  const newYearIsNear = $derived(app.firstDay.slice(5, 7) === '12' || app.firstDay === newYear)
+  const isThisSeason = $derived(
+    app.day.slice(0, 4) === app.firstDay.slice(0, 4) || app.day.slice(0, 7) === newYear.slice(0, 7),
+  )
+  const label = $derived(isThisSeason ? dayLabel(app.day) : dayWithYear(app.day))
+
+  function openCalendar() {
+    try {
+      picker.showPicker()
+    } catch {
+      picker.focus()
+    }
+  }
 </script>
 
-<div class="dates">
+<div class="dates" bind:offsetHeight={height}>
   <div class="stepper glass" role="group" aria-label="날짜">
     <button
       class="icon-button"
       aria-label="이전 날"
       title="이전 날"
-      disabled={app.day <= first}
+      aria-disabled={app.day <= app.firstDay}
       onclick={() => app.setDay(shiftDay(app.day, -1))}
     >
-      <ChevronLeft size={20} />
+      <ChevronLeft size="1.2em" />
     </button>
-    <button class="day" title="날짜 선택" onclick={() => picker.showPicker()}>
-      <span class="visually-hidden">날짜 선택, 지금</span>
-      {dayLabel(app.day)}
+    <button class="day" title="날짜 선택" onclick={openCalendar}>
+      <CalendarDays size="1.1rem" />
+      <span class="visually-hidden">날짜 선택,</span>
+      <span aria-live="polite">{label}</span>
     </button>
     <input
       type="date"
       tabindex="-1"
-      aria-hidden="true"
-      min={first}
+      aria-label="해돋이를 볼 날짜"
+      min={app.firstDay}
       value={app.day}
       bind:this={picker}
       onchange={() => app.setDay(picker.value)}
@@ -40,21 +55,30 @@
       title="다음 날"
       onclick={() => app.setDay(shiftDay(app.day, 1))}
     >
-      <ChevronRight size={20} />
+      <ChevronRight size="1.2em" />
     </button>
   </div>
-  {#if newYearIsNear && app.day !== newYear}
-    <button class="new-year glass" onclick={() => app.setDay(newYear)}>새해 첫날</button>
+  {#if newYearIsNear}
+    <button
+      class={['new-year glass', covered && 'new-year--covered']}
+      inert={covered}
+      aria-pressed={app.day === newYear}
+      onclick={() => app.setDay(newYear)}
+    >
+      새해 첫날 보기
+    </button>
   {/if}
 </div>
 
 <style>
   .dates {
     position: absolute;
+    z-index: 3;
     top: calc(var(--inset) + env(safe-area-inset-top));
-    left: 404px;
-    right: 68px;
+    left: var(--free-left);
+    right: var(--controls-space);
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
     pointer-events: none;
@@ -64,7 +88,7 @@
   .new-year {
     display: flex;
     align-items: center;
-    border-radius: 23px;
+    border-radius: var(--radius-control);
     pointer-events: auto;
   }
 
@@ -73,17 +97,23 @@
   }
 
   .day {
-    min-width: 8.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 9rem;
     min-height: 44px;
+    padding: 0 6px;
+    border-radius: var(--radius-control);
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .new-year {
     min-height: 46px;
     padding: 0 16px;
     font-weight: 600;
-    color: var(--accent);
+    white-space: nowrap;
   }
 
   .day:hover,
@@ -96,6 +126,16 @@
     background-color: var(--fill-pressed);
   }
 
+  .new-year[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: var(--glass-solid);
+    color: var(--accent);
+  }
+
+  .new-year--covered {
+    visibility: hidden;
+  }
+
   input {
     position: absolute;
     bottom: 0;
@@ -106,19 +146,31 @@
     pointer-events: none;
   }
 
+  /* The text grows as far as both arrows stay beside the map controls. */
   @media (max-width: 767px) {
     .dates {
-      left: var(--inset);
       justify-content: flex-start;
-      flex-wrap: wrap;
     }
 
     .day {
-      min-width: 6.75rem;
+      min-width: 8.7em;
+      font-size: min(1.0625rem, (100vw - 192px - 1.1rem) / 6.6);
     }
 
     .new-year {
       padding: 0 12px;
+      font-size: min(1.0625rem, 7vw);
+    }
+  }
+
+  @media (max-width: 359px) {
+    .day {
+      min-width: 7em;
+      font-size: min(1.0625rem, (100vw - 186px) / 6.6);
+    }
+
+    .day :global(svg) {
+      display: none;
     }
   }
 </style>

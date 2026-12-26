@@ -1,224 +1,89 @@
 <script lang="ts">
-  import Bookmark from '@lucide/svelte/icons/bookmark'
-  import MapPin from '@lucide/svelte/icons/map-pin'
-  import Search from '@lucide/svelte/icons/search'
+  import History from '@lucide/svelte/icons/history'
   import Sunrise from '@lucide/svelte/icons/sunrise'
-  import X from '@lucide/svelte/icons/x'
-  import { app, MAX_COMPARED } from '../app.svelte'
-  import {
-    findSpots,
-    REGIONS,
-    searchOnRequest,
-    searchPlaces,
-    SPOTS,
-    type Place,
-  } from '../places'
+  import { untrack } from 'svelte'
+  import { app } from '../app.svelte'
+  import { finder } from '../finder.svelte'
+  import { REGIONS, settled, spotKey } from '../places'
+  import Compare from './Compare.svelte'
+  import PlaceRow from './PlaceRow.svelte'
+  import SavedList from './SavedList.svelte'
+  import SearchResults from './SearchResults.svelte'
 
-  const TYPING_PAUSE_MS = 400
-  let query = $state('')
-  let list = $state<'spots' | 'saved'>('spots')
-  let region = $state('')
-  let found = $state.raw<Place[] | null>(null)
-  let searchFailed = $state(false)
-  let secondSearch: AbortController | null = null
+  const isSearch = $derived(settled(app.listing.query) !== '')
+  const byRegion = $derived(REGIONS.map((region) => ({ region, spots: app.spots.filter((spot) => spot.region === region) })).filter(
+      ({ spots }) => spots.length,
+    ),
+  )
+  const areaName = $derived(app.listing.region || '전국')
 
-  const wanted = $derived(query.trim())
-  const matches = $derived(findSpots(wanted))
-  const spots = $derived(region ? SPOTS.filter((spot) => spot.region === region) : SPOTS)
+  const showsRecent = $derived(finder.focused && !app.listing.query && app.recent.length > 0)
+
+  function forget() {
+    app.forgetRecent()
+    document.querySelector<HTMLElement>('#find')?.focus()
+  }
 
   $effect(() => {
-    const text = wanted
-    secondSearch?.abort()
-    found = null
-    searchFailed = false
-    if (text.length < 2) return
-    const request = new AbortController()
-    const timer = setTimeout(async () => {
-      try {
-        found = await searchPlaces(text, AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]))
-      } catch {
-        searchFailed = !request.signal.aborted
-      }
-    }, TYPING_PAUSE_MS)
-    return () => {
-      clearTimeout(timer)
-      request.abort()
-    }
+    void app.arrival
+    finder.focused = false
   })
 
-  async function searchAgain() {
-    const request = new AbortController()
-    secondSearch = request
-    searchFailed = false
-    try {
-      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(10_000)])
-      found = await searchOnRequest(wanted, signal)
-    } catch {
-      if (!request.signal.aborted) searchFailed = true
-    }
-  }
+  $effect(() => {
+    const { query } = app.listing
+    untrack(() => finder.follow(query))
+  })
 </script>
 
-{#snippet row(place: Place, Icon: typeof MapPin)}
-  <li>
-    <button class="row" onclick={() => app.choose(place)}>
-      <Icon size={20} />
-      <span class="row__text">
-        <span class="row__title">{place.name}</span>
-        {#if place.detail}<span class="footnote">{place.detail}</span>{/if}
-      </span>
-    </button>
-  </li>
-{/snippet}
-
-<label class="search">
-  <Search size={20} />
-  <span class="visually-hidden">장소 검색</span>
-  <input
-    type="search"
-    placeholder="명소, 지명, 주소 검색"
-    autocomplete="off"
-    enterkeyhint="search"
-    bind:value={query}
-  />
-  {#if query}
-    <button type="button" class="search__clear" aria-label="검색어 지우기" onclick={() => (query = '')}>
-      <X size={18} />
-    </button>
-  {/if}
-</label>
-
-{#if wanted}
-  {#if matches.length}
-    <h2 class="heading">해돋이 명소</h2>
-    <ul>
-      {#each matches as spot (spot.name + spot.lat)}{@render row(spot, Sunrise)}{/each}
-    </ul>
-  {/if}
-  <div aria-live="polite">
-    {#if searchFailed}
-      <p class="message">장소를 검색하지 못했습니다. 명소 목록과 지도는 그대로 쓸 수 있습니다.</p>
-      <button class="button" onclick={searchAgain}>다시 검색</button>
-    {:else if found?.length}
-      <h2 class="heading">장소</h2>
-      <ul>
-        {#each found as place, i (i)}{@render row(place, MapPin)}{/each}
-      </ul>
-    {:else if found && !matches.length}
-      <p class="message">“{wanted}” 검색 결과가 없습니다. 시나 군 이름을 함께 입력해 보세요.</p>
-    {:else if !found && wanted.length >= 2}
-      <p class="message">검색하고 있습니다</p>
-    {/if}
+{#if showsRecent}
+  <div class="recent">
+    <h2 class="heading">최근에 찾은 지점</h2>
+    <button class="link" onclick={forget}>지우기</button>
   </div>
+  <ul>
+    {#each app.recent as place (spotKey(place))}
+      <li><PlaceRow {place} icon={History} result /></li>
+    {/each}
+  </ul>
+{/if}
+{#if app.listing.tab === 'saved'}
+  <SavedList />
+{:else if app.listing.tab === 'compare'}
+  <Compare />
+{:else if isSearch}
+  <SearchResults />
 {:else}
-  <div class="segments" role="group" aria-label="목록">
-    <button aria-pressed={list === 'spots'} onclick={() => (list = 'spots')}>해돋이 명소</button>
-    <button aria-pressed={list === 'saved'} onclick={() => (list = 'saved')}>저장한 곳</button>
-  </div>
-
-  {#if app.compared.length}
-    <button class="button button--wide" onclick={() => (app.view = 'compare')}>
-      비교 목록 보기 {app.compared.length}/{MAX_COMPARED}
-    </button>
+  {#if app.listing.query}
+    <p class="message">두 글자부터 지명과 주소도 찾습니다.</p>
   {/if}
-
-  {#if list === 'spots'}
-    <div class="filter">
-      <h2 class="heading">명소 {spots.length}곳</h2>
-      <select aria-label="지역" bind:value={region}>
-        <option value="">전국</option>
-        {#each REGIONS as name (name)}<option>{name}</option>{/each}
-      </select>
-    </div>
-    <ul>
-      {#each spots as spot (spot.name + spot.lat)}{@render row(spot, Sunrise)}{/each}
-    </ul>
-  {:else if app.saved.length}
-    <ul>
-      {#each app.saved as place (`${place.lat},${place.lon}`)}{@render row(place, Bookmark)}{/each}
-    </ul>
-  {:else}
-    <p class="message">
-      저장한 곳이 없습니다. 지도에서 지점을 선택하고 저장을 누르면 여기에 나타납니다.
-    </p>
+  <p class="count footnote" aria-live="polite">{areaName} 명소 {app.spots.length}곳</p>
+  {#if !app.spots.length}
+    <p class="message">이 지역에는 고른 종류의 명소가 없습니다.</p>
+    <button class="button" onclick={() => (app.listing.kind = '')}>모든 종류 보기</button>
   {/if}
+  {#each byRegion as { region, spots } (region)}
+    <h2 class="heading">{region}</h2>
+    <ul>
+      {#each spots as spot (spotKey(spot))}
+        <li><PlaceRow place={spot} icon={Sunrise} /></li>
+      {/each}
+    </ul>
+  {/each}
 {/if}
 
 <style>
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding-left: 12px;
-    border-radius: var(--radius-field);
-    background: var(--fill);
-    color: var(--text-2);
-  }
-
-  .search:focus-within {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  .search input {
-    flex: 1;
-    min-width: 0;
-    height: 44px;
-    border: 0;
-    outline: 0;
-    background: none;
-    color: var(--text);
-    appearance: none;
-  }
-
-  .search input::placeholder {
-    color: var(--text-2);
-    opacity: 1;
-  }
-
-  .search input::-webkit-search-cancel-button {
-    display: none;
-  }
-
-  .search__clear {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-  }
-
-  .segments {
-    margin-top: 16px;
-  }
-
-  .filter {
+  .recent {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 12px;
   }
 
-  .filter .heading {
-    margin: 0;
+  .recent .heading,
+  .count + .heading {
+    margin-top: 8px;
   }
 
-  select {
-    min-height: 44px;
-    padding: 0 8px;
-    border: 0;
-    border-radius: var(--radius-field);
-    background: transparent;
-    color: var(--accent);
-    font: inherit;
-  }
-
-  select option {
-    background: var(--glass-solid);
-    color: var(--text);
-  }
-
-  .button--wide {
-    margin-top: 12px;
+  .count {
+    margin-top: 4px;
   }
 </style>

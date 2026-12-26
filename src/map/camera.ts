@@ -1,0 +1,86 @@
+import { MercatorCoordinate, type Map as MapLibre, type PaddingOptions } from 'maplibre-gl'
+import type { Point } from '../core/geo'
+
+export const MIN_ZOOM = 4
+export const BOUNDS: [[number, number], [number, number]] = [
+  [104, 26],
+  [152, 47],
+]
+export const MAX_ZOOM = 16
+/**
+ * Half of the callout and of the ridge label, which stand around the points and grow with the text.
+ * The right side stays as it is, because a phone with large text needs the width for the callout.
+ */
+export const labelRoomAt = (scale: number) => ({
+  top: 84 * scale,
+  right: 132,
+  bottom: 44 * scale,
+  left: 108 * scale,
+})
+export const MARKER_ROOM = { top: 24, right: 24, bottom: 24, left: 24 }
+const TILE_PX = 512
+const ROOM_SHARE = 0.75
+/** Width of the map controls with their distance to the edge. */
+const CONTROLS_PX = 58
+const SPOT_PX = 24
+
+export const centerOf = (map: MapLibre): Point => {
+  const { lat, lng } = map.getCenter()
+  return { lat, lon: lng }
+}
+
+/** The map never shows anything beyond its bounds, which in a large window stops it earlier. */
+export function smallestZoom(map: MapLibre): number {
+  const [from, to] = BOUNDS.map((corner) => MercatorCoordinate.fromLngLat(corner))
+  const { clientWidth, clientHeight } = map.getContainer()
+  const scale = Math.max(clientWidth / (to.x - from.x), clientHeight / (from.y - to.y)) / TILE_PX
+  return Math.max(MIN_ZOOM, Math.log2(scale))
+}
+
+interface Fit {
+  padding: PaddingOptions
+  /** Different ways to leave room for labels and controls; the closest view of them wins. */
+  rooms: PaddingOptions[]
+  maxZoom?: number
+  duration: number
+}
+
+/** The controls stand in the top right corner, so points may go beside or below them. */
+export const clearOf = (controls: number, room: PaddingOptions, padding: PaddingOptions) => [
+  { ...room, right: Math.max(room.right ?? 0, CONTROLS_PX + SPOT_PX - (padding.right ?? 0)) },
+  { ...room, top: Math.max(room.top ?? 0, controls + SPOT_PX - (padding.top ?? 0)) },
+]
+
+/** Labels get their room first, but never more than most of the free length. */
+function share(size: number, start = 0, end = 0, before = 0, after = 0) {
+  const free = Math.max(0, size - start - end)
+  const part = Math.min(1, (free * ROOM_SHARE) / Math.max(1, before + after))
+  return {
+    length: Math.max(1, free - (before + after) * part),
+    shift: (before - after) * part,
+  }
+}
+
+/** Puts the points into the free area, whatever padding the map still has from the view before. */
+export function fit(map: MapLibre, points: Point[], { padding, rooms, maxZoom = MAX_ZOOM, duration }: Fit) {
+  const places = points.map(({ lat, lon }) => MercatorCoordinate.fromLngLat([lon, lat]))
+  const xs = places.map(({ x }) => x)
+  const ys = places.map(({ y }) => y)
+  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+  const { clientWidth, clientHeight } = map.getContainer()
+  const [best] = rooms
+    .map((room) => {
+      const across = share(clientWidth, padding.left, padding.right, room.left, room.right)
+      const down = share(clientHeight, padding.top, padding.bottom, room.top, room.bottom)
+      const scale = Math.min(across.length / (right - left), down.length / (bottom - top)) / TILE_PX
+      const zoom = Math.min(maxZoom, Math.max(MIN_ZOOM, Math.log2(scale)))
+      return { zoom, x: across.shift, y: down.shift }
+    })
+    .sort((a, b) => b.zoom - a.zoom)
+  const world = TILE_PX * 2 ** best.zoom
+  const center = new MercatorCoordinate(
+    (left + right - best.x / world) / 2,
+    (top + bottom - best.y / world) / 2,
+  ).toLngLat()
+  map.easeTo({ center, zoom: best.zoom, padding, duration })
+}

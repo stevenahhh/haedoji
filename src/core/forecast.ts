@@ -1,4 +1,5 @@
 import { destination, type Point } from './geo'
+import { getJson } from './request'
 
 /** Weather centres that each get one vote, so no second ECMWF model belongs here. */
 export const MODELS = {
@@ -26,20 +27,34 @@ export interface CloudForecast {
   readAt: number
 }
 
-export class ForecastError extends Error {
-  readonly status: number
-
-  constructor(status: number) {
-    super(`Open-Meteo: HTTP ${status}`)
-    this.status = status
-  }
-}
-
 type Hourly = Record<string, (number | null)[]>
 const LAYERS = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high']
 const HORIZON_DISTANCES_M = [75_000, 100_000, 125_000]
 const HOUR_MS = 3_600_000
 const TIMEOUT_MS = 15_000
+
+const round = (degrees: number) => Number(degrees.toFixed(2))
+/** About a kilometre: finer than any model and too coarse for an address. */
+const coarse = ({ lat, lon }: Point): Point => ({ lat: round(lat), lon: round(lon) })
+
+async function request(places: Point[], from: string, to: string): Promise<Hourly[]> {
+  const query = new URLSearchParams({
+    latitude: places.map(({ lat }) => round(lat)).join(),
+    longitude: places.map(({ lon }) => round(lon)).join(),
+    hourly: LAYERS.join(),
+    models: Object.keys(MODELS).join(),
+    timezone: 'Asia/Seoul',
+    timeformat: 'unixtime',
+    start_date: from,
+    end_date: to,
+    cell_selection: 'nearest',
+  })
+  const body = await getJson<{ hourly: Hourly } | { hourly: Hourly }[]>(
+    `https://api.open-meteo.com/v1/forecast?${query}`,
+    AbortSignal.timeout(TIMEOUT_MS),
+  )
+  return [body].flat().map(({ hourly }) => hourly)
+}
 
 export async function fetchClouds(
   point: Point,
@@ -47,24 +62,18 @@ export async function fetchClouds(
   day: string,
   time: number,
 ): Promise<CloudForecast> {
-  const places = [point, ...HORIZON_DISTANCES_M.map((d) => destination(point, azimuth, d))]
-  const query = new URLSearchParams({
-    latitude: places.map(({ lat }) => lat.toFixed(4)).join(),
-    longitude: places.map(({ lon }) => lon.toFixed(4)).join(),
-    hourly: LAYERS.join(),
-    models: Object.keys(MODELS).join(),
-    timezone: 'Asia/Seoul',
-    timeformat: 'unixtime',
-    start_date: day,
-    end_date: day,
-    cell_selection: 'nearest',
-  })
-  const response = await fetch(`https://api.open-meteo.com/v1/forecast?${query}`, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  })
-  if (!response.ok) throw new ForecastError(response.status)
-  const body: { hourly: Hourly }[] = await response.json()
-  return { models: readHour(body.map(({ hourly }) => hourly), time), readAt: Date.now() }
+  const near = coarse(point)
+  const places = [near, ...HORIZON_DISTANCES_M.map((d) => destination(near, azimuth, d))]
+  return { models: readHour(await request(places, day, day), time), readAt: Date.now() }
+}
+
+/** The sky above one point at the sunrise of several days, for one request. */
+export async function fetchSkies(
+  point: Point,
+  mornings: { day: string; time: number }[],
+): Promise<ModelClouds[][]> {
+  const hourly = await request([point], mornings[0].day, mornings[mornings.length - 1].day)
+  return mornings.map(({ time }) => readHour(hourly, time))
 }
 
 /**
