@@ -4,7 +4,13 @@ import type { Point } from './core/geo'
 import { inSouthKorea } from './core/korea'
 import { koreanMidnight } from './core/sun'
 import { terrainSunrise, type TerrainSunrise } from './core/terrain'
-import { hasForecast, horizonOutlook, skyOutlook, type SkyOutlook } from './core/verdict'
+import {
+  hasForecast,
+  horizonOutlook,
+  missesSunrise,
+  skyOutlook,
+  type SkyOutlook,
+} from './core/verdict'
 import { minutesBetween, nextSunriseDay } from './format'
 import { samePlace, SPOTS, spotsNear, type Place } from './places'
 
@@ -15,7 +21,7 @@ const NEARBY_SPOTS = 8
 export const MAX_COMPARED = 4
 
 export type Cause = 'offline' | 'busy' | 'canvas' | 'failed'
-export type Headline = SkyOutlook | 'pending' | 'failed' | 'blocked' | 'beyond'
+export type Headline = SkyOutlook | 'pending' | 'failed' | 'blocked' | 'late' | 'beyond'
 
 const causeOf = (error: unknown): Cause => {
   if (!navigator.onLine) return 'offline'
@@ -61,7 +67,8 @@ export class Estimate {
   get headline(): Headline {
     if (this.failure) return 'failed'
     if (!this.terrain) return 'pending'
-    if (this.terrain.clearTime === null) return 'blocked'
+    if (this.delay === null) return 'blocked'
+    if (missesSunrise(this.delay)) return 'late'
     if (!this.covered) return 'beyond'
     return this.clouds ? skyOutlook(this.clouds.models) : 'pending'
   }

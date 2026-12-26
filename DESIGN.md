@@ -92,6 +92,7 @@ Layout: whole app - controls float over one full-window map -> overlay-stack (ht
 | Sky unknown: fewer than 3 models | "예보 없음" | other date | none | "맑음" | date |
 | Beyond 7 days | Time and terrain, when the forecast starts | none | terrain only | a sky verdict | date |
 | Known | Verdict, reasons, chart | 저장, 비교, 근처 추천 | none | a spinner | new point or date |
+| Late: the terrain holds the sun back 20 minutes or more | "산에 막혀 떠오르는 순간은 보기 어렵습니다", the late time, the reasons | 근처 추천 | none | "볼 수 있겠습니다" | new point or date |
 | Blocked for 3 hours | "산에 막혀 보기 어렵습니다" | 근처 추천 | none | a sunrise time at the point | new point |
 | Outside South Korea | "국내 지점을 선택해 주세요" | choose again | none | a verdict | new point |
 

@@ -18,6 +18,7 @@ export const HEADLINES: Record<
   gaps: { text: '구름 사이로 볼 수 있겠습니다', short: '구름 사이로', icon: CloudSun },
   cloudy: { text: '구름이 많아 보기 어렵겠습니다', short: '보기 어려움', icon: Cloud },
   blocked: { text: '산에 막혀 보기 어렵습니다', short: '산에 막힘', icon: Mountain },
+  late: { text: '산에 막혀 떠오르는 순간은 보기 어렵습니다', short: '산에 막힘', icon: Mountain },
   unknown: { text: '이날의 구름 예보가 없습니다', short: '예보 없음', icon: CloudOff },
   beyond: { text: '구름 예보는 7일 전부터 나옵니다', short: '예보 전', icon: Sunrise },
 }
@@ -32,8 +33,10 @@ export function describe(estimate: Estimate) {
   const { failure, headline } = estimate
   if (headline !== 'failed') {
     const answer = HEADLINES[headline]
-    const early = estimate.clouds && isEarlyForecast(estimate.day, Date.now())
-    return early ? { ...answer, text: `지금 예보로는 ${answer.text}` } : answer
+    const fromForecast = headline === 'clear' || headline === 'gaps' || headline === 'cloudy'
+    return fromForecast && isEarlyForecast(estimate.day, Date.now())
+      ? { ...answer, text: `지금 예보로는 ${answer.text}` }
+      : answer
   }
   const part = failure?.part === 'sky' ? '구름 예보' : '지형 자료'
   const cause = failure?.cause ?? 'failed'

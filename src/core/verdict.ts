@@ -10,6 +10,8 @@ const DAY_MS = 86_400_000
 const FORECAST_DAYS = 7
 const EARLY_DAYS = 2
 const MIN_MODELS = 3
+/** Chosen, not measured: by then the Sun stands more than 3 degrees high and its glow is gone. */
+const LATE_MINUTES = 20
 const MID_CLOUD_WEIGHT = 0.75
 const DISAGREEMENT = 0.5
 
@@ -60,6 +62,8 @@ export function ridgeTrust({ ridge }: Horizon): RidgeTrust {
   if (ridge.height === 0 || ridge.distance >= 5_000) return 'good'
   return ridge.distance >= 1_000 ? 'rough' : 'check'
 }
+
+export const missesSunrise = (delay: number) => delay >= LATE_MINUTES
 
 export const hasForecast = (day: string, now: number) =>
   koreanMidnight(day) - now < FORECAST_DAYS * DAY_MS
