@@ -34,7 +34,7 @@ All tokens live in `src/tokens.css`. The map reads them from there, so it has no
 | Failure | --failure | #b3261e | #ff8f88 | #8f1a13 / #ffb4ae |
 | Sun, glyph on it | --sun, --on-sun | #c55300, #ffffff | #ffa056, #1d1d1f | #9a3f00 / #ffbd87 |
 | Group of spots, whose small count needs a darker ground | --sun-group | #8f3c00 | #ffa056 | #7a3200 / #ffbd87 |
-| Spots behind a chosen point, a group of them, the count | --spot-quiet, --spot-quiet-group, --on-spot-quiet | #9c653b, #6f4527, #ffffff | #8f5c38, #6f4527, #ffffff | #6f4527, #57351d / #7a4c2c, #6f4527 |
+| Spots behind a chosen point, a group of them, the count | --spot-quiet, --spot-quiet-group, --on-spot-quiet | #9c653b, #6f4527, #ffffff | #a87a54, #d3a880, #1d1d1f | #6f4527, #57351d / #c99a70, #e6c3a3 |
 | Chosen point, disc and ring | --point, --point-ring | #ffffff, #1d1d1f | same | same |
 | Terrain in the chart | --terrain | #59616b | #b4bcc6 | #3f464e / #d5dae0 |
 | Ground and halo of the map | --map-ground, --map-halo | #f2f3f0, #ffffff | #0c0c0c, #1d1d1f | same |
@@ -46,7 +46,7 @@ All tokens live in `src/tokens.css`. The map reads them from there, so it has no
 
 ## 3. Typography
 
-System font on Apple devices, Pretendard elsewhere: `-apple-system, BlinkMacSystemFont, 'Pretendard Variable', Pretendard, sans-serif`. Sizes are in rem and icons in em, so everything follows the text size of the browser. Labels on the map use Noto Sans from the map source and are scaled by the same factor.
+System font on Apple devices, Pretendard elsewhere: `-apple-system, BlinkMacSystemFont, 'Pretendard Variable', Pretendard, sans-serif`. Sizes are in rem and icons in em, so everything follows the text size of the browser. Labels on the map use Noto Sans from the map source and are scaled by the same factor; names beside marks stop at 1.5, so that they still fit on a phone.
 
 | Level | Size | Weight | Line height | Usage |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ Layout: whole app - controls float over one full-window map -> overlay-stack (ht
 
 - Wide, 768 px and up: panel on the left, 380 px, below 1000 px 320 px. A button folds it away.
 - Narrow: the panel is a bottom sheet with three sizes. The small one ends just below the tabs or the name, the middle one takes 56 percent, or for the comparison just as much as four places need up to 78 percent, the large one leaves the date bar free. At the large size the map controls and the credits leave as a group. The zoom buttons also leave when a sheet would cover a part of them. The credits stand at the lower left, away from the map controls.
-- Names on the map never run under a control or the sheet, and groups of spots give way to marks, the chosen point, the ridge with its label and the mark at the center (`map/space.ts`).
+- Names on the map never run under a control or the sheet, nor out of the window, and groups of spots give way to marks and their names, the chosen point, the ridge with its label and the mark at the center (`map/space.ts`).
 - The head of the panel (title, search, tabs, filter, or the name of the place) stays while the body scrolls.
 - The camera fits what matters into the area that no control covers, beside or below the map controls, whichever shows more: all spots, a filtered list, the compared places, or the chosen point with its ridge.
 - Reading order: date, notice, panel, map controls, map.
@@ -101,8 +101,8 @@ All components belong to the project; glyphs come from Lucide, map controls for 
 | Nearby, Clearer days | `ui/Nearby`, `ui/ClearerDays` | The next step after a bad answer | idle, counting with a stop, results, none, failed |
 | Reasons | `ui/Reasons` | Glyph, statement, detail with the numbers behind a triangle | closed, open |
 | Ridge chart | `ui/RidgeChart` | Terrain along the direction of the Sun, blocked and free part of the light, axis with round distances, labels at the marks | light, held back, blocked |
-| Date control | `ui/DateControl` | Previous, day with the native picker, next, New Year as a switch that returns to the day before | first day, New Year on |
-| Notice | `ui/Notice` | Sentence, one action, close; under the date bar on wide screens, above the sheet on phones | with one step back or several, told with their number |
+| Date control | `ui/DateControl` | Previous, day with the native picker, next, New Year as a switch that returns to the day before, also after a reload; it leaves once New Year is the first day | first day, New Year on |
+| Notice | `ui/Notice` | Sentence, one action, close; under the date bar on wide screens, above the sheet and beside the credits button on phones | with one step back or several, told with their number |
 | Spinner | `ui/Spinner` | Ring that appears after one second; a button keeps its glyph until then, and one that can be stopped gets a cross | turning, breathing with reduced motion |
 | Share | `ui/ShareButton` | System sheet, else clipboard, else the link as text | - |
 | Map controls | `map/MapControls` | Own location, center, zoom, in three capsules | busy, at the limit, covered |
@@ -149,6 +149,6 @@ Radius: panel 26 px, field, tabs and rows 12 px, buttons and floating bars are c
 ## 8. Accessibility Constraints & Accepted Debt
 
 - WCAG 2.2 AA in both themes. Touch targets 44 px. Focus ring 3 px accent.
-- Every map action has another way: search, spot list, arrow keys and Enter on the map, 중앙 선택. The center is always marked, because both act on it. A tapped point moves to the center, so the map can be moved without dragging.
+- Every map action has another way: search, spot list, arrow keys and Enter on the map, 중앙 선택. The center is marked in every view, because both act on it. Under the callout or a mark the cross shows only while the map or that button is in use. A tapped point moves to the center, so the map can be moved without dragging.
 - `prefers-reduced-motion`, `prefers-reduced-transparency` and `prefers-contrast` are honored.
 - Accepted debt: speech of screen readers, real phones and daylight were not tested, only names, roles, focus and live regions in headless Chromium. A canonical address and an absolute share image need a public address first. Texts exist in Korean only.
