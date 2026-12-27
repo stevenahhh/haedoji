@@ -10,6 +10,18 @@
   -webkit-text-size-adjust: 100%;
 }
 
+@media (max-width: 767px) {
+  :root {
+    font-size: 90%;
+  }
+
+  /* Safari on phones zooms into a field with smaller text. */
+  input,
+  select {
+    font-size: max(16px, 1.0625rem) !important;
+  }
+}
+
 *,
 *::before,
 *::after {

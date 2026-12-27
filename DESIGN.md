@@ -58,7 +58,7 @@ System font on Apple devices, Pretendard elsewhere: `-apple-system, BlinkMacSyst
 | Footnote | 0.9375rem | 400 | 1.45 | Supporting text, chart labels |
 | Caption | 0.75rem | 600, credits 400 | 1.15 | Label under a map button, map credits |
 
-Numbers are tabular everywhere. Korean wraps with `word-break: keep-all`; 볼 수 있습니다, other verbs with the word before them, a time and a day are joined with no-break spaces. Each size above the body is 1.25 times the next smaller one.
+Below 768 px all sizes are 10 percent smaller through the root size, also on the map; fields stay at 16 px, because Safari zooms into smaller ones. Numbers are tabular everywhere. Korean wraps with `word-break: keep-all`; 볼 수 있습니다, other verbs with the word before them, a time and a day are joined with no-break spaces. Each size above the body is 1.25 times the next smaller one.
 
 ### Words
 
