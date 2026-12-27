@@ -1,8 +1,6 @@
-import type { Tab } from './address'
 import type { Spot } from './places'
 
 export interface Listing {
-  tab: Tab
   query: string
   region: string
   kind: '' | Spot['kind']
@@ -20,4 +18,4 @@ export interface Entry {
   located?: boolean
 }
 
-export const EVERYTHING: Listing = { tab: 'spots', query: '', region: '', kind: '', all: false }
+export const EVERYTHING: Listing = { query: '', region: '', kind: '', all: false }

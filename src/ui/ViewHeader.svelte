@@ -53,7 +53,7 @@
 
   @media (max-width: 767px) {
     header {
-      padding: 16px 0 0;
+      padding: 0;
     }
   }
 </style>

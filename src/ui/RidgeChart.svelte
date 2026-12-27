@@ -147,10 +147,6 @@
       <text class="tick" x={at} y={chart.floor + em + 8} text-anchor={anchor}>{text}</text>
     {/each}
   </svg>
-  <figcaption class="footnote">
-    여기서 {direction(terrain.azimuth)}으로 본 거리입니다. 여기는 해발 {Math.round(terrain.ground)}m이고 높이는
-    실제보다 크게 그렸습니다.
-  </figcaption>
 </figure>
 
 <style>
@@ -225,9 +221,5 @@
     visibility: hidden;
     font-size: 0.9375rem;
     line-height: 1;
-  }
-
-  figcaption {
-    margin-top: 8px;
   }
 </style>

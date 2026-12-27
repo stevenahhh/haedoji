@@ -16,7 +16,7 @@
 </script>
 
 <div class="callout" bind:this={element} bind:offsetHeight={height} bind:offsetWidth={width} aria-hidden="true">
-  <div class="bubble">
+  <div class="bubble glass">
     {#if estimate.headline === 'pending'}
       <Spinner />
     {:else}
@@ -44,10 +44,9 @@
     gap: 8px;
     max-width: min(20rem, 72vw);
     padding: 8px 16px 8px 12px;
-    border: 1px solid var(--edge);
     border-radius: 22px;
-    background: var(--glass-solid);
-    box-shadow: var(--shadow);
+    --ground: var(--glass-solid);
+    --line: var(--edge);
     font-size: min(1.0625rem, 6vw);
     line-height: 1.3;
     color: var(--text);

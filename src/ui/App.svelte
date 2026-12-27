@@ -5,7 +5,6 @@
   import { subjectOf } from '../address'
   import { keepFocus } from '../focus'
   import { recallForTab, storeForTab } from '../storage'
-  import type { Stop } from './sheet.svelte'
   import MapView from '../map/MapView.svelte'
   import Browse from './Browse.svelte'
   import BrowseHead from './BrowseHead.svelte'
@@ -19,17 +18,17 @@
   const INSET = 12
   /** Height of the map credits in the corner of a wide window. */
   const CREDITS_PX = 24
-  /** The large sheet covers the map anyway, so the camera stays as it was for the middle one. */
-  const WIDEST_SHARE = 0.79
+  /** The button above the sheet with its distance to it. */
+  const MORE_PX = 52
   const SMALL_BAR = 46 + 2 * INSET
 
   const narrow = new MediaQuery('(max-width: 767px)')
-  const left = recallForTab('panel') as { stop: Stop; folded: boolean; subject: string } | null
+  const left = recallForTab('panel') as { expanded: boolean; folded: boolean; subject: string } | null
   /** The size belongs to what was shown, so a link opened later starts with its own. */
   const isReturning = left?.subject === subjectOf(location.hash)
-  const firstStop = app.current || app.listing.tab !== 'spots' ? 'half' : 'peek'
-  let stop = $state<Stop>(isReturning ? left!.stop : firstStop)
+  let expanded = $state(isReturning && left!.expanded)
   let sheetHeight = $state(0)
+  let smallHeight = $state(0)
   let folded = $state(left?.folded ?? false)
   let dateHeight = $state(46)
   let barHeight = $state(46)
@@ -40,12 +39,12 @@
 
   const windowHeight = $derived(innerHeight.current ?? 0)
   const top = $derived(dateHeight + 2 * INSET + safeTop)
-  const covered = $derived(narrow.current && stop === 'full')
+  const covered = $derived(narrow.current && expanded)
   /** Above the sheet; where no room is left there, it lies over the sheet and never over the date. */
   const noticeBottom = $derived.by(() => {
     if (!narrow.current) return null
     const lowest = windowHeight - safeTop - barHeight - noticeHeight - 2 * INSET
-    return covered ? INSET : Math.max(INSET, Math.min(sheetHeight + INSET, lowest))
+    return covered ? INSET : Math.max(INSET, Math.min(sheetHeight + MORE_PX + INSET, lowest))
   })
   /** With large text a notice may reach up to the row below the date. */
   const noticeIsTall = $derived(
@@ -53,7 +52,7 @@
   )
   const padding = $derived(
     narrow.current
-      ? { top, right: INSET, bottom: Math.min(sheetHeight, windowHeight * WIDEST_SHARE) + INSET, left: INSET }
+      ? { top, right: INSET, bottom: smallHeight + MORE_PX, left: INSET }
       : { top, right: controlsSpace, bottom: 40, left: folded ? INSET : panelSpace },
   )
 
@@ -69,8 +68,8 @@
 
   /** A reload of the page opens the panel as it was. */
   $effect(() => {
-    void [app.current, app.listing.tab]
-    storeForTab('panel', { stop, folded, subject: subjectOf(location.hash) })
+    void app.current
+    storeForTab('panel', { expanded, folded, subject: subjectOf(location.hash) })
   })
 </script>
 
@@ -86,11 +85,12 @@
   <Notice {top} bottom={noticeBottom} bind:height={noticeHeight} />
   <Panel
     narrow={narrow.current}
-    top={SMALL_BAR + safeTop}
-    bind:stop
+    top={SMALL_BAR + MORE_PX + safeTop}
+    bind:expanded
     bind:height={sheetHeight}
+    bind:small={smallHeight}
     bind:folded
-    view={app.current ? 'place' : app.listing.tab}
+    view={app.current ? 'place' : 'spots'}
   >
     {#snippet head()}
       {#if app.current}
@@ -107,7 +107,7 @@
   </Panel>
   <MapView {padding} {covered} fold={narrow.current} />
   <Maker
-    bottom={narrow.current ? sheetHeight + INSET : CREDITS_PX + INSET}
+    bottom={narrow.current ? sheetHeight + MORE_PX + INSET : CREDITS_PX + INSET}
     hidden={covered || (narrow.current && (app.current !== null || noticeHeight > 0))}
   />
 </main>

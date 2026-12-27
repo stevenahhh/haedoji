@@ -1,9 +1,9 @@
-import { REFUSED } from './lists.svelte'
 import type { Notices } from './notices.svelte'
 import { samePlace, type Place } from './places'
 import { keepable, recallPlaces, store } from './storage'
 
 const MAX_RECENT = 5
+const REFUSED = '브라우저가 저장을 허용하지 않아 바꾸지 못했습니다.'
 
 /** The last places that a search has opened, newest first. */
 export class RecentPlaces {

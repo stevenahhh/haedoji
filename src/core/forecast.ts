@@ -1,4 +1,4 @@
-import { destination, type Point } from './geo'
+import type { Point } from './geo'
 import { getJson } from './request'
 
 /** Weather centres that each get one vote, so no second ECMWF model belongs here. */
@@ -17,9 +17,6 @@ export interface ModelClouds {
   /** Cloud cover above the point in percent, low cloud reaching up to 3 km. */
   low: number
   mid: number
-  high: number | null
-  /** Low cloud under the sightline to a Sun on the sea horizon, 75 to 125 km away. */
-  horizonLow: number[]
 }
 
 export interface CloudForecast {
@@ -28,76 +25,48 @@ export interface CloudForecast {
 }
 
 type Hourly = Record<string, (number | null)[]>
-const LAYERS = ['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high']
-const HORIZON_DISTANCES_M = [75_000, 100_000, 125_000]
+const LAYERS = ['cloud_cover_low', 'cloud_cover_mid']
 const HOUR_MS = 3_600_000
 const TIMEOUT_MS = 15_000
 
 const round = (degrees: number) => Number(degrees.toFixed(2))
-/** About a kilometre: finer than any model and too coarse for an address. */
-const coarse = ({ lat, lon }: Point): Point => ({ lat: round(lat), lon: round(lon) })
 
-async function request(places: Point[], from: string, to: string): Promise<Hourly[]> {
+/** About a kilometre around the point: finer than any model and too coarse for an address. */
+async function request({ lat, lon }: Point, day: string): Promise<Hourly> {
   const query = new URLSearchParams({
-    latitude: places.map(({ lat }) => round(lat)).join(),
-    longitude: places.map(({ lon }) => round(lon)).join(),
+    latitude: String(round(lat)),
+    longitude: String(round(lon)),
     hourly: LAYERS.join(),
     models: Object.keys(MODELS).join(),
     timezone: 'Asia/Seoul',
     timeformat: 'unixtime',
-    start_date: from,
-    end_date: to,
+    start_date: day,
+    end_date: day,
     cell_selection: 'nearest',
   })
-  const body = await getJson<{ hourly: Hourly } | { hourly: Hourly }[]>(
+  const { hourly } = await getJson<{ hourly: Hourly }>(
     `https://api.open-meteo.com/v1/forecast?${query}`,
     AbortSignal.timeout(TIMEOUT_MS),
   )
-  return [body].flat().map(({ hourly }) => hourly)
+  return hourly
 }
 
-export async function fetchClouds(
-  point: Point,
-  azimuth: number,
-  day: string,
-  time: number,
-): Promise<CloudForecast> {
-  const near = coarse(point)
-  const places = [near, ...HORIZON_DISTANCES_M.map((d) => destination(near, azimuth, d))]
-  return { models: readHour(await request(places, day, day), time), readAt: Date.now() }
-}
-
-/** The sky above one point at the sunrise of several days, for one request. */
-export async function fetchSkies(
-  point: Point,
-  mornings: { day: string; time: number }[],
-): Promise<ModelClouds[][]> {
-  const hourly = await request([point], mornings[0].day, mornings[mornings.length - 1].day)
-  return mornings.map(({ time }) => readHour(hourly, time))
-}
+export const fetchClouds = async (point: Point, day: string, time: number): Promise<CloudForecast> => ({
+  models: readHour(await request(point, day), time),
+  readAt: Date.now(),
+})
 
 /**
- * Clouds above the point come from the last full hour before the Sun appears and those at
- * sea from the next one, the hours the outlook was tested with. Models without values are
- * left out: a missing value is never a clear sky.
+ * The last full hour before the Sun appears, which the outlook was tested with. Models without
+ * values are left out: a missing value is never a clear sky.
  */
-export function readHour([here, ...horizon]: Hourly[], time: number): ModelClouds[] {
-  const hour = Math.floor(time / HOUR_MS) * HOUR_MS
-  const value = (hourly: Hourly, layer: string, model: string, at = hour) =>
-    hourly[`${layer}_${model}`]?.[hourly.time.indexOf(at / 1000)] ?? null
+export function readHour(hourly: Hourly, time: number): ModelClouds[] {
+  const at = hourly.time.indexOf((Math.floor(time / HOUR_MS) * HOUR_MS) / 1000)
+  const value = (layer: string, model: string) => hourly[`${layer}_${model}`]?.[at] ?? null
 
   return (Object.keys(MODELS) as ModelId[]).flatMap((model) => {
-    const low = value(here, 'cloud_cover_low', model)
-    const mid = value(here, 'cloud_cover_mid', model)
-    if (low === null || mid === null) return []
-    return {
-      model,
-      low,
-      mid,
-      high: value(here, 'cloud_cover_high', model),
-      horizonLow: horizon
-        .map((hourly) => value(hourly, 'cloud_cover_low', model, hour + HOUR_MS))
-        .filter((cover) => cover !== null),
-    }
+    const low = value('cloud_cover_low', model)
+    const mid = value('cloud_cover_mid', model)
+    return low === null || mid === null ? [] : { model, low, mid }
   })
 }

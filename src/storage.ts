@@ -6,20 +6,13 @@ import { knownSpot, type Place } from './places'
 const PREFIX = 'haedoji.'
 
 /** False when the browser refuses to store, so the caller can take the change back. */
-export function store(key: 'saved' | 'compared' | 'recent' | 'begun' | 'bestFirst' | 'visit', value: unknown): boolean {
+export function store(key: 'recent' | 'begun' | 'visit', value: unknown): boolean {
   try {
     localStorage.setItem(PREFIX + key, JSON.stringify(value))
     return true
   } catch {
     return false
   }
-}
-
-/** Runs when another tab has changed what is stored. */
-export function onStored(key: string, changed: () => void) {
-  addEventListener('storage', (event) => {
-    if (event.key === PREFIX + key || event.key === null) changed()
-  })
 }
 
 function recall(key: string): unknown {
@@ -47,7 +40,7 @@ export function recallForTab(key: 'map' | 'left' | 'panel' | 'before'): unknown 
   }
 }
 
-export function recallPlaces(key: 'saved' | 'compared' | 'recent'): Place[] {
+export function recallPlaces(key: 'recent'): Place[] {
   const places = recall(key)
   if (!Array.isArray(places)) return []
   const valid: Place[] = places.filter((place) => place?.name && inSouthKorea(place))
@@ -55,8 +48,6 @@ export function recallPlaces(key: 'saved' | 'compared' | 'recent'): Place[] {
     .filter((place, i) => valid.findIndex((other) => pointKey(other) === pointKey(place)) === i)
     .map((place) => ({ ...place, detail: knownSpot(place)?.detail ?? place.detail ?? coordinates(place) }))
 }
-
-export const wantsBestFirst = () => recall('bestFirst') === true
 
 /** What was open when the last visit ended, to offer it to the next one. */
 export function recallVisit(): { day: string; place: Place | null } | null {
@@ -66,7 +57,7 @@ export function recallVisit(): { day: string; place: Place | null } | null {
   return { day: last.day, place: isPlace ? last.place! : null }
 }
 
-export const hasBegun = () => recall('begun') === true || recallPlaces('saved').length > 0
+export const hasBegun = () => recall('begun') === true
 
 const round = (value: number, digits: number) => Number(value.toFixed(digits))
 

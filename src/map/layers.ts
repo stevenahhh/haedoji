@@ -115,29 +115,16 @@ const LARGEST_NAME = 1.5
 /** Places that would lie on each other join; up to three of them are still named one by one. */
 function markLayers(c: MapColors, scale: number): LayerSpecification[] {
   const isGroup: ExpressionSpecification = ['has', 'point_count']
-  const isSaved: ExpressionSpecification = ['==', ['get', 'type'], 'saved']
   return [
     {
       id: 'marks',
       type: 'circle',
       source: 'marks',
       paint: {
-        'circle-radius': ['case', isGroup, 11 * scale, isSaved, 13 * scale, 9 * scale],
+        'circle-radius': ['case', isGroup, 11 * scale, 9 * scale],
         'circle-color': c.text,
         'circle-stroke-width': edge,
         'circle-stroke-color': c.halo,
-      },
-    },
-    {
-      id: 'mark-glyphs',
-      type: 'symbol',
-      source: 'marks',
-      filter: ['all', ['!', isGroup], isSaved],
-      layout: {
-        'icon-image': 'saved-mark',
-        'icon-size': scale,
-        'icon-allow-overlap': true,
-        'icon-ignore-placement': true,
       },
     },
     {

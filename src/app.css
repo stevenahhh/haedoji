@@ -1,5 +1,6 @@
 @import './tokens.css';
 @import './controls.css';
+@import './corners.css';
 
 :root {
   font-family: var(--font);
@@ -89,10 +90,10 @@ a {
 }
 
 .glass {
-  background: var(--glass);
+  background: var(--ground, var(--glass));
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
-  border: 1px solid var(--separator);
+  border: 1px solid var(--line, var(--separator));
   box-shadow: var(--shadow);
 }
 

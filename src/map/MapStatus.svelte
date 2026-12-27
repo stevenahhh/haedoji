@@ -62,7 +62,7 @@
     max-width: 20rem;
     padding: 20px;
     border-radius: var(--radius-panel);
-    background: var(--panel);
+    --ground: var(--panel);
     text-align: center;
     pointer-events: auto;
   }

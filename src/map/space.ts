@@ -7,6 +7,7 @@ const COVERS = '[data-cover], .maplibregl-ctrl-attrib, .center-mark'
 const PANEL_PX = 140
 const STEP_PX = 20
 const EDGE_PX = 2
+const MARK_PX = 11
 /** From the ridge to the end of the two lines under it. */
 const RIDGE_LABEL_PX = 42
 /** What a marker must not lie under or on. */
@@ -81,7 +82,7 @@ export class ClearSpace {
 
   #makeWay(marked: string[]) {
     const discs = [
-      ...this.#pointsOf('marks').map((point) => ({ ...point, r: markSize(point.properties) * this.#scale() })),
+      ...this.#pointsOf('marks').map((point) => ({ ...point, r: MARK_PX * this.#scale() })),
       ...this.#pointsOf('path').map((point) => ({ ...point, r: (PATH_PX[point.properties.part] ?? 0) * this.#scale() })),
       ...centerMark(),
     ].filter(({ r }) => r > 0)
@@ -130,10 +131,9 @@ export class ClearSpace {
     const bubble = document.querySelector('.bubble')
     if (!bubble) return
     const { left, right, top, bottom } = bubble.getBoundingClientRect()
-    const isInTheWay = this.#pointsOf('marks').some(({ x, y, properties }) => {
-      const r = markSize(properties) * this.#scale()
-      const isFound = properties.type === 'found' || properties.found > 0
-      return isFound && x > left - r && x < right + r && y > top - r && y < bottom + r
+    const isInTheWay = this.#pointsOf('marks').some(({ x, y }) => {
+      const r = MARK_PX * this.#scale()
+      return x > left - r && x < right + r && y > top - r && y < bottom + r
     })
     bubble.classList.toggle('bubble--folded', isInTheWay)
   }
@@ -143,8 +143,8 @@ export class ClearSpace {
     const [center] = centerMark()
     if (!center) return
     const isOnMark = this.#pointsOf('marks').some(
-      ({ x, y, properties }) =>
-        Math.hypot(center.x - x, center.y - y) < markSize(properties) * this.#scale() + center.r,
+      ({ x, y }) =>
+        Math.hypot(center.x - x, center.y - y) < MARK_PX * this.#scale() + center.r,
     )
     const callout = document.querySelector('.bubble')?.getBoundingClientRect()
     const isOnCallout =
@@ -170,9 +170,6 @@ export class ClearSpace {
     })
   }
 }
-
-const markSize = ({ point_count: count, type }: Record<string, any>) =>
-  count || type !== 'saved' ? 11 : 13
 
 function centerMark(): Disc[] {
   const box = document.querySelector('.center-mark')?.getBoundingClientRect()

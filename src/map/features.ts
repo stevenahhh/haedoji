@@ -5,7 +5,6 @@ import { distanceBetween } from '../core/korea'
 import type { Estimate } from '../estimate.svelte'
 import { distance } from '../format'
 import { samePlace, SPOTS, type Place, type Spot } from '../places'
-import { inShort, sunriseTime } from '../ui/words'
 import { VECTOR_SOURCE } from './style'
 
 const PATH_M = 250_000
@@ -74,30 +73,14 @@ export function pathFeatures(estimate: Estimate | null): FeatureCollection {
   }
 }
 
-export const markFeatures = (
-  saved: Place[],
-  compared: Estimate[],
-  others: Place[],
-): FeatureCollection => {
-  const isUnmarked = (place: Place) => !compared.some((other) => samePlace(other.place, place))
-  return {
-    type: 'FeatureCollection',
-    features: [
-      ...saved.filter(isUnmarked).map((place) => ({ place, type: 'saved', name: place.name })),
-      ...compared.map((estimate) => ({
-        place: estimate.place,
-        type: 'compared',
-        name: `${estimate.place.name}\n${inShort(estimate)}`,
-        brief: [estimate.place.name, sunriseTime(estimate)].filter(Boolean).join(' '),
-      })),
-      ...others.map((place) => ({ place, type: 'found', name: place.name })),
-    ].map(({ place, type, name, ...rest }) => ({
-      type: 'Feature',
-      properties: { type, name, brief: name, ...rest, place: JSON.stringify(place) },
-      geometry: { type: 'Point', coordinates: [place.lon, place.lat] },
-    })),
-  }
-}
+export const markFeatures = (found: Place[]): FeatureCollection => ({
+  type: 'FeatureCollection',
+  features: found.map((place) => ({
+    type: 'Feature',
+    properties: { name: place.name, place: JSON.stringify(place) },
+    geometry: { type: 'Point', coordinates: [place.lon, place.lat] },
+  })),
+})
 
 export const setData = (map: MapLibre, source: string, data: FeatureCollection) =>
   map.getSource<GeoJSONSource>(source)?.setData(data)

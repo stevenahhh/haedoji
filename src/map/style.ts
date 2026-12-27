@@ -104,8 +104,7 @@ export async function loadStyle(isDark: boolean, c: MapColors, scale: number): P
         clusterRadius: 26 * scale,
         clusterMaxZoom: 15,
         clusterProperties: {
-          names: [['concat', ['accumulated'], '\n', ['get', 'names']], ['get', 'brief']],
-          found: ['+', ['case', ['==', ['get', 'type'], 'found'], 1, 0]],
+          names: [['concat', ['accumulated'], '\n', ['get', 'names']], ['get', 'name']],
         },
       },
       /** Every spot on its own, so the whole country shows even where the markers join in groups. */

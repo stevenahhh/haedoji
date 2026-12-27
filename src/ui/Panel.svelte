@@ -1,41 +1,32 @@
 <script lang="ts">
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
+  import ChevronUp from '@lucide/svelte/icons/chevron-up'
   import PanelLeftClose from '@lucide/svelte/icons/panel-left-close'
   import { tick, untrack, type Snippet } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
   import { fade } from 'svelte/transition'
   import { app } from '../app.svelte'
-  import Grabber from './Grabber.svelte'
-  import {
-    FoldSlide,
-    followFit,
-    middleHeight,
-    nearestStop,
-    peekHeight,
-    scrollWhenTall,
-    SheetDrag,
-    SheetSlide,
-    stopBeside,
-    STOPS,
-    visibleHeight,
-    type Stop,
-  } from './sheet.svelte'
+  import { FoldSlide, followPeek, scrollWhenTall, SheetSlide, visibleHeight } from './sheet.svelte'
   import Unfold from './Unfold.svelte'
 
   let {
     narrow,
     top,
-    stop = $bindable(),
+    expanded = $bindable(),
     height = $bindable(),
+    small = $bindable(),
     folded = $bindable(),
     view,
     head,
     children,
   }: {
     narrow: boolean
-    /** Height of the bar above the sheet, which the full sheet leaves free. */
+    /** Height of what stands above the sheet, which the large sheet leaves free. */
     top: number
-    stop: Stop
+    expanded: boolean
     height: number
+    /** Height of the small sheet, which the map keeps in mind while the large one covers it. */
+    small: number
     folded: boolean
     view: string
     head: Snippet
@@ -43,38 +34,30 @@
   } = $props()
 
   const HEAD_SHARE = 0.6
+  /** Very large text may not leave the map without any room. */
+  const SMALL_SHARE = 0.7
+  const BUTTON_GAP = 8
 
   let windowHeight = $state(innerHeight)
   let headHeight = $state(0)
   let peek = $state(120)
-  let fitHeight = $state(0)
   let panel = $state<HTMLElement>()
-  let headElement = $state<HTMLElement>()
   let body = $state<HTMLElement>()
-  const drag = new SheetDrag(() => headElement, settle)
   const slide = new SheetSlide()
   let slideFrom = 0
-  let releases = $state(0)
   const foldSlide = new FoldSlide(untrack(() => folded))
 
-  const stops = $derived({
-    peek,
-    half: Math.max(middleHeight(windowHeight, headHeight, view, fitHeight), peek),
-    full: windowHeight - top,
-  })
-  const shown = $derived(
-    drag.height === null ? stops[stop] : Math.min(stops.full, Math.max(stops.peek, drag.height)),
-  )
-  const loose = $derived(headHeight > HEAD_SHARE * (narrow ? stops[stop] : windowHeight) && !(narrow && stop === 'peek'))
+  const target = $derived(expanded ? windowHeight - top : Math.min(peek, windowHeight * SMALL_SHARE))
+  const loose = $derived(headHeight > HEAD_SHARE * (narrow ? windowHeight - top : windowHeight) && (!narrow || expanded))
 
   $effect(() => {
-    height = narrow ? stops[stop] : 0
+    height = narrow ? target : 0
+    if (!expanded) small = target
   })
 
   $effect(() => {
-    void releases
     const from = slideFrom
-    const to = stops[stop]
+    const to = target
     slideFrom = to
     if (!narrow || !panel || !from || from === to) return
     if (prefersReducedMotion.current) panel.animate({ opacity: [0.2, 1] }, 200)
@@ -89,16 +72,9 @@
     app.headAbove = above()
   })
 
-  /** The small sheet ends just below the part marked as its core, so the next part looks cut. */
   $effect(() => {
-    void [view, headHeight, windowHeight]
-    if (headElement && panel) peek = peekHeight(headElement, panel) ?? peek
-  })
-
-  $effect(() => {
-    void view
-    fitHeight = 0
-    if (body) return followFit(body, (above) => (fitHeight = untrack(() => headHeight) + above))
+    void [view, body]
+    if (panel) return followPeek(panel, (height) => (peek = height))
   })
 
   /** Where the head scrolls along, the same place in the list lies further down. */
@@ -110,7 +86,8 @@
 
   $effect(() => {
     const { scroll, row, first } = app.arrival
-    if (!first && untrack(() => stop === 'peek' && (app.current || app.listing.tab !== 'spots'))) stop = 'half'
+    /** A place shows its answer below the map; the list comes back the way it was left. */
+    if (!first) expanded = untrack(() => !app.current) && (scroll > 0 || row !== null)
     app.readTo = 0
     void tick().then(() => {
       const { scroller } = app
@@ -127,19 +104,16 @@
     })
   })
 
-  function settle(height: number, direction: -1 | 0 | 1 | null) {
-    slideFrom = height
-    releases++
-    if (direction === null) return
-    stop = direction ? stopBeside(stop, direction) : nearestStop(stops, height)
+  function toggle() {
+    expanded = !expanded
+    if (!expanded) app.scroller?.scrollTo(0, 0)
   }
 
   function raise({ target }: FocusEvent) {
     const element = target as HTMLElement
-    if (!narrow) return
-    if (element.matches('input[type="search"]')) stop = 'full'
-    else if (stop === 'peek' && (body?.contains(element) || element.closest('[data-below-peek]'))) {
-      stop = 'half'
+    if (!narrow || expanded) return
+    if (element.matches('input[type="search"]') || (body?.contains(element) && !element.closest('[data-peek]'))) {
+      expanded = true
     }
   }
 
@@ -152,43 +126,28 @@
   }
 </script>
 
-<!-- A quick pointer leaves the head before the drag is known, so the window follows it. -->
-<svelte:window
-  bind:innerHeight={windowHeight}
-  onpointermove={(event) => drag.move(event)}
-  onpointerup={(event) => drag.end(event)}
-  onpointercancel={() => drag.cancel()}
-/>
+<svelte:window bind:innerHeight={windowHeight} />
 
 {#if folded && !narrow}<Unfold onclick={() => fold(false)} />{/if}
+{#if narrow}
+  <button class="more glass" data-cover aria-expanded={expanded} style:bottom="{target + BUTTON_GAP}px" onclick={toggle}>
+    {#if expanded}<ChevronDown size="1.2em" />접기{:else}<ChevronUp size="1.2em" />더 보기{/if}
+  </button>
+{/if}
 
 <section
   bind:this={panel}
-  class={['panel', loose && 'panel--loose']}
+  class={['panel glass', loose && 'panel--loose', !expanded && 'panel--small']}
   aria-label="해돋이 정보"
   hidden={foldSlide.isGone && !narrow}
   inert={folded && !narrow}
-  style:height={narrow ? `${drag.height === null ? (slide.box ?? stops[stop]) : stops.full}px` : null}
-  style:transform={narrow && drag.height !== null ? `translateY(${stops.full - shown}px)` : null}
+  style:height={narrow ? `${slide.box ?? target}px` : null}
   onfocusin={raise}
   onscrollcapture={({ target }) => target === app.scroller && (app.readTo = app.scroller!.scrollTop - above())}
 >
-  <div
-    role="presentation"
-    class="panel__head"
-    bind:this={headElement}
-    bind:clientHeight={headHeight}
-    onpointerdown={(event) => narrow && panel && drag.begin(event, panel)}
-  >
-    {#if narrow}
-      <Grabber {stop} onclick={() => (stop = STOPS[(STOPS.indexOf(stop) + 1) % STOPS.length])} />
-    {:else}
-      <button
-        class="icon-button fold"
-        aria-label="정보 창 접기"
-        title="정보 창 접기"
-        onclick={() => fold(true)}
-      >
+  <div role="presentation" class="panel__head" bind:clientHeight={headHeight}>
+    {#if !narrow}
+      <button class="icon-button fold" aria-label="정보 창 접기" title="정보 창 접기" onclick={() => fold(true)}>
         <PanelLeftClose size="1.2em" />
       </button>
     {/if}
@@ -211,12 +170,9 @@
     width: var(--panel-width);
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-    border: 1px solid var(--separator);
     border-radius: var(--radius-panel);
-    background: var(--panel);
-    -webkit-backdrop-filter: var(--blur-panel);
-    backdrop-filter: var(--blur-panel);
-    box-shadow: var(--shadow);
+    --ground: var(--panel);
+    --blur: var(--blur-panel);
     overflow: hidden;
   }
 
@@ -252,6 +208,34 @@
     mask-image: none;
   }
 
+  .more {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    left: 0;
+    width: fit-content;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    border-radius: var(--radius-control);
+    font-weight: 600;
+    white-space: nowrap;
+    transition: bottom 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .more:hover {
+    --ground: color-mix(in srgb, var(--glass-solid) 88%, var(--text));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .more {
+      transition: none;
+    }
+  }
+
   .fold {
     position: absolute;
     z-index: 1;
@@ -272,13 +256,13 @@
     }
 
     .panel__head {
-      padding-top: 0;
-      touch-action: none;
+      padding-top: 16px;
     }
 
-    /* A head that scrolls with the list is swiped like it; only the handle still drags. */
-    .panel--loose .panel__head {
-      touch-action: pan-y;
+    /* The small sheet shows the answer whole; the rest waits behind the button above it. */
+    .panel--small .panel__body {
+      overflow: hidden;
+      mask-image: none;
     }
   }
 </style>

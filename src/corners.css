@@ -1,0 +1,160 @@
+/*
+ * Corners without a visible beginning: the curve starts with no curvature at all and bends
+ * more and more, where a circle bends at once. Browsers that know corner-shape draw it with
+ * borders and shadows; the others get the same curve as a clip path. Full circles stay circles.
+ */
+:root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more) {
+  /* Longer than high, so that the end of a pill flows out of its straight sides. */
+  --rx: 34px;
+  --ry: 50%;
+}
+
+:root:root :is(.zoom, .center, .controls > :has(> .center)) {
+  --rx: 50%;
+  --ry: 34px;
+}
+
+:root:root .panel {
+  --rx: 44px;
+  --ry: 44px;
+}
+
+:root:root .card {
+  --rx: 44px;
+  --ry: 44px;
+}
+
+:root:root .notice {
+  --rx: 40px;
+  --ry: 40px;
+}
+
+:root:root .bubble {
+  --rx: 34px;
+  --ry: 34px;
+}
+
+:root:root .row {
+  --rx: 22px;
+  --ry: 22px;
+}
+
+:root:root :is(.field, select, .address input) {
+  --rx: 20px;
+  --ry: 20px;
+}
+
+:root:root .maplibregl-compact-show {
+  --rx: 36px;
+  --ry: 36px;
+}
+
+@supports (corner-shape: squircle) {
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center)) {
+    border-radius: var(--rx) / var(--ry);
+    corner-shape: superellipse(1.2);
+  }
+
+  :root:root :is(.panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show) {
+    border-radius: var(--rx);
+    corner-shape: superellipse(1.6);
+  }
+
+  @media (max-width: 767px) {
+    :root:root .panel.panel.panel {
+      border-radius: var(--rx) var(--rx) 0 0;
+    }
+  }
+}
+
+@supports (not (corner-shape: squircle)) and (clip-path: shape(from 0 0, line to 1px 1px)) {
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show):not(.glass, .maplibregl-compact-show, :focus-visible, :has(input:focus-visible)) {
+    border-radius: 0;
+    clip-path: shape(from var(--rx) 0,
+      line to calc(100% - var(--rx)) 0,
+      curve to 100% var(--ry) with calc(100% - var(--rx) * 0.3) 0 / 100% calc(var(--ry) * 0.3),
+      line to 100% calc(100% - var(--ry)),
+      curve to calc(100% - var(--rx)) 100% with 100% calc(100% - var(--ry) * 0.3) / calc(100% - var(--rx) * 0.3) 100%,
+      line to var(--rx) 100%,
+      curve to 0 calc(100% - var(--ry)) with calc(var(--rx) * 0.3) 100% / 0 calc(100% - var(--ry) * 0.3),
+      line to 0 var(--ry),
+      curve to var(--rx) 0 with 0 calc(var(--ry) * 0.3) / calc(var(--rx) * 0.3) 0,
+      close);
+  }
+
+  /* A clip path would cut the shadow and the blur, so glass gets its ground and its line inside. */
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass {
+    isolation: isolate;
+    border-color: transparent;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass::before,
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    pointer-events: none;
+  }
+
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass::before {
+    background: var(--ground, var(--glass));
+    -webkit-backdrop-filter: var(--blur);
+    backdrop-filter: var(--blur);
+    clip-path: shape(from var(--rx) 0,
+      line to calc(100% - var(--rx)) 0,
+      curve to 100% var(--ry) with calc(100% - var(--rx) * 0.3) 0 / 100% calc(var(--ry) * 0.3),
+      line to 100% calc(100% - var(--ry)),
+      curve to calc(100% - var(--rx)) 100% with 100% calc(100% - var(--ry) * 0.3) / calc(100% - var(--rx) * 0.3) 100%,
+      line to var(--rx) 100%,
+      curve to 0 calc(100% - var(--ry)) with calc(var(--rx) * 0.3) 100% / 0 calc(100% - var(--ry) * 0.3),
+      line to 0 var(--ry),
+      curve to var(--rx) 0 with 0 calc(var(--ry) * 0.3) / calc(var(--rx) * 0.3) 0,
+      close);
+  }
+
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass::after {
+    background: var(--line, var(--separator));
+    clip-path: shape(evenodd from var(--rx) 0,
+      line to calc(100% - var(--rx)) 0,
+      curve to 100% var(--ry) with calc(100% - var(--rx) * 0.3) 0 / 100% calc(var(--ry) * 0.3),
+      line to 100% calc(100% - var(--ry)),
+      curve to calc(100% - var(--rx)) 100% with 100% calc(100% - var(--ry) * 0.3) / calc(100% - var(--rx) * 0.3) 100%,
+      line to var(--rx) 100%,
+      curve to 0 calc(100% - var(--ry)) with calc(var(--rx) * 0.3) 100% / 0 calc(100% - var(--ry) * 0.3),
+      line to 0 var(--ry),
+      curve to var(--rx) 0 with 0 calc(var(--ry) * 0.3) / calc(var(--rx) * 0.3) 0,
+      close,
+      move to var(--rx) 1px,
+      line to calc(100% - var(--rx)) 1px,
+      curve to calc(100% - 1px) var(--ry) with calc(100% - var(--rx) * 0.3 - 1px) 1px / calc(100% - 1px) calc(var(--ry) * 0.3 + 1px),
+      line to calc(100% - 1px) calc(100% - var(--ry)),
+      curve to calc(100% - var(--rx)) calc(100% - 1px) with calc(100% - 1px) calc(100% - var(--ry) * 0.3 - 1px) / calc(100% - var(--rx) * 0.3 - 1px) calc(100% - 1px),
+      line to var(--rx) calc(100% - 1px),
+      curve to 1px calc(100% - var(--ry)) with calc(var(--rx) * 0.3 + 1px) calc(100% - 1px) / 1px calc(100% - var(--ry) * 0.3 - 1px),
+      line to 1px var(--ry),
+      curve to var(--rx) 1px with 1px calc(var(--ry) * 0.3 + 1px) / calc(var(--rx) * 0.3 + 1px) 1px,
+      close);
+  }
+
+  :root:root .glass:is(.zoom, .new-year, .bubble, .card, .notice, .controls > *) {
+    position: relative;
+  }
+
+  /* The panel cuts what lies outside of its border. */
+  :root:root .panel.panel.panel.glass::before,
+  :root:root .panel.panel.panel.glass::after {
+    inset: 0;
+  }
+
+  /* Only the upper corners of the sheet are seen. */
+  @media (max-width: 767px) {
+    :root:root .panel.panel.panel.glass::before,
+    :root:root .panel.panel.panel.glass::after {
+      bottom: -60px;
+    }
+  }
+}

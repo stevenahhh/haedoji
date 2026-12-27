@@ -18,14 +18,7 @@ export const labelRoomAt = (scale: number, calloutTop: number, calloutSide: numb
   /** The callout never gets wider than most of a phone. */
   left: Math.min(calloutSide, innerWidth * 0.38),
 })
-/** Half of a name with its time, which moves to the side of its mark that is free. */
-export const nameRoomAt = (scale: number) => ({
-  top: 40 * scale,
-  right: 70 * scale,
-  bottom: 40 * scale,
-  left: 70 * scale,
-})
-/** The answer keeps its label whole; compared places keep their distance to each other first. */
+/** The answer keeps its label whole; places in a list keep their distance to each other first. */
 const LABEL_SHARE = 0.92
 const NAME_SHARE = 0.6
 export const MARKER_ROOM = { top: 24, right: 24, bottom: 24, left: 24 }

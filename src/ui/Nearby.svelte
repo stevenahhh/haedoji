@@ -9,47 +9,33 @@
   import Spinner from './Spinner.svelte'
   import { CAUSES } from './words'
 
-  let { estimate, prominent = false }: { estimate: Estimate; prominent?: boolean } = $props()
+  let { estimate, nearby }: { estimate: Estimate; nearby: NonNullable<Estimate['nearby']> } = $props()
 
-  const nearby = $derived(estimate.nearby)
   const here = $derived(estimate.terrain?.clearTime)
-  let section: HTMLElement
-
-  async function find() {
-    void estimate.findNearby()
-    await tick()
-    section.querySelector<HTMLElement>('[data-progress]')?.focus()
-  }
 
   async function stop() {
     estimate.stopNearby()
     await tick()
-    section.querySelector<HTMLElement>('button')?.focus()
+    document.querySelector<HTMLElement>('[data-find]')?.focus()
   }
 </script>
 
-<section bind:this={section} class={prominent ? 'next' : undefined}>
-  {#if !prominent || nearby}
-    <h2 class="heading">근처에서 해가 더 일찍 보이는 명소</h2>
-  {/if}
-  {#if !nearby}
-    <button class={['button', prominent && 'button--prominent wide']} onclick={find}>
-      가까운 명소 찾기
-    </button>
-  {:else if !nearby.done}
+<section>
+  <h2 class="heading">해가 더 일찍 보이는 명소</h2>
+  {#if !nearby.done}
     <div class="wait">
       <Spinner />
-      <p class="message" tabindex="-1" data-progress>가까운 명소에서 해가 언제 보이는지 계산하고&nbsp;있습니다. {nearby.checked}/{nearby.total}</p>
+      <p class="message" tabindex="-1" data-progress>계산하고&nbsp;있습니다. {nearby.checked}/{nearby.total}</p>
       <button class="button" onclick={stop}>그만 찾기</button>
     </div>
   {/if}
   <div aria-live="polite">
-    {#if nearby?.done}
+    {#if nearby.done}
       <p class="visually-hidden">찾은 명소 {nearby.found.length}곳</p>
       {#if nearby.missed}
         <p class="message">
           {nearby.missed}곳은 계산하지&nbsp;못했습니다. {CAUSES[nearby.cause ?? 'failed']}.
-          <button class="link" onclick={find}>다시 찾기</button>
+          <button class="link" onclick={() => estimate.findNearby()}>다시 찾기</button>
         </p>
       {/if}
       {#if !nearby.found.length && !nearby.missed}
@@ -60,7 +46,7 @@
       {/if}
     {/if}
   </div>
-  {#if nearby?.done && nearby.found.length}
+  {#if nearby.done && nearby.found.length}
     <ul>
       {#each nearby.found as { place: spot, clearTime } (spotKey(spot))}
         <li>
@@ -81,17 +67,12 @@
         </li>
       {/each}
     </ul>
-    <p class="footnote">가장 가까운 명소 {nearby.total}곳에서 산에 막히는지만 비교했습니다. 가까운 명소끼리는 구름 예보가 거의 같습니다.</p>
   {/if}
 </section>
 
 <style>
-  .next {
-    margin-top: 12px;
-  }
-
-  .wide {
-    width: 100%;
+  .heading {
+    margin-top: 20px;
   }
 
   .wait {

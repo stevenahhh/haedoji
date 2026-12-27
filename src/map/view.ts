@@ -8,12 +8,11 @@ export interface KeptView {
 }
 
 interface Stored extends KeptView {
-  /** What was shown, because a view belongs to the place or comparison it was left at. */
+  /** What was shown, because a view belongs to the place it was left at. */
   subject: string
 }
 
-/** The lists of spots and of saved places share one view of the map. */
-const subject = () => subjectOf(location.hash).replace(/^tab=saved$/, '')
+const subject = () => subjectOf(location.hash)
 
 export function storeView(map: MapLibre) {
   const { lng, lat } = map.getCenter()

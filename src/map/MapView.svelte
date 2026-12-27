@@ -13,7 +13,7 @@
   import { app } from '../app.svelte'
   import { causeOf } from '../estimate.svelte'
   import { finder } from '../finder.svelte'
-  import { samePlace, type Place } from '../places'
+  import type { Place } from '../places'
   import Callout from './Callout.svelte'
   import { centerOf, clearOf, fit, MAX_ZOOM, smallestZoom } from './camera'
   import { readColors } from './colors'
@@ -75,17 +75,12 @@
   const place = $derived(current?.place)
   const point = $derived(place && `${place.lat},${place.lon}`)
   const path = $derived(pathFeatures(current))
-  const isCompare = $derived(!current && app.listing.tab === 'compare')
   /** Places that a search or the look around has found, which are not among the spots shown. */
   const others = $derived<Place[]>(
     current ? (current.nearby?.found.map((found) => found.place) ?? []) : (finder.found ?? []),
   )
-  const marks = $derived(markFeatures(app.saved.places.filter((one) => !place || !samePlace(one, place)), isCompare ? app.compared : [], others))
-  const marked = $derived(
-    [current?.place, ...app.saved.places, ...(isCompare ? app.comparison.places : []), ...others].flatMap(
-      (one) => one?.name ?? [],
-    ),
-  )
+  const marks = $derived(markFeatures(others))
+  const marked = $derived([current?.place, ...others].flatMap((one) => one?.name ?? []))
   const duration = () => (prefersReducedMotion.current ? 0 : 700)
 
   onMount(() => {
@@ -187,17 +182,17 @@
   function aim() {
     if (!map) return
     returned = null
-    const { points, room, maxZoom, hasCallout = false } = viewOf({ current, others, isCompare, textScale, calloutTop, calloutSide })
+    const { points, room, maxZoom, hasCallout = false } = viewOf({ current, others, textScale, calloutTop, calloutSide })
     const rooms = clearOf(controlsHeight, room, padding)
     fit(map, points, { padding, rooms, maxZoom, hasCallout, duration: duration() })
   }
 
   $effect(() => {
-    void [map, point, current?.terrain, isCompare && app.comparison.places, app.mapSpots]
+    void [map, point, current?.terrain, app.mapSpots]
     void [others, current?.nearby?.done]
     untrack(() => {
       if (wasMoved && returnedTo === location.hash && !others.length) return
-      if (wasMoved && !current && !isCompare && !app.isFiltered && !others.length) return
+      if (wasMoved && !current && !app.isFiltered && !others.length) return
       wasMoved = false
       aim()
     })

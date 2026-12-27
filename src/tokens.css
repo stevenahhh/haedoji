@@ -4,7 +4,7 @@
   --font: -apple-system, BlinkMacSystemFont, 'Pretendard Variable', Pretendard, sans-serif;
   --glass: rgb(255 255 255 / 0.84);
   --glass-solid: #ffffff;
-  --panel: rgb(255 255 255 / 0.94);
+  --panel: rgb(255 255 255 / 0.98);
   --raised: #ffffff;
   --fill: rgb(118 118 128 / 0.13);
   --fill-hover: rgb(118 118 128 / 0.2);
@@ -21,9 +21,6 @@
   --accent-text: #004f9e;
   --accent-fill: #0066cc;
   --on-accent: #ffffff;
-  --tint: rgb(0 102 204 / 0.12);
-  --tint-hover: rgb(0 102 204 / 0.2);
-  --tint-pressed: rgb(0 102 204 / 0.32);
   --failure: #b3261e;
   --sun: #c55300;
   --on-sun: #ffffff;
@@ -60,7 +57,7 @@
   :root {
     --glass: rgb(30 30 32 / 0.82);
     --glass-solid: #1e1e20;
-    --panel: rgb(30 30 32 / 0.94);
+    --panel: rgb(30 30 32 / 0.98);
     --raised: #636368;
     --fill: rgb(118 118 128 / 0.28);
     --fill-hover: rgb(118 118 128 / 0.38);
@@ -72,9 +69,6 @@
     --accent: #5cb8ff;
     --accent-text: #5cb8ff;
     --accent-fill: #0a6fd6;
-    --tint: rgb(92 184 255 / 0.2);
-    --tint-hover: rgb(92 184 255 / 0.25);
-    --tint-pressed: rgb(92 184 255 / 0.42);
     --failure: #ff8f88;
     --sun: #ffa056;
     --on-sun: #1d1d1f;

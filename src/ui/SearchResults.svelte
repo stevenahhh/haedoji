@@ -1,11 +1,10 @@
 <script lang="ts">
-  import Bookmark from '@lucide/svelte/icons/bookmark'
   import MapPin from '@lucide/svelte/icons/map-pin'
   import Sunrise from '@lucide/svelte/icons/sunrise'
   import { tick } from 'svelte'
   import { app } from '../app.svelte'
   import { finder, MIN_LETTERS } from '../finder.svelte'
-  import { matching, samePlace, settled, similarSpots, spotKey, SPOTS, spotsNear } from '../places'
+  import { matching, settled, similarSpots, spotKey, SPOTS, spotsNear } from '../places'
   import PlaceRow from './PlaceRow.svelte'
   import { NOMINATIM, PHOTON } from './services'
   import Spinner from './Spinner.svelte'
@@ -15,15 +14,14 @@
   const AROUND_M = 20_000
 
   const query = $derived(app.listing.query)
-  const saved = $derived(matching(app.saved.places, query))
-  const spots = $derived(app.spots.filter((spot) => !saved.some((place) => samePlace(place, spot))))
+  const spots = $derived(app.spots)
   const elsewhere = $derived(app.isNarrowed ? matching(SPOTS, query).length : 0)
   const rows = $derived(app.listing.all ? spots : spots.slice(0, FIRST_ROWS))
   const found = $derived(finder.found ?? [])
   const around = $derived(!spots.length && found.length ? spotsNear(found[0], AROUND_M, FIRST_ROWS) : [])
   const isDone = $derived(!finder.searching)
   let list = $state<HTMLElement>()
-  const total = $derived(saved.length + spots.length + found.length)
+  const total = $derived(spots.length + found.length)
   const similar = $derived(isDone && !total && !elsewhere ? similarSpots(query) : [])
   const spoken = $derived.by(() => {
     if (finder.searching) return ''
@@ -47,7 +45,7 @@
 <h2 class={total ? 'visually-hidden' : 'heading'}>찾은 결과</h2>
 <p class="visually-hidden" aria-live="polite">{spoken}</p>
 
-{#if app.isNarrowed && (saved.length || found.length || (finder.failure && elsewhere > spots.length))}
+{#if app.isNarrowed && (found.length || (finder.failure && elsewhere > spots.length))}
   <p class="footnote scope">
     지역과 종류는 명소에만 적용합니다.
     {#if elsewhere > spots.length}전국에는 이 이름의 명소가 {elsewhere}곳&nbsp;있습니다.{/if}
@@ -55,12 +53,6 @@
   {#if elsewhere > spots.length}<button class="button" onclick={() => app.widen()}>전국에서 보기</button>{/if}
 {/if}
 <div data-results>
-  {#if saved.length}
-    <h3>저장한 지점</h3>
-    <ul>
-      {#each saved as place (spotKey(place))}<li><PlaceRow {place} icon={Bookmark} filled result /></li>{/each}
-    </ul>
-  {/if}
   {#if spots.length}
     <h3>명소 {spots.length}곳</h3>
     <ul bind:this={list}>

@@ -1,14 +1,12 @@
 <script lang="ts">
   import History from '@lucide/svelte/icons/history'
   import Sunrise from '@lucide/svelte/icons/sunrise'
-  import { tick, untrack } from 'svelte'
+  import { untrack } from 'svelte'
   import { app } from '../app.svelte'
   import { finder } from '../finder.svelte'
   import { REGIONS, settled, spotKey } from '../places'
-  import Compare from './Compare.svelte'
   import Filter from './Filter.svelte'
   import PlaceRow from './PlaceRow.svelte'
-  import SavedList from './SavedList.svelte'
   import SearchResults from './SearchResults.svelte'
 
   /** On a phone the filter moves with the list, so the head leaves more of the sheet to it. */
@@ -27,18 +25,6 @@
     app.recent.forget()
     document.querySelector<HTMLElement>('#find')?.focus()
   }
-
-  /** A place that was brought back is scrolled to, wherever it stands in its list. */
-  $effect(() => {
-    const lists = { saved: app.saved, compare: app.comparison, spots: null }
-    const list = lists[app.listing.tab]
-    const restored = list?.restored
-    if (!list || !restored) return
-    void tick().then(() => {
-      list.restored = null
-      document.querySelector<HTMLElement>(`.panel__body [data-row="${CSS.escape(restored.row)}"]`)?.focus()
-    })
-  })
 
   $effect(() => {
     void app.arrival
@@ -62,12 +48,8 @@
     {/each}
   </ul>
 {/if}
-{#if narrow && app.listing.tab === 'spots'}<Filter />{/if}
-{#if app.listing.tab === 'saved'}
-  <SavedList />
-{:else if app.listing.tab === 'compare'}
-  <Compare />
-{:else if isSearch}
+{#if narrow}<Filter />{/if}
+{#if isSearch}
   <SearchResults />
 {:else}
   {#if app.listing.query}

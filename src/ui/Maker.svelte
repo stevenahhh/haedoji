@@ -3,7 +3,7 @@
 </script>
 
 {#if !hidden}
-  <p class="glass" data-cover lang="en" style:bottom="{bottom}px">Made by Sun-gwang Ahn</p>
+  <p class="maker glass" data-cover lang="en" style:bottom="{bottom}px">Made by Sun-gwang Ahn</p>
 {/if}
 
 <style>

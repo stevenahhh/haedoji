@@ -1,16 +1,14 @@
-import { SvelteMap } from 'svelte/reactivity'
 import { decodeInBrowser, DistortedCanvasError, TerrainTiles } from './core/dem'
-import { fetchClouds, fetchSkies, type CloudForecast } from './core/forecast'
+import { fetchClouds, type CloudForecast } from './core/forecast'
 import { RequestError, type Limit } from './core/request'
 import { terrainSunrise, type TerrainSunrise } from './core/terrain'
 import {
   hasForecast,
-  horizonOutlook,
   missesSunrise,
   skyOutlook,
   type SkyOutlook,
 } from './core/verdict'
-import { minutesBetween, shiftDay } from './format'
+import { minutesBetween } from './format'
 import { spotsNear, type Place, type Spot } from './places'
 import { pointKey } from './storage'
 import { time } from './time.svelte'
@@ -34,20 +32,6 @@ interface Suggestion {
   place: Spot
   clearTime: number
 }
-
-/** The outlook of the coming mornings at one place, whatever day is chosen. */
-interface Mornings {
-  readAt: number
-  list: Morning[]
-}
-
-interface Morning {
-  day: string
-  clearTime: number
-  outlook: SkyOutlook
-}
-
-const mornings = new SvelteMap<string, Mornings | Cause | 'pending'>()
 
 /** The answer for one place and day. A late response only ever reaches its own estimate. */
 export class Estimate {
@@ -81,9 +65,9 @@ export class Estimate {
     this.failure = null
     try {
       this.terrain ??= await terrainSunrise(dem, this.place, this.day)
-      const { clearTime, azimuth } = this.terrain
+      const { clearTime } = this.terrain
       if (clearTime !== null && this.covered) {
-        this.clouds = await fetchClouds(this.place, azimuth, this.day, clearTime)
+        this.clouds = await fetchClouds(this.place, this.day, clearTime)
         this.outdated = null
       }
     } catch (error) {
@@ -130,12 +114,6 @@ export class Estimate {
     return this.clouds && skyOutlook(this.clouds.models)
   }
 
-  /** Only a sea horizon has a moment of its own that distant cloud can hide. */
-  get seaHorizon(): SkyOutlook | null {
-    if (!this.clouds || this.terrain?.horizon.ridge.height !== 0) return null
-    return horizonOutlook(this.clouds.models)
-  }
-
   /** Minutes between sunrise over a flat horizon and here; negative is earlier. */
   get delay(): number | null {
     if (this.terrain?.clearTime == null) return null
@@ -176,34 +154,6 @@ export class Estimate {
   stopNearby() {
     this.#nearbyRun++
     this.nearby = null
-  }
-
-  get mornings() {
-    return mornings.get(pointKey(this.place)) ?? null
-  }
-
-  /** The outlook of every morning that has a forecast, from the given day on. */
-  async findClearerDays(first: string) {
-    const key = pointKey(this.place)
-    mornings.set(key, 'pending')
-    try {
-      const days: string[] = []
-      for (let day = first; hasForecast(day, time.now); day = shiftDay(day, 1)) days.push(day)
-      const sunrises = await Promise.all(days.map((day) => terrainSunrise(dem, this.place, day)))
-      const visible = days.flatMap((day, i) => {
-        const time = sunrises[i].clearTime
-        return time === null ? [] : { day, time }
-      })
-      const skies = visible.length ? await fetchSkies(this.place, visible) : []
-      const list = visible.map(({ day, time }, i) => ({
-        day,
-        clearTime: time,
-        outlook: skyOutlook(skies[i]),
-      }))
-      mornings.set(key, { readAt: Date.now(), list })
-    } catch (error) {
-      mornings.set(key, causeOf(error))
-    }
   }
 }
 

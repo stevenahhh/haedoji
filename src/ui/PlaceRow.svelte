@@ -6,9 +6,8 @@
   let {
     place,
     icon: Icon,
-    filled = false,
     result = false,
-  }: { place: Place; icon: typeof Sunrise; filled?: boolean; result?: boolean } = $props()
+  }: { place: Place; icon: typeof Sunrise; result?: boolean } = $props()
 
   const key = $derived(spotKey(place))
 </script>
@@ -18,7 +17,7 @@
   data-row={key}
   onclick={() => (result ? app.chooseResult(place, key) : app.choose(place, key))}
 >
-  <Icon size="1.2em" fill={filled ? 'currentColor' : 'none'} />
+  <Icon size="1.2em" />
   <span class="row__text">
     <span class="row__title">{place.name}</span>
     {#if place.detail}<span class="footnote">{place.detail}</span>{/if}

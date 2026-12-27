@@ -73,7 +73,7 @@
     max-width: 32rem;
     padding: 8px 8px 8px 16px;
     border-radius: 24px;
-    background: var(--panel);
+    --ground: var(--panel);
     pointer-events: auto;
   }
 

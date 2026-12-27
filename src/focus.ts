@@ -67,11 +67,3 @@ export async function focusAfter(task: Promise<unknown>, target: () => HTMLEleme
   await tick()
   if (!hasMoved()) target()?.focus()
 }
-
-/** After a row has gone, the focus stays at its place in the list, or goes to the title of an empty one. */
-export async function focusRowNear(list: HTMLElement | undefined, selector: string, at: number) {
-  await tick()
-  const left = list?.querySelectorAll<HTMLElement>(selector)
-  const next = left?.[Math.min(at, left.length - 1)]
-  ;(next ?? document.querySelector<HTMLElement>('[data-view-title]'))?.focus()
-}

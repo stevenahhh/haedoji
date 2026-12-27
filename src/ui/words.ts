@@ -6,17 +6,14 @@ import Hourglass from '@lucide/svelte/icons/hourglass'
 import Mountain from '@lucide/svelte/icons/mountain'
 import Sun from '@lucide/svelte/icons/sun'
 import {
-  decidingLayer,
   firstForecastDay,
   isEarlyForecast,
   missesSunrise,
-  ridgeTrust,
-  type SkyOutlook,
+  modelsDisagree,
 } from '../core/verdict'
-import { isSplit } from '../compare'
 import type { Cause, Estimate, Headline } from '../estimate.svelte'
 import { time } from '../time.svelte'
-import { clock, direction, distance, moment, shiftDay, shortDay } from '../format'
+import { clock, direction, moment, shiftDay, shortDay } from '../format'
 
 /** Orange belongs to the sun: a cloud, a mountain or a missing answer never gets it. */
 type Tone = 'sun' | 'quiet' | 'failure'
@@ -88,6 +85,8 @@ export function describe({ failure, headline, day }: Estimate): Answer {
 
 const isEarly = ({ day, covered }: Estimate) => covered && isEarlyForecast(day, time.now)
 
+const isSplit = ({ clouds }: Estimate) => clouds !== null && modelsDisagree(clouds.models)
+
 /** Whether the answer comes from the clouds and not from the terrain or a missing forecast. */
 const restsOnClouds = ({ headline }: Estimate) =>
   headline === 'clear' || headline === 'gaps' || headline === 'cloudy'
@@ -96,30 +95,21 @@ const restsOnClouds = ({ headline }: Estimate) =>
 const needsClouds = (estimate: Estimate) =>
   restsOnClouds(estimate) || (estimate.headline === 'late' && estimate.sky !== null)
 
-export type Doubt = 'split' | 'early' | 'gaps' | 'position'
-
-/** What makes the answer less certain, short enough for a row, without what is already said nearby. */
-export function doubts(estimate: Estimate, known: Doubt[] = []): string[] {
-  const { place } = estimate
+/** What makes the answer less certain, short enough for the callout. */
+export function doubts(estimate: Estimate): string[] {
   const rests = needsClouds(estimate)
   const isSplitSky = rests && isSplit(estimate)
   const hasGaps = estimate.headline === 'late' && estimate.sky === 'gaps'
-  const all: [Doubt, boolean | undefined, string][] = [
-    ['gaps', hasGaps && !isSplitSky, '구름 군데군데'],
-    ['split', isSplitSky, '예보가 엇갈림'],
-    ['early', rests && isEarly(estimate), '이른 예보'],
-    ['position', place.approximate, '대략적인 위치'],
+  const all: [boolean | undefined, string][] = [
+    [hasGaps && !isSplitSky, '구름 군데군데'],
+    [isSplitSky, '예보가 엇갈림'],
+    [rests && isEarly(estimate), '이른 예보'],
+    [estimate.place.approximate, '대략적인 위치'],
   ]
-  return all.filter(([key, holds]) => holds && !known.includes(key)).map(([, , text]) => joined(text))
+  return all.filter(([holds]) => holds).map(([, text]) => joined(text))
 }
 
-/** One sentence for a list, where the same doubt would otherwise stand in every row. */
-export const earlyNote = (estimates: Estimate[]) =>
-  estimates.some((estimate) => needsClouds(estimate) && isEarly(estimate))
-    ? '이른 예보라 바뀔\u00a0수\u00a0있습니다.'
-    : null
-
-/** The sentence under the answer. Every state has one of at most two lines, so nothing below moves. */
+/** The sentence under the answer. Every state has one. */
 export function leadFor(estimate: Estimate): string {
   const { day, headline, terrain } = estimate
   const isUnsure = restsOnClouds(estimate)
@@ -152,56 +142,5 @@ export function forecastLineOf(estimate: Estimate): string | null {
   return outdated ? `${reading}. 새 예보는 받지\u00a0못했습니다. ${CAUSES[outdated]}.` : reading
 }
 
-/** The finding of the terrain, which is also the heading of its chart. */
-export function terrainFinding({ terrain, delay }: Estimate): string | null {
-  if (!terrain) return null
-  const { ridge } = terrain.horizon
-  const where = `${distance(ridge.distance)} 앞 산이`
-  if (delay === null) return `${where} 3시간 넘게 해를 막습니다`
-  if (delay > 0) return `${where} 해를 ${delay}분 늦춥니다`
-  if (delay <= -2 && terrain.ground >= 20) {
-    return `해발 ${Math.round(terrain.ground)}m라 해가 ${-delay}분 일찍\u00a0보입니다`
-  }
-  return ridge.height === 0 ? '바다까지 트여\u00a0있습니다' : '해를 막는 산이\u00a0없습니다'
-}
-
-export function terrainCaution({ terrain }: Estimate): string | null {
-  if (!terrain) return null
-  const trust = ridgeTrust(terrain.horizon)
-  if (terrain.horizon.nearObstacle || trust === 'check') {
-    return '바로 앞의 지형이나 건물이 막을\u00a0수\u00a0있으니 현장에서 확인하세요.'
-  }
-  return trust === 'rough' ? '가까운 지형이라 실제 시각과 몇\u00a0분\u00a0다를\u00a0수\u00a0있습니다.' : null
-}
-
-const LAYER = { low: '낮은 구름', mid: '중간 높이의 구름' }
-
-export function skyReason({ clouds }: Estimate, outlook: SkyOutlook): string {
-  if (outlook === 'clear') return '해가 뜰 무렵 구름이 적습니다'
-  if (outlook === 'unknown') return '이 시각의 예보를 낸 기관이 부족합니다'
-  const layer = LAYER[decidingLayer(clouds?.models ?? []) ?? 'low']
-  return `해가 뜰 무렵 ${layer}이 ${outlook === 'gaps' ? '군데군데\u00a0있습니다' : '많습니다'}`
-}
-
-export const SEA: Record<SkyOutlook, string> = {
-  clear: `수평선에서 떠오르는 순간도 ${joined('볼 수\u00a0있을 듯합니다')}`,
-  gaps: '수평선 쪽 구름 때문에 조금 늦게 보일\u00a0수\u00a0있습니다',
-  cloudy: '수평선 쪽에 구름이 많아 늦게 보일\u00a0수\u00a0있습니다',
-  unknown: '수평선 쪽 예보가\u00a0없습니다',
-}
-
-/** The oldest forecast among several places, for the note under a list. */
-export function oldestReading(estimates: Estimate[]): string | null {
-  const times = estimates.flatMap(({ clouds }) => clouds?.readAt ?? [])
-  return times.length ? `${moment(Math.min(...times))}에 받은 예보입니다.` : null
-}
-
 export const sunriseTime = ({ terrain }: Estimate) =>
   terrain?.clearTime == null ? null : clock(terrain.clearTime)
-
-/** Time and outlook as one phrase, without a time where the sun stays hidden. */
-export function inShort(estimate: Estimate): string {
-  const time = sunriseTime(estimate)
-  const { short } = describe(estimate)
-  return time ? `${joined(`약 ${time}`)} ${joined(short)}` : joined(short)
-}

@@ -13,7 +13,6 @@ const KINDS: Record<Spot['kind'], string> = {
   island: 'M6 14a6 6 0 0 1 12 0M2 18c2.5 2 4.5 2 7 0s4.5-2 7 0 4.5 2 6 0',
   inland: 'M12 21c5-5 7-8.5 7-11.5a7 7 0 0 0-14 0C5 12.5 7 16 12 21zM12 9.5v.01',
 }
-const BOOKMARK = 'M18 21l-6-4-6 4V4h12z'
 
 async function draw(path: string, color: string): Promise<ImageBitmap> {
   const pixels = SIZE * RATIO
@@ -31,12 +30,9 @@ export async function addGlyphs(map: MapLibre, colors: MapColors) {
     if (!map.hasImage(name)) map.addImage(name, { width, height, data })
   }
   const inks = { solid: colors.onSun, outlined: colors.sun, quiet: colors.onSpotQuiet }
-  const glyphs = [
-    ['saved-mark', BOOKMARK, colors.halo],
-    ...Object.entries(KINDS).flatMap(([kind, path]) =>
-      Object.entries(inks).map(([ink, color]) => [`${kind}-${ink}`, path, color]),
-    ),
-  ]
+  const glyphs = Object.entries(KINDS).flatMap(([kind, path]) =>
+    Object.entries(inks).map(([ink, color]) => [`${kind}-${ink}`, path, color]),
+  )
   await Promise.all(
     glyphs.map(async ([name, path, color]) => {
       const image = await draw(path, color)

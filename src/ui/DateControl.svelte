@@ -140,28 +140,34 @@
     white-space: nowrap;
   }
 
-  .day:hover,
-  .new-year:hover {
+  .day:hover {
     background-color: var(--fill-hover);
   }
 
-  .day:active,
-  .new-year:active {
+  .day:active {
     background-color: var(--fill-pressed);
   }
 
+  .new-year:hover {
+    --ground: color-mix(in srgb, var(--glass-solid) 88%, var(--text));
+  }
+
+  .new-year:active {
+    --ground: color-mix(in srgb, var(--glass-solid) 76%, var(--text));
+  }
+
   .new-year[aria-pressed='true'] {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 12%, var(--glass-solid));
+    --line: var(--accent);
+    --ground: color-mix(in srgb, var(--accent) 12%, var(--glass-solid));
     color: var(--accent-text);
   }
 
   .new-year[aria-pressed='true']:hover {
-    background: color-mix(in srgb, var(--accent) 20%, var(--glass-solid));
+    --ground: color-mix(in srgb, var(--accent) 20%, var(--glass-solid));
   }
 
   .new-year[aria-pressed='true']:active {
-    background: color-mix(in srgb, var(--accent) 32%, var(--glass-solid));
+    --ground: color-mix(in srgb, var(--accent) 32%, var(--glass-solid));
     color: var(--text);
   }
 

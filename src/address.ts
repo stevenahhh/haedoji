@@ -5,27 +5,18 @@ import { coordinates } from './format'
 import { SPOTS, UNNAMED, type Place } from './places'
 import { keepable, pointKey } from './storage'
 
-export type Tab = 'spots' | 'saved' | 'compare'
-
 interface Shown {
   day: string
   place: Place | null
-  tab: Tab
-  compared: Place[]
 }
 
 /** The part of the address that brings back the same view on another device. */
-export function hashFor({ day, place, tab, compared }: Shown): string {
+export function hashFor({ day, place }: Shown): string {
   const params = new URLSearchParams({ day })
   if (place) {
     const { name, lat, lon } = keepable(place)
     params.set('at', `${lat},${lon}`)
     params.set('name', name)
-  } else if (tab !== 'spots') {
-    params.set('tab', tab)
-    if (tab === 'compare') {
-      for (const { name, lat, lon } of compared) params.append('with', `${lat},${lon},${name}`)
-    }
   }
   return `#${params}`
 }
@@ -45,19 +36,12 @@ function placeAt(point: Point, name: string | null): Place {
 export function readAddress() {
   const params = new URLSearchParams(location.hash.slice(1))
   const day = params.get('day')
-  const tab = params.get('tab')
   const [lat, lon] = (params.get('at') ?? '').split(',').map(Number)
   const isPlace = Boolean(lat && lon)
   const isHere = isPlace && inSouthKorea({ lat, lon })
   return {
     day: day && !Number.isNaN(koreanMidnight(day)) ? day : null,
-    tab: tab === 'saved' || tab === 'compare' ? tab : null,
     place: isHere ? placeAt({ lat, lon }, params.get('name')) : null,
     isAbroad: isPlace && !isHere,
-    compared: params.getAll('with').flatMap((entry) => {
-      const [lat, lon, ...name] = entry.split(',')
-      const point = { lat: Number(lat), lon: Number(lon) }
-      return inSouthKorea(point) ? [keepable(placeAt(point, name.join(',')))] : []
-    }),
   }
 }
