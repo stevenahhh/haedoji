@@ -1,89 +1,213 @@
 /*
- * Corners without a visible beginning: the curve starts with no curvature at all and bends
- * more and more, where a circle bends at once. Browsers that know corner-shape draw it with
- * borders and shadows; the others get the same curve as a clip path. Full circles stay circles.
+ * Corner smoothing of 60 percent, built like the one of Figma: the radius and the middle of the
+ * arc stay as they are, and each end of the arc eases into the side over another 0.6 radii.
+ * A capsule has no room for that on its short sides, so only its long sides ease.
+ * The numbers are multiples of the radius. Without shape() the plain radius remains.
  */
-:root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more) {
-  /* Longer than high, so that the end of a pill flows out of its straight sides. */
-  --rx: 34px;
+:root:root :is(.stepper, .new-year) {
+  --rx: 23px;
   --ry: 50%;
 }
 
-:root:root :is(.zoom, .center, .controls > :has(> .center)) {
-  --rx: 50%;
-  --ry: 34px;
-}
-
-:root:root .panel {
-  --rx: 44px;
-  --ry: 44px;
-}
-
-:root:root .card {
-  --rx: 44px;
-  --ry: 44px;
-}
-
-:root:root .notice {
-  --rx: 40px;
-  --ry: 40px;
-}
-
-:root:root .bubble {
-  --rx: 34px;
-  --ry: 34px;
-}
-
-:root:root .row {
+:root:root :is(.button, .day, .more) {
   --rx: 22px;
+  --ry: 50%;
+}
+
+:root:root :is(.hovered) {
+  --rx: 16px;
+  --ry: 50%;
+}
+
+:root:root :is(.maker) {
+  --rx: 14px;
+  --ry: 50%;
+}
+
+:root:root :is(.zoom, .controls > :has(> .center)) {
+  --rx: 50%;
+  --ry: 23px;
+}
+
+:root:root :is(.center) {
+  --rx: 50%;
   --ry: 22px;
 }
 
-:root:root :is(.field, select, .address input) {
+:root:root :is(.panel, .card) {
+  --rx: 26px;
+  --ry: 26px;
+}
+
+:root:root :is(.notice) {
+  --rx: 24px;
+  --ry: 24px;
+}
+
+:root:root :is(.bubble) {
   --rx: 20px;
   --ry: 20px;
 }
 
-:root:root .maplibregl-compact-show {
-  --rx: 36px;
-  --ry: 36px;
+:root:root :is(.row, .field, select) {
+  --rx: 12px;
+  --ry: 12px;
 }
 
-@supports (corner-shape: squircle) {
-  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center)) {
-    border-radius: var(--rx) / var(--ry);
-    corner-shape: superellipse(1.2);
-  }
-
-  :root:root :is(.panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show) {
-    border-radius: var(--rx);
-    corner-shape: superellipse(1.6);
-  }
-
-  @media (max-width: 767px) {
-    :root:root .panel.panel.panel {
-      border-radius: var(--rx) var(--rx) 0 0;
-    }
-  }
+:root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more) {
+  --clip: shape(from min(50%, var(--rx) * 1.6) 0,
+    line to calc(100% - (min(50%, var(--rx) * 1.6))) 0,
+    curve to calc(100% - (var(--rx) * 0.546)) calc(var(--ry) * 0.109) with calc(100% - (min(50%, var(--rx) * 1.04))) 0 / calc(100% - (var(--rx) * 0.76)) 0,
+    curve to 100% var(--ry) with calc(100% - (var(--rx) * 0.211)) calc(var(--ry) * 0.28) / 100% calc(var(--ry) * 0.624),
+    line to 100% calc(100% - (var(--ry))),
+    curve to calc(100% - (var(--rx) * 0.546)) calc(100% - (var(--ry) * 0.109)) with 100% calc(100% - (var(--ry) * 0.624)) / calc(100% - (var(--rx) * 0.211)) calc(100% - (var(--ry) * 0.28)),
+    curve to calc(100% - (min(50%, var(--rx) * 1.6))) 100% with calc(100% - (var(--rx) * 0.76)) 100% / calc(100% - (min(50%, var(--rx) * 1.04))) 100%,
+    line to min(50%, var(--rx) * 1.6) 100%,
+    curve to calc(var(--rx) * 0.546) calc(100% - (var(--ry) * 0.109)) with min(50%, var(--rx) * 1.04) 100% / calc(var(--rx) * 0.76) 100%,
+    curve to 0 calc(100% - (var(--ry))) with calc(var(--rx) * 0.211) calc(100% - (var(--ry) * 0.28)) / 0 calc(100% - (var(--ry) * 0.624)),
+    line to 0 var(--ry),
+    curve to calc(var(--rx) * 0.546) calc(var(--ry) * 0.109) with 0 calc(var(--ry) * 0.624) / calc(var(--rx) * 0.211) calc(var(--ry) * 0.28),
+    curve to min(50%, var(--rx) * 1.6) 0 with calc(var(--rx) * 0.76) 0 / min(50%, var(--rx) * 1.04) 0,
+    close);
+  --ring: shape(evenodd from min(50%, var(--rx) * 1.6) 0,
+    line to calc(100% - (min(50%, var(--rx) * 1.6))) 0,
+    curve to calc(100% - (var(--rx) * 0.546)) calc(var(--ry) * 0.109) with calc(100% - (min(50%, var(--rx) * 1.04))) 0 / calc(100% - (var(--rx) * 0.76)) 0,
+    curve to 100% var(--ry) with calc(100% - (var(--rx) * 0.211)) calc(var(--ry) * 0.28) / 100% calc(var(--ry) * 0.624),
+    line to 100% calc(100% - (var(--ry))),
+    curve to calc(100% - (var(--rx) * 0.546)) calc(100% - (var(--ry) * 0.109)) with 100% calc(100% - (var(--ry) * 0.624)) / calc(100% - (var(--rx) * 0.211)) calc(100% - (var(--ry) * 0.28)),
+    curve to calc(100% - (min(50%, var(--rx) * 1.6))) 100% with calc(100% - (var(--rx) * 0.76)) 100% / calc(100% - (min(50%, var(--rx) * 1.04))) 100%,
+    line to min(50%, var(--rx) * 1.6) 100%,
+    curve to calc(var(--rx) * 0.546) calc(100% - (var(--ry) * 0.109)) with min(50%, var(--rx) * 1.04) 100% / calc(var(--rx) * 0.76) 100%,
+    curve to 0 calc(100% - (var(--ry))) with calc(var(--rx) * 0.211) calc(100% - (var(--ry) * 0.28)) / 0 calc(100% - (var(--ry) * 0.624)),
+    line to 0 var(--ry),
+    curve to calc(var(--rx) * 0.546) calc(var(--ry) * 0.109) with 0 calc(var(--ry) * 0.624) / calc(var(--rx) * 0.211) calc(var(--ry) * 0.28),
+    curve to min(50%, var(--rx) * 1.6) 0 with calc(var(--rx) * 0.76) 0 / min(50%, var(--rx) * 1.04) 0,
+    close,
+    move to min(50%, 1px + (var(--rx) - 1px) * 1.6) 1px,
+    line to calc(100% - (min(50%, 1px + (var(--rx) - 1px) * 1.6))) 1px,
+    curve to calc(100% - (1px + (var(--rx) - 1px) * 0.546)) calc(1px + (var(--ry) - 1px) * 0.109) with calc(100% - (min(50%, 1px + (var(--rx) - 1px) * 1.04))) 1px / calc(100% - (1px + (var(--rx) - 1px) * 0.76)) 1px,
+    curve to calc(100% - (1px)) calc(1px + (var(--ry) - 1px) * 1) with calc(100% - (1px + (var(--rx) - 1px) * 0.211)) calc(1px + (var(--ry) - 1px) * 0.28) / calc(100% - (1px)) calc(1px + (var(--ry) - 1px) * 0.624),
+    line to calc(100% - (1px)) calc(100% - (1px + (var(--ry) - 1px) * 1)),
+    curve to calc(100% - (1px + (var(--rx) - 1px) * 0.546)) calc(100% - (1px + (var(--ry) - 1px) * 0.109)) with calc(100% - (1px)) calc(100% - (1px + (var(--ry) - 1px) * 0.624)) / calc(100% - (1px + (var(--rx) - 1px) * 0.211)) calc(100% - (1px + (var(--ry) - 1px) * 0.28)),
+    curve to calc(100% - (min(50%, 1px + (var(--rx) - 1px) * 1.6))) calc(100% - (1px)) with calc(100% - (1px + (var(--rx) - 1px) * 0.76)) calc(100% - (1px)) / calc(100% - (min(50%, 1px + (var(--rx) - 1px) * 1.04))) calc(100% - (1px)),
+    line to min(50%, 1px + (var(--rx) - 1px) * 1.6) calc(100% - (1px)),
+    curve to calc(1px + (var(--rx) - 1px) * 0.546) calc(100% - (1px + (var(--ry) - 1px) * 0.109)) with min(50%, 1px + (var(--rx) - 1px) * 1.04) calc(100% - (1px)) / calc(1px + (var(--rx) - 1px) * 0.76) calc(100% - (1px)),
+    curve to 1px calc(100% - (1px + (var(--ry) - 1px) * 1)) with calc(1px + (var(--rx) - 1px) * 0.211) calc(100% - (1px + (var(--ry) - 1px) * 0.28)) / 1px calc(100% - (1px + (var(--ry) - 1px) * 0.624)),
+    line to 1px calc(1px + (var(--ry) - 1px) * 1),
+    curve to calc(1px + (var(--rx) - 1px) * 0.546) calc(1px + (var(--ry) - 1px) * 0.109) with 1px calc(1px + (var(--ry) - 1px) * 0.624) / calc(1px + (var(--rx) - 1px) * 0.211) calc(1px + (var(--ry) - 1px) * 0.28),
+    curve to min(50%, 1px + (var(--rx) - 1px) * 1.6) 1px with calc(1px + (var(--rx) - 1px) * 0.76) 1px / min(50%, 1px + (var(--rx) - 1px) * 1.04) 1px,
+    close);
 }
 
-@supports (not (corner-shape: squircle)) and (clip-path: shape(from 0 0, line to 1px 1px)) {
-  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show):not(.glass, .maplibregl-compact-show, :focus-visible, :has(input:focus-visible)) {
-    border-radius: 0;
-    clip-path: shape(from var(--rx) 0,
-      line to calc(100% - var(--rx)) 0,
-      curve to 100% var(--ry) with calc(100% - var(--rx) * 0.3) 0 / 100% calc(var(--ry) * 0.3),
-      line to 100% calc(100% - var(--ry)),
-      curve to calc(100% - var(--rx)) 100% with 100% calc(100% - var(--ry) * 0.3) / calc(100% - var(--rx) * 0.3) 100%,
-      line to var(--rx) 100%,
-      curve to 0 calc(100% - var(--ry)) with calc(var(--rx) * 0.3) 100% / 0 calc(100% - var(--ry) * 0.3),
-      line to 0 var(--ry),
-      curve to var(--rx) 0 with 0 calc(var(--ry) * 0.3) / calc(var(--rx) * 0.3) 0,
-      close);
+:root:root :is(.zoom, .center, .controls > :has(> .center)) {
+  --clip: shape(from var(--rx) 0,
+    line to calc(100% - (var(--rx))) 0,
+    curve to calc(100% - (var(--rx) * 0.109)) calc(var(--ry) * 0.546) with calc(100% - (var(--rx) * 0.624)) 0 / calc(100% - (var(--rx) * 0.28)) calc(var(--ry) * 0.211),
+    curve to 100% min(50%, var(--ry) * 1.6) with 100% calc(var(--ry) * 0.76) / 100% min(50%, var(--ry) * 1.04),
+    line to 100% calc(100% - (min(50%, var(--ry) * 1.6))),
+    curve to calc(100% - (var(--rx) * 0.109)) calc(100% - (var(--ry) * 0.546)) with 100% calc(100% - (min(50%, var(--ry) * 1.04))) / 100% calc(100% - (var(--ry) * 0.76)),
+    curve to calc(100% - (var(--rx))) 100% with calc(100% - (var(--rx) * 0.28)) calc(100% - (var(--ry) * 0.211)) / calc(100% - (var(--rx) * 0.624)) 100%,
+    line to var(--rx) 100%,
+    curve to calc(var(--rx) * 0.109) calc(100% - (var(--ry) * 0.546)) with calc(var(--rx) * 0.624) 100% / calc(var(--rx) * 0.28) calc(100% - (var(--ry) * 0.211)),
+    curve to 0 calc(100% - (min(50%, var(--ry) * 1.6))) with 0 calc(100% - (var(--ry) * 0.76)) / 0 calc(100% - (min(50%, var(--ry) * 1.04))),
+    line to 0 min(50%, var(--ry) * 1.6),
+    curve to calc(var(--rx) * 0.109) calc(var(--ry) * 0.546) with 0 min(50%, var(--ry) * 1.04) / 0 calc(var(--ry) * 0.76),
+    curve to var(--rx) 0 with calc(var(--rx) * 0.28) calc(var(--ry) * 0.211) / calc(var(--rx) * 0.624) 0,
+    close);
+  --ring: shape(evenodd from var(--rx) 0,
+    line to calc(100% - (var(--rx))) 0,
+    curve to calc(100% - (var(--rx) * 0.109)) calc(var(--ry) * 0.546) with calc(100% - (var(--rx) * 0.624)) 0 / calc(100% - (var(--rx) * 0.28)) calc(var(--ry) * 0.211),
+    curve to 100% min(50%, var(--ry) * 1.6) with 100% calc(var(--ry) * 0.76) / 100% min(50%, var(--ry) * 1.04),
+    line to 100% calc(100% - (min(50%, var(--ry) * 1.6))),
+    curve to calc(100% - (var(--rx) * 0.109)) calc(100% - (var(--ry) * 0.546)) with 100% calc(100% - (min(50%, var(--ry) * 1.04))) / 100% calc(100% - (var(--ry) * 0.76)),
+    curve to calc(100% - (var(--rx))) 100% with calc(100% - (var(--rx) * 0.28)) calc(100% - (var(--ry) * 0.211)) / calc(100% - (var(--rx) * 0.624)) 100%,
+    line to var(--rx) 100%,
+    curve to calc(var(--rx) * 0.109) calc(100% - (var(--ry) * 0.546)) with calc(var(--rx) * 0.624) 100% / calc(var(--rx) * 0.28) calc(100% - (var(--ry) * 0.211)),
+    curve to 0 calc(100% - (min(50%, var(--ry) * 1.6))) with 0 calc(100% - (var(--ry) * 0.76)) / 0 calc(100% - (min(50%, var(--ry) * 1.04))),
+    line to 0 min(50%, var(--ry) * 1.6),
+    curve to calc(var(--rx) * 0.109) calc(var(--ry) * 0.546) with 0 min(50%, var(--ry) * 1.04) / 0 calc(var(--ry) * 0.76),
+    curve to var(--rx) 0 with calc(var(--rx) * 0.28) calc(var(--ry) * 0.211) / calc(var(--rx) * 0.624) 0,
+    close,
+    move to calc(1px + (var(--rx) - 1px) * 1) 1px,
+    line to calc(100% - (1px + (var(--rx) - 1px) * 1)) 1px,
+    curve to calc(100% - (1px + (var(--rx) - 1px) * 0.109)) calc(1px + (var(--ry) - 1px) * 0.546) with calc(100% - (1px + (var(--rx) - 1px) * 0.624)) 1px / calc(100% - (1px + (var(--rx) - 1px) * 0.28)) calc(1px + (var(--ry) - 1px) * 0.211),
+    curve to calc(100% - (1px)) min(50%, 1px + (var(--ry) - 1px) * 1.6) with calc(100% - (1px)) calc(1px + (var(--ry) - 1px) * 0.76) / calc(100% - (1px)) min(50%, 1px + (var(--ry) - 1px) * 1.04),
+    line to calc(100% - (1px)) calc(100% - (min(50%, 1px + (var(--ry) - 1px) * 1.6))),
+    curve to calc(100% - (1px + (var(--rx) - 1px) * 0.109)) calc(100% - (1px + (var(--ry) - 1px) * 0.546)) with calc(100% - (1px)) calc(100% - (min(50%, 1px + (var(--ry) - 1px) * 1.04))) / calc(100% - (1px)) calc(100% - (1px + (var(--ry) - 1px) * 0.76)),
+    curve to calc(100% - (1px + (var(--rx) - 1px) * 1)) calc(100% - (1px)) with calc(100% - (1px + (var(--rx) - 1px) * 0.28)) calc(100% - (1px + (var(--ry) - 1px) * 0.211)) / calc(100% - (1px + (var(--rx) - 1px) * 0.624)) calc(100% - (1px)),
+    line to calc(1px + (var(--rx) - 1px) * 1) calc(100% - (1px)),
+    curve to calc(1px + (var(--rx) - 1px) * 0.109) calc(100% - (1px + (var(--ry) - 1px) * 0.546)) with calc(1px + (var(--rx) - 1px) * 0.624) calc(100% - (1px)) / calc(1px + (var(--rx) - 1px) * 0.28) calc(100% - (1px + (var(--ry) - 1px) * 0.211)),
+    curve to 1px calc(100% - (min(50%, 1px + (var(--ry) - 1px) * 1.6))) with 1px calc(100% - (1px + (var(--ry) - 1px) * 0.76)) / 1px calc(100% - (min(50%, 1px + (var(--ry) - 1px) * 1.04))),
+    line to 1px min(50%, 1px + (var(--ry) - 1px) * 1.6),
+    curve to calc(1px + (var(--rx) - 1px) * 0.109) calc(1px + (var(--ry) - 1px) * 0.546) with 1px min(50%, 1px + (var(--ry) - 1px) * 1.04) / 1px calc(1px + (var(--ry) - 1px) * 0.76),
+    curve to calc(1px + (var(--rx) - 1px) * 1) 1px with calc(1px + (var(--rx) - 1px) * 0.28) calc(1px + (var(--ry) - 1px) * 0.211) / calc(1px + (var(--rx) - 1px) * 0.624) 1px,
+    close);
+}
+
+:root:root :is(.panel, .card, .notice, .bubble, .row, .field, select) {
+  --clip: shape(from min(50%, var(--rx) * 1.6) 0,
+    line to calc(100% - (min(50%, var(--rx) * 1.6))) 0,
+    curve to calc(100% - (var(--rx) * 0.546)) calc(var(--ry) * 0.109) with calc(100% - (min(50%, var(--rx) * 1.04))) 0 / calc(100% - (var(--rx) * 0.76)) 0,
+    curve to calc(100% - (var(--rx) * 0.109)) calc(var(--ry) * 0.546) with calc(100% - (var(--rx) * 0.358)) calc(var(--ry) * 0.205) / calc(100% - (var(--rx) * 0.205)) calc(var(--ry) * 0.358),
+    curve to 100% min(50%, var(--ry) * 1.6) with 100% calc(var(--ry) * 0.76) / 100% min(50%, var(--ry) * 1.04),
+    line to 100% calc(100% - (min(50%, var(--ry) * 1.6))),
+    curve to calc(100% - (var(--rx) * 0.109)) calc(100% - (var(--ry) * 0.546)) with 100% calc(100% - (min(50%, var(--ry) * 1.04))) / 100% calc(100% - (var(--ry) * 0.76)),
+    curve to calc(100% - (var(--rx) * 0.546)) calc(100% - (var(--ry) * 0.109)) with calc(100% - (var(--rx) * 0.205)) calc(100% - (var(--ry) * 0.358)) / calc(100% - (var(--rx) * 0.358)) calc(100% - (var(--ry) * 0.205)),
+    curve to calc(100% - (min(50%, var(--rx) * 1.6))) 100% with calc(100% - (var(--rx) * 0.76)) 100% / calc(100% - (min(50%, var(--rx) * 1.04))) 100%,
+    line to min(50%, var(--rx) * 1.6) 100%,
+    curve to calc(var(--rx) * 0.546) calc(100% - (var(--ry) * 0.109)) with min(50%, var(--rx) * 1.04) 100% / calc(var(--rx) * 0.76) 100%,
+    curve to calc(var(--rx) * 0.109) calc(100% - (var(--ry) * 0.546)) with calc(var(--rx) * 0.358) calc(100% - (var(--ry) * 0.205)) / calc(var(--rx) * 0.205) calc(100% - (var(--ry) * 0.358)),
+    curve to 0 calc(100% - (min(50%, var(--ry) * 1.6))) with 0 calc(100% - (var(--ry) * 0.76)) / 0 calc(100% - (min(50%, var(--ry) * 1.04))),
+    line to 0 min(50%, var(--ry) * 1.6),
+    curve to calc(var(--rx) * 0.109) calc(var(--ry) * 0.546) with 0 min(50%, var(--ry) * 1.04) / 0 calc(var(--ry) * 0.76),
+    curve to calc(var(--rx) * 0.546) calc(var(--ry) * 0.109) with calc(var(--rx) * 0.205) calc(var(--ry) * 0.358) / calc(var(--rx) * 0.358) calc(var(--ry) * 0.205),
+    curve to min(50%, var(--rx) * 1.6) 0 with calc(var(--rx) * 0.76) 0 / min(50%, var(--rx) * 1.04) 0,
+    close);
+  --ring: shape(evenodd from min(50%, var(--rx) * 1.6) 0,
+    line to calc(100% - (min(50%, var(--rx) * 1.6))) 0,
+    curve to calc(100% - (var(--rx) * 0.546)) calc(var(--ry) * 0.109) with calc(100% - (min(50%, var(--rx) * 1.04))) 0 / calc(100% - (var(--rx) * 0.76)) 0,
+    curve to calc(100% - (var(--rx) * 0.109)) calc(var(--ry) * 0.546) with calc(100% - (var(--rx) * 0.358)) calc(var(--ry) * 0.205) / calc(100% - (var(--rx) * 0.205)) calc(var(--ry) * 0.358),
+    curve to 100% min(50%, var(--ry) * 1.6) with 100% calc(var(--ry) * 0.76) / 100% min(50%, var(--ry) * 1.04),
+    line to 100% calc(100% - (min(50%, var(--ry) * 1.6))),
+    curve to calc(100% - (var(--rx) * 0.109)) calc(100% - (var(--ry) * 0.546)) with 100% calc(100% - (min(50%, var(--ry) * 1.04))) / 100% calc(100% - (var(--ry) * 0.76)),
+    curve to calc(100% - (var(--rx) * 0.546)) calc(100% - (var(--ry) * 0.109)) with calc(100% - (var(--rx) * 0.205)) calc(100% - (var(--ry) * 0.358)) / calc(100% - (var(--rx) * 0.358)) calc(100% - (var(--ry) * 0.205)),
+    curve to calc(100% - (min(50%, var(--rx) * 1.6))) 100% with calc(100% - (var(--rx) * 0.76)) 100% / calc(100% - (min(50%, var(--rx) * 1.04))) 100%,
+    line to min(50%, var(--rx) * 1.6) 100%,
+    curve to calc(var(--rx) * 0.546) calc(100% - (var(--ry) * 0.109)) with min(50%, var(--rx) * 1.04) 100% / calc(var(--rx) * 0.76) 100%,
+    curve to calc(var(--rx) * 0.109) calc(100% - (var(--ry) * 0.546)) with calc(var(--rx) * 0.358) calc(100% - (var(--ry) * 0.205)) / calc(var(--rx) * 0.205) calc(100% - (var(--ry) * 0.358)),
+    curve to 0 calc(100% - (min(50%, var(--ry) * 1.6))) with 0 calc(100% - (var(--ry) * 0.76)) / 0 calc(100% - (min(50%, var(--ry) * 1.04))),
+    line to 0 min(50%, var(--ry) * 1.6),
+    curve to calc(var(--rx) * 0.109) calc(var(--ry) * 0.546) with 0 min(50%, var(--ry) * 1.04) / 0 calc(var(--ry) * 0.76),
+    curve to calc(var(--rx) * 0.546) calc(var(--ry) * 0.109) with calc(var(--rx) * 0.205) calc(var(--ry) * 0.358) / calc(var(--rx) * 0.358) calc(var(--ry) * 0.205),
+    curve to min(50%, var(--rx) * 1.6) 0 with calc(var(--rx) * 0.76) 0 / min(50%, var(--rx) * 1.04) 0,
+    close,
+    move to min(50%, 1px + (var(--rx) - 1px) * 1.6) 1px,
+    line to calc(100% - (min(50%, 1px + (var(--rx) - 1px) * 1.6))) 1px,
+    curve to calc(100% - (1px + (var(--rx) - 1px) * 0.546)) calc(1px + (var(--ry) - 1px) * 0.109) with calc(100% - (min(50%, 1px + (var(--rx) - 1px) * 1.04))) 1px / calc(100% - (1px + (var(--rx) - 1px) * 0.76)) 1px,
+    curve to calc(100% - (1px + (var(--rx) - 1px) * 0.109)) calc(1px + (var(--ry) - 1px) * 0.546) with calc(100% - (1px + (var(--rx) - 1px) * 0.358)) calc(1px + (var(--ry) - 1px) * 0.205) / calc(100% - (1px + (var(--rx) - 1px) * 0.205)) calc(1px + (var(--ry) - 1px) * 0.358),
+    curve to calc(100% - (1px)) min(50%, 1px + (var(--ry) - 1px) * 1.6) with calc(100% - (1px)) calc(1px + (var(--ry) - 1px) * 0.76) / calc(100% - (1px)) min(50%, 1px + (var(--ry) - 1px) * 1.04),
+    line to calc(100% - (1px)) calc(100% - (min(50%, 1px + (var(--ry) - 1px) * 1.6))),
+    curve to calc(100% - (1px + (var(--rx) - 1px) * 0.109)) calc(100% - (1px + (var(--ry) - 1px) * 0.546)) with calc(100% - (1px)) calc(100% - (min(50%, 1px + (var(--ry) - 1px) * 1.04))) / calc(100% - (1px)) calc(100% - (1px + (var(--ry) - 1px) * 0.76)),
+    curve to calc(100% - (1px + (var(--rx) - 1px) * 0.546)) calc(100% - (1px + (var(--ry) - 1px) * 0.109)) with calc(100% - (1px + (var(--rx) - 1px) * 0.205)) calc(100% - (1px + (var(--ry) - 1px) * 0.358)) / calc(100% - (1px + (var(--rx) - 1px) * 0.358)) calc(100% - (1px + (var(--ry) - 1px) * 0.205)),
+    curve to calc(100% - (min(50%, 1px + (var(--rx) - 1px) * 1.6))) calc(100% - (1px)) with calc(100% - (1px + (var(--rx) - 1px) * 0.76)) calc(100% - (1px)) / calc(100% - (min(50%, 1px + (var(--rx) - 1px) * 1.04))) calc(100% - (1px)),
+    line to min(50%, 1px + (var(--rx) - 1px) * 1.6) calc(100% - (1px)),
+    curve to calc(1px + (var(--rx) - 1px) * 0.546) calc(100% - (1px + (var(--ry) - 1px) * 0.109)) with min(50%, 1px + (var(--rx) - 1px) * 1.04) calc(100% - (1px)) / calc(1px + (var(--rx) - 1px) * 0.76) calc(100% - (1px)),
+    curve to calc(1px + (var(--rx) - 1px) * 0.109) calc(100% - (1px + (var(--ry) - 1px) * 0.546)) with calc(1px + (var(--rx) - 1px) * 0.358) calc(100% - (1px + (var(--ry) - 1px) * 0.205)) / calc(1px + (var(--rx) - 1px) * 0.205) calc(100% - (1px + (var(--ry) - 1px) * 0.358)),
+    curve to 1px calc(100% - (min(50%, 1px + (var(--ry) - 1px) * 1.6))) with 1px calc(100% - (1px + (var(--ry) - 1px) * 0.76)) / 1px calc(100% - (min(50%, 1px + (var(--ry) - 1px) * 1.04))),
+    line to 1px min(50%, 1px + (var(--ry) - 1px) * 1.6),
+    curve to calc(1px + (var(--rx) - 1px) * 0.109) calc(1px + (var(--ry) - 1px) * 0.546) with 1px min(50%, 1px + (var(--ry) - 1px) * 1.04) / 1px calc(1px + (var(--ry) - 1px) * 0.76),
+    curve to calc(1px + (var(--rx) - 1px) * 0.546) calc(1px + (var(--ry) - 1px) * 0.109) with calc(1px + (var(--rx) - 1px) * 0.205) calc(1px + (var(--ry) - 1px) * 0.358) / calc(1px + (var(--rx) - 1px) * 0.358) calc(1px + (var(--ry) - 1px) * 0.205),
+    curve to min(50%, 1px + (var(--rx) - 1px) * 1.6) 1px with calc(1px + (var(--rx) - 1px) * 0.76) 1px / min(50%, 1px + (var(--rx) - 1px) * 1.04) 1px,
+    close);
+}
+
+@supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select):not(.glass, :focus-visible, :has(input:focus-visible)) {
+    clip-path: var(--clip);
   }
 
   /* A clip path would cut the shadow and the blur, so glass gets its ground and its line inside. */
-  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass {
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select).glass {
     isolation: isolate;
     border-color: transparent;
     background: none;
@@ -91,8 +215,8 @@
     backdrop-filter: none;
   }
 
-  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass::before,
-  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass::after {
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select).glass::before,
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select).glass::after {
     content: '';
     position: absolute;
     z-index: -1;
@@ -100,44 +224,16 @@
     pointer-events: none;
   }
 
-  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass::before {
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select).glass::before {
     background: var(--ground, var(--glass));
     -webkit-backdrop-filter: var(--blur);
     backdrop-filter: var(--blur);
-    clip-path: shape(from var(--rx) 0,
-      line to calc(100% - var(--rx)) 0,
-      curve to 100% var(--ry) with calc(100% - var(--rx) * 0.3) 0 / 100% calc(var(--ry) * 0.3),
-      line to 100% calc(100% - var(--ry)),
-      curve to calc(100% - var(--rx)) 100% with 100% calc(100% - var(--ry) * 0.3) / calc(100% - var(--rx) * 0.3) 100%,
-      line to var(--rx) 100%,
-      curve to 0 calc(100% - var(--ry)) with calc(var(--rx) * 0.3) 100% / 0 calc(100% - var(--ry) * 0.3),
-      line to 0 var(--ry),
-      curve to var(--rx) 0 with 0 calc(var(--ry) * 0.3) / calc(var(--rx) * 0.3) 0,
-      close);
+    clip-path: var(--clip);
   }
 
-  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select, .address input, .maplibregl-compact-show).glass::after {
+  :root:root :is(.button, .stepper, .new-year, .day, .hovered, .maker, .more, .zoom, .center, .controls > :has(> .center), .panel, .card, .notice, .bubble, .row, .field, select).glass::after {
     background: var(--line, var(--separator));
-    clip-path: shape(evenodd from var(--rx) 0,
-      line to calc(100% - var(--rx)) 0,
-      curve to 100% var(--ry) with calc(100% - var(--rx) * 0.3) 0 / 100% calc(var(--ry) * 0.3),
-      line to 100% calc(100% - var(--ry)),
-      curve to calc(100% - var(--rx)) 100% with 100% calc(100% - var(--ry) * 0.3) / calc(100% - var(--rx) * 0.3) 100%,
-      line to var(--rx) 100%,
-      curve to 0 calc(100% - var(--ry)) with calc(var(--rx) * 0.3) 100% / 0 calc(100% - var(--ry) * 0.3),
-      line to 0 var(--ry),
-      curve to var(--rx) 0 with 0 calc(var(--ry) * 0.3) / calc(var(--rx) * 0.3) 0,
-      close,
-      move to var(--rx) 1px,
-      line to calc(100% - var(--rx)) 1px,
-      curve to calc(100% - 1px) var(--ry) with calc(100% - var(--rx) * 0.3 - 1px) 1px / calc(100% - 1px) calc(var(--ry) * 0.3 + 1px),
-      line to calc(100% - 1px) calc(100% - var(--ry)),
-      curve to calc(100% - var(--rx)) calc(100% - 1px) with calc(100% - 1px) calc(100% - var(--ry) * 0.3 - 1px) / calc(100% - var(--rx) * 0.3 - 1px) calc(100% - 1px),
-      line to var(--rx) calc(100% - 1px),
-      curve to 1px calc(100% - var(--ry)) with calc(var(--rx) * 0.3 + 1px) calc(100% - 1px) / 1px calc(100% - var(--ry) * 0.3 - 1px),
-      line to 1px var(--ry),
-      curve to var(--rx) 1px with 1px calc(var(--ry) * 0.3 + 1px) / calc(var(--rx) * 0.3 + 1px) 1px,
-      close);
+    clip-path: var(--ring);
   }
 
   :root:root .glass:is(.zoom, .new-year, .bubble, .card, .notice, .controls > *) {

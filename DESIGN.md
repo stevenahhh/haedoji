@@ -139,7 +139,7 @@ A result belongs to the point and date that asked for it. A late answer for anot
 
 One material: glass with a hairline and a soft shadow `0 8px 28px`, 16 percent black in light and 50 percent in dark. Small controls blur 24 px and lift the saturation; the panel is nearly opaque and blurs 30 px, so orange markers do not stain it. Inside a panel, structure comes from space and hairlines, never from another card.
 
-Corners start without curvature (`src/corners.css`): `corner-shape` with a superellipse where the browser knows it, the same curve as `clip-path: shape()` elsewhere. Panel 44 px, notices 40, callout 34, rows 22, fields 20. Capsules have ends longer than half their height, so no beginning of a radius is seen. Full circles stay circles.
+Corners have a smoothing of 60 percent as in Figma (`src/corners.css`): the radius stays and each end of the arc eases into the side over another 0.6 radii, drawn with `clip-path: shape()`. Panel 26 px, notices 24, callout 20, rows and fields 12. Capsules keep round ends and ease only along their long sides. Full circles stay circles, and a browser without `shape()` shows the plain radius.
 
 ## 8. Accessibility Constraints & Accepted Debt
 

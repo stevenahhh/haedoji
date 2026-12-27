@@ -28,7 +28,7 @@
   <span class="pressed" style:left="{pointer.pressed.x}px" style:top="{pointer.pressed.y}px"></span>
 {/if}
 {#if pointer?.hovered}
-  <span class="hovered" style:left="{pointer.hovered.x}px" style:top="{pointer.hovered.y}px">
+  <span class="hovered glass" style:left="{pointer.hovered.x}px" style:top="{pointer.hovered.y}px">
     {pointer.hovered.name}
   </span>
 {/if}
@@ -76,9 +76,9 @@
   .hovered {
     translate: -50% calc(-100% - 18px);
     padding: 4px 12px;
-    border: 1px solid var(--edge);
     border-radius: var(--radius-control);
-    background: var(--glass-solid);
+    --ground: var(--glass-solid);
+    --line: var(--edge);
     font-size: 0.9375rem;
     white-space: nowrap;
   }

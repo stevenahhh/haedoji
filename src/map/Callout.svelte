@@ -44,7 +44,7 @@
     gap: 8px;
     max-width: min(20rem, 72vw);
     padding: 8px 16px 8px 12px;
-    border-radius: 22px;
+    border-radius: 20px;
     --ground: var(--glass-solid);
     --line: var(--edge);
     font-size: min(1.0625rem, 6vw);
