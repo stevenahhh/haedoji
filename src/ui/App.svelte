@@ -10,12 +10,15 @@
   import Browse from './Browse.svelte'
   import BrowseHead from './BrowseHead.svelte'
   import DateControl from './DateControl.svelte'
+  import Maker from './Maker.svelte'
   import Notice from './Notice.svelte'
   import Panel from './Panel.svelte'
   import PlaceView from './PlaceView.svelte'
   import ViewHeader from './ViewHeader.svelte'
 
   const INSET = 12
+  /** Height of the map credits in the corner of a wide window. */
+  const CREDITS_PX = 24
   /** The large sheet covers the map anyway, so the camera stays as it was for the middle one. */
   const WIDEST_SHARE = 0.79
   const SMALL_BAR = 46 + 2 * INSET
@@ -103,6 +106,10 @@
     {/if}
   </Panel>
   <MapView {padding} {covered} fold={narrow.current} />
+  <Maker
+    bottom={narrow.current ? sheetHeight + INSET : CREDITS_PX + INSET}
+    hidden={covered || (narrow.current && (app.current !== null || noticeHeight > 0))}
+  />
 </main>
 
 <style>

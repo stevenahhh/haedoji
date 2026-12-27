@@ -3,18 +3,18 @@
   "short_name": "해돋이",
   "description": "지도에서 고른 지점에서 해돋이가 보일지 지형과 구름 예보로 계산합니다.",
   "lang": "ko",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f2f3f0",
   "theme_color": "#f2f3f0",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
